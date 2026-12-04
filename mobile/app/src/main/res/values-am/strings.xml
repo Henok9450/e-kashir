@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">e-ረዳት</string>
+    <string name="tagline">እያንዳንዱ ጉዞ። እያንዳንዱ ክፍያ። እያንዳንዱ ብር የተመዘገበ።</string>
+    
+    <!-- Navigation -->
+    <string name="nav_home">ዋና ገጽ</string>
+    <string name="nav_trips">ጉዞዎች</string>
+    <string name="nav_transactions">የገንዘብ መልዕክት</string>
+    <string name="nav_reconciliation">ማመሳከሪያ</string>
+    <string name="nav_reports">ሪፖርቶች</string>
+    <string name="nav_profile">መገለጫ</string>
+
+    <!-- Financial Terms -->
+    <string name="currency_symbol">ብር</string>
+    <string name="today_revenue">የዛሬ ገቢ</string>
+    <string name="cash_collections">የጥሬ ገንዘብ ስብስብ</string>
+    <string name="digital_payments">ቴሌብር እና ዲጂታል</string>
+    <string name="outstanding_balance">ያልተከፈለ ቀሪ ሂሳብ</string>
+    <string name="net_earnings">የተጣራ ትርፍ</string>
+    
+    <!-- Actions -->
+    <string name="create_trip">አዲስ ጉዞ መዝግብ</string>
+    <string name="quick_fare">ፈጣን ታሪፍ</string>
+    <string name="complete_trip">ጉዞ አጠናቅቅ</string>
+    <string name="import_sms">የቴሌብር መልዕክት አስገባ</string>
+    <string name="confirm_match">ክፍያ አጽድቅ</string>
+    <string name="reject_match">ሰርዝ</string>
+    <string name="split_payment">የተከፋፈለ ክፍያ</string>
+</resources>

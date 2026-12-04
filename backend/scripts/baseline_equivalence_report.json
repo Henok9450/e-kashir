@@ -1,0 +1,41 @@
+{
+  "timestamp": "2026-11-24T11:22:59.520Z",
+  "liveCatalog": {
+    "enumsCount": 13,
+    "tablesCount": 25,
+    "columnsCount": 321,
+    "primaryKeysCount": 25,
+    "uniqueConstraintsCount": 0,
+    "checkConstraintsCount": 215,
+    "foreignKeysCount": 38,
+    "indexesCount": 68,
+    "pkIndexesCount": 25,
+    "explicitIndexesCount": 43,
+    "sequencesCount": 0,
+    "extensions": [
+      "plpgsql (1.0)",
+      "pg_stat_statements (1.11)",
+      "uuid-ossp (1.1)",
+      "pgcrypto (1.3)",
+      "supabase_vault (0.3.2)"
+    ]
+  },
+  "baselineSql": {
+    "enumsCount": 13,
+    "tablesCount": 25,
+    "foreignKeysCount": 38,
+    "indexesCount": 43
+  },
+  "discrepancies": {
+    "enumDiffs": [],
+    "tableDiffs": [],
+    "fkDiffs": [],
+    "indexDiffs": []
+  },
+  "parityResult": {
+    "enumsIdentical": true,
+    "tablesIdentical": true,
+    "foreignKeysIdentical": true,
+    "indexesIdentical": true
+  }
+}

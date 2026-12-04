@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-11-24T11:44:23.663Z",
+  "tableExists": true,
+  "migrationRow": {
+    "id": "230ee70e-2323-4ba6-afe5-418dee9772e5",
+    "checksum": "78e62c9fb221f73885fa5f19f7911fe051b5cce8d9301a2bb6580f87320e9698",
+    "finished_at": "2026-11-24T11:43:32.272Z",
+    "migration_name": "0_init",
+    "logs": "",
+    "rolled_back_at": null,
+    "started_at": "2026-11-24T11:43:32.272Z",
+    "applied_steps_count": 0
+  },
+  "counts": {
+    "users": 29,
+    "trips": 26,
+    "transactions": 82,
+    "cashCollections": 7,
+    "paymentAllocations": 6
+  },
+  "financialTotals": {
+    "telebirrGrossCents": "1223500",
+    "telebirrReversedCents": "0",
+    "telebirrConfirmedCount": 80,
+    "telebirrReversedCount": 2,
+    "cashCollectionsTotalCents": "52500",
+    "tripCashCents": "32500",
+    "tripTelebirrCents": "1111500"
+  }
+}

@@ -1,0 +1,682 @@
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum UserRole {
+  INDIVIDUAL_DRIVER
+  FLEET_DRIVER
+  FLEET_OWNER
+  ADMIN
+}
+
+enum Language {
+  EN
+  AM
+  OM
+}
+
+enum TripStatus {
+  DRAFT
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  OVERPAID
+}
+
+enum PaymentMethod {
+  CASH
+  TELEBIRR
+  BANK_TRANSFER
+  OTHER_WALLET
+  SPLIT
+}
+
+enum TripSource {
+  INDEPENDENT
+  SHARED_MINIBUS
+  RIDE
+  ET_RIDE
+  FERES
+  FLEET
+  OTHER
+}
+
+enum TransactionSource {
+  SMS_SHARE
+  SMS_MANUAL_PASTE
+  MANUAL_ENTRY
+  BANK_STATEMENT
+  API_SYNC
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  PARSED
+  USER_CONFIRMED
+  SYSTEM_VERIFIED
+  DISPUTED
+  REVERSED
+}
+
+enum AllocationType {
+  AUTOMATIC_SUGGESTION
+  AUTOMATICALLY_REGISTERED
+  DRIVER_CONFIRMED
+  FLEET_ALLOCATED
+  MANUAL_OVERRIDE
+}
+
+enum AllocationStatus {
+  CONFIRMED
+  REVERSED
+  DISPUTED
+}
+
+enum TransactionDirection {
+  INCOMING
+  OUTGOING
+  BALANCE_INQUIRY
+  NON_FINANCIAL
+  UNKNOWN
+}
+
+enum CandidateStatus {
+  DETECTED
+  CONFIRMED
+  AUTOMATICALLY_REGISTERED
+  NEEDS_REVIEW
+  TIME_UNVERIFIED
+  DUPLICATE
+  REVERSED
+  UNSUPPORTED
+  REJECTED
+  LEAVE_FOR_LATER
+}
+
+enum ExpenseCategory {
+  FUEL
+  PARKING
+  MAINTENANCE
+  CAR_WASH
+  VEHICLE_RENTAL
+  PLATFORM_COMMISSION
+  OTHER
+}
+
+model User {
+  id                    String       @id @default(uuid())
+  phoneNumber           String       @unique
+  phoneNumberNormalized String?      @unique
+  phoneVerified         Boolean      @default(false)
+  phoneVerifiedAt       DateTime?
+  fullName              String
+  email                 String?      @unique
+  role                  UserRole     @default(INDIVIDUAL_DRIVER)
+  driverType            String?      @default("TAXI_DRIVER") // TAXI_DRIVER, MINIBUS_DRIVER, HAILING_DRIVER, FLEET_OPERATOR
+  accountStatus         String       @default("ACTIVE") // ACTIVE, PENDING_VERIFICATION, SUSPENDED, DELETED
+  passwordHash          String       @default("")
+  pinHash               String?
+  failedPinAttempts     Int          @default(0)
+  pinLockoutUntil       DateTime?
+  preferredLanguage     Language     @default(EN)
+  isActive              Boolean      @default(true)
+  profilePictureUrl     String?
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  driverProfile         DriverProfile?
+  vehicles              Vehicle[]
+  ownedFleets           Fleet[]      @relation("FleetOwner")
+  fleetMemberships      FleetMember[]
+  trips                 Trip[]
+  transactions          Transaction[]
+  cashCollections       CashCollection[]
+  expenses              Expense[]
+  auditLogs             AuditLog[]
+  deviceSessions        DeviceSession[]
+  monitoringSessions    SmsMonitoringSession[]
+  routePresets          RoutePreset[]
+  subscriptions         UserSubscription[]
+  subscriptionPayments  SubscriptionPayment[]
+  otpVerifications      OtpVerification[]
+  accountAuditLogs      AccountAuditLog[]
+  telegramLink          TelegramAccountLink?
+  paymentOrders         PaymentOrder[]
+  pinResetTokens        PinResetToken[]
+
+  @@map("users")
+}
+
+model DriverProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  licenseNumber   String?
+  experienceYears Int?
+  rating          Decimal? @db.Decimal(3, 2)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("driver_profiles")
+}
+
+model Fleet {
+  id           String        @id @default(uuid())
+  name         String
+  code         String        @unique
+  contactPhone String
+  contactEmail String?
+  ownerId      String
+  owner        User          @relation("FleetOwner", fields: [ownerId], references: [id])
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  members      FleetMember[]
+  vehicles     Vehicle[]
+  trips        Trip[]
+  transactions Transaction[]
+  expenses     Expense[]
+
+  @@map("fleets")
+}
+
+model FleetMember {
+  id                String   @id @default(uuid())
+  fleetId           String
+  fleet             Fleet    @relation(fields: [fleetId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role              String   @default("DRIVER") // DRIVER, MANAGER
+  status            String   @default("ACTIVE") // ACTIVE, INVITED, SUSPENDED
+  assignedVehicleId String?
+  joinedAt          DateTime @default(now())
+
+  @@unique([fleetId, userId])
+  @@map("fleet_members")
+}
+
+model Vehicle {
+  id                 String    @id @default(uuid())
+  registrationNumber String    @unique
+  make               String
+  model              String
+  year               Int?
+  vehicleType        String    @default("TAXI") // TAXI, MINIBUS, SEDAN
+  capacity           Int       @default(4)
+  ownerId            String
+  owner              User      @relation(fields: [ownerId], references: [id])
+  fleetId            String?
+  fleet              Fleet?    @relation(fields: [fleetId], references: [id])
+  isActive           Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  trips              Trip[]
+  expenses           Expense[]
+
+  @@map("vehicles")
+}
+
+model Trip {
+  id                  String             @id // Unique business trip ID, e.g. TR-202611-0001
+  driverId            String
+  driver              User               @relation(fields: [driverId], references: [id])
+  vehicleId           String?
+  vehicle             Vehicle?           @relation(fields: [vehicleId], references: [id])
+  fleetId             String?
+  fleet               Fleet?             @relation(fields: [fleetId], references: [id])
+  routePresetId       String?
+  routePreset         RoutePreset?       @relation(fields: [routePresetId], references: [id])
+  routeName           String?            // Snapshot of preset route name
+  routeStart          String?            // Snapshot
+  routeDestination    String?            // Snapshot
+  routeStops          String?            // Snapshot
+  pickupLocation      String?            @default("Addis Ababa")
+  destinationLocation String?            @default("Addis Ababa")
+  agreedFareCents     Int?               @default(0) // In Ethiopian Birr cents (e.g. 400.00 ETB = 40000)
+  currency            String             @default("ETB")
+  status              TripStatus         @default(COMPLETED)
+  paymentStatus       PaymentStatus      @default(UNPAID)
+  expectedMethod      PaymentMethod      @default(CASH)
+  tripSource          TripSource         @default(INDEPENDENT)
+  passengerName       String?
+  passengerPhone      String?
+  notes               String?
+  startLatitude       Float?
+  startLongitude      Float?
+  endLatitude         Float?
+  endLongitude        Float?
+  startTime           DateTime           @default(now())
+  completionTime      DateTime?
+  durationSeconds     Int?
+  durationMins        Int?               @default(0)
+  telebirrCollectionCents  Int           @default(0)
+  telebirrTransactionCount Int           @default(0)
+  cashCents           Int                @default(0)
+  passengerCount      Int                @default(0)
+  lastPaymentCents    Int?
+  lastPaymentAt       DateTime?
+  offlineLocalId      String?            @unique
+  syncStatus          String             @default("SYNCED")
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  paymentAllocations  PaymentAllocation[]
+  cashCollections     CashCollection[]
+  monitoringSessions  SmsMonitoringSession[]
+  transactionCandidates TripTransactionCandidate[]
+
+  @@index([driverId, startTime])
+  @@index([fleetId, startTime])
+  @@map("trips")
+}
+
+model CashCollection {
+  id             String   @id @default(uuid())
+  tripId         String
+  trip           Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  driverId       String?
+  driver         User?    @relation(fields: [driverId], references: [id])
+  routeName      String?
+  amountCents    Int
+  passengerCount Int?     @default(0)
+  notes          String?
+  clientLocalId  String?  @unique
+  collectedAt    DateTime @default(now())
+
+  @@map("cash_collections")
+}
+
+model Transaction {
+  id                     String             @id // TX-uuid
+  providerTransactionRef String?            // e.g. 5A9B8C7D Telebirr reference
+  providerName           String             @default("TELEBIRR") // TELEBIRR, CBE, BOA, AWASH
+  amountCents            Int                // In ETB cents
+  currency               String             @default("ETB")
+  source                 TransactionSource  @default(SMS_SHARE)
+  verificationStatus     VerificationStatus @default(PARSED)
+  transactionTimestamp   DateTime
+  importTimestamp        DateTime           @default(now())
+  rawMessageText         String             @db.Text
+  senderName             String?
+  senderPhone            String?
+  recipientPhone         String?
+  recipientName          String?
+  driverId               String
+  driver                 User               @relation(fields: [driverId], references: [id])
+  fleetId                String?
+  fleet                  Fleet?             @relation(fields: [fleetId], references: [id])
+  isReversed             Boolean            @default(false)
+  reversalTargetRef      String?
+  tripBusinessId         String?
+  routeName              String?
+  timeStr                String?
+  clientLocalId          String?
+  notes                  String?
+  direction              TransactionDirection @default(INCOMING)
+  providerEventTimestamp DateTime?
+  smsReceivedTimestamp   DateTime?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  paymentAllocations     PaymentAllocation[]
+  candidates             TripTransactionCandidate[]
+
+  @@unique([driverId, providerTransactionRef])
+  @@index([driverId, transactionTimestamp])
+  @@map("transactions")
+}
+
+model PaymentAllocation {
+  id               String           @id @default(uuid()) // AL-uuid
+  tripId           String
+  trip             Trip             @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  transactionId    String
+  transaction      Transaction      @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  allocatedCents   Int              // In ETB cents
+  allocationType   AllocationType   @default(DRIVER_CONFIRMED)
+  status           AllocationStatus @default(CONFIRMED)
+  allocatedBy      String           // User ID
+  isAutoRegistered Boolean          @default(false)
+  notes            String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([tripId])
+  @@index([transactionId])
+  @@map("payment_allocations")
+}
+
+model Expense {
+  id            String          @id @default(uuid())
+  driverId      String
+  driver        User            @relation(fields: [driverId], references: [id])
+  vehicleId     String?
+  vehicle       Vehicle?        @relation(fields: [vehicleId], references: [id])
+  fleetId       String?
+  fleet         Fleet?          @relation(fields: [fleetId], references: [id])
+  category      ExpenseCategory @default(FUEL)
+  amountCents   Int             // In ETB cents
+  currency      String          @default("ETB")
+  paymentMethod PaymentMethod   @default(CASH)
+  notes         String?
+  receiptUrl    String?
+  expenseDate   DateTime        @default(now())
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([driverId, expenseDate])
+  @@index([fleetId, expenseDate])
+  @@map("expenses")
+}
+
+model AuditLog {
+  id             String   @id @default(uuid())
+  entityName     String
+  entityId       String
+  action         String   // CREATE, UPDATE, DELETE, ALLOCATE, REVERSE
+  performedById  String
+  performedBy    User     @relation(fields: [performedById], references: [id])
+  previousState  String?  @db.Text
+  newState       String?  @db.Text
+  ipAddress      String?
+  createdAt      DateTime @default(now())
+
+  @@index([entityName, entityId])
+  @@index([performedById])
+  @@map("audit_logs")
+}
+
+model DeviceSession {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceId   String
+  deviceName String?
+  fcmToken   String?
+  lastActive DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, deviceId])
+  @@map("device_sessions")
+}
+
+model SmsMonitoringSession {
+  id           String                   @id @default(uuid())
+  tripId       String
+  trip         Trip                     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  driverId     String
+  driver       User                     @relation(fields: [driverId], references: [id])
+  deviceId     String?
+  sessionStart DateTime                 @default(now())
+  sessionEnd   DateTime?
+  status       String                   @default("ACTIVE") // ACTIVE, COMPLETED, CANCELLED
+  createdAt    DateTime                 @default(now())
+
+  candidates   TripTransactionCandidate[]
+
+  @@index([driverId, status])
+  @@map("sms_monitoring_sessions")
+}
+
+model TripTransactionCandidate {
+  id                 String               @id @default(uuid())
+  sessionId          String
+  session            SmsMonitoringSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  tripId             String
+  trip               Trip                 @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  transactionId      String?
+  transaction        Transaction?         @relation(fields: [transactionId], references: [id])
+  providerRef        String?
+  amountCents        Int
+  providerName       String               @default("TELEBIRR")
+  direction          TransactionDirection @default(INCOMING)
+  providerEventTime  DateTime?
+  smsReceivedTime    DateTime             @default(now())
+  processedTime      DateTime             @default(now())
+  isWithinTripWindow Boolean              @default(true)
+  status             CandidateStatus      @default(DETECTED)
+  isAutoRegistered   Boolean              @default(false)
+  confidenceScore    Int                  @default(90)
+  matchingReasons    String?              @db.Text
+  notes              String?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  @@map("trip_transaction_candidates")
+}
+
+model RoutePreset {
+  id                String       @id @default(uuid())
+  driverId          String
+  driver            User         @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  name              String       // e.g. "Bole Airport → Megenagna"
+  startLocation     String       // e.g. "Bole Airport"
+  destination       String       // e.g. "Megenagna"
+  intermediateStops String?      // e.g. "Atlas, 22 Mazoria"
+  description       String?
+  defaultFareCents  Int?         // e.g. 15000 (150.00 ETB)
+  isActive          Boolean      @default(true)
+  isFavorite        Boolean      @default(false)
+  sortOrder         Int          @default(0)
+  tripsCount        Int          @default(0)
+  lastUsedAt        DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  trips             Trip[]
+
+  @@index([driverId, isActive])
+  @@map("route_presets")
+}
+
+model OtpVerification {
+  id           String    @id @default(uuid())
+  phoneNumber  String    // E.164 normalized
+  otpHash      String    // Securely hashed OTP
+  purpose      String    @default("REGISTRATION") // REGISTRATION, LOGIN, PHONE_CHANGE
+  attempts     Int       @default(0)
+  maxAttempts  Int       @default(5)
+  isVerified   Boolean   @default(false)
+  expiresAt    DateTime
+  resendAfter  DateTime
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  userId       String?
+  user         User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([phoneNumber, purpose, isVerified])
+  @@map("otp_verifications")
+}
+
+model SubscriptionPlan {
+  id           String             @id // e.g. "free-trial", "monthly-pro", "annual-vip"
+  name         String
+  description  String
+  durationDays Int
+  priceCents   Int                // In ETB cents
+  currency     String             @default("ETB")
+  features     String             // JSON string array of features
+  isActive     Boolean            @default(true)
+  isTrial      Boolean            @default(false)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  subscriptions UserSubscription[]
+  paymentOrders PaymentOrder[]
+
+  @@map("subscription_plans")
+}
+
+model UserSubscription {
+  id                 String              @id @default(uuid())
+  userId             String
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId             String
+  plan               SubscriptionPlan    @relation(fields: [planId], references: [id])
+  status             String              @default("TRIAL") // TRIAL, ACTIVE, PAST_DUE, GRACE_PERIOD, EXPIRED, CANCELLED, SUSPENDED
+  startDate          DateTime            @default(now())
+  expiryDate         DateTime
+  trialStartDate     DateTime?
+  trialEndDate       DateTime?
+  gracePeriodEndDate DateTime?
+  cancelledAt        DateTime?
+  autoRenew          Boolean             @default(false)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  payments           SubscriptionPayment[]
+
+  @@index([userId, status])
+  @@map("user_subscriptions")
+}
+
+model SubscriptionPayment {
+  id                String            @id @default(uuid())
+  userId            String
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscriptionId    String
+  subscription      UserSubscription  @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  amountCents       Int
+  currency          String            @default("ETB")
+  provider          String            @default("TELEBIRR") // TELEBIRR, CBE_BIRR, MANUAL_ADMIN, GATEWAY
+  providerReference String?           // Unique provider transaction reference
+  paymentStatus     String            @default("PENDING") // PENDING, VERIFIED, REJECTED, REFUNDED
+  paidAt            DateTime?
+  verifiedAt        DateTime?
+  verifiedBy        String?
+  notes             String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@unique([provider, providerReference])
+  @@index([userId, paymentStatus])
+  @@map("subscription_payments")
+}
+
+model AccountAuditLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action      String   // REGISTER, LOGIN, OTP_SENT, OTP_VERIFIED, PLAN_SELECT, PAYMENT_SUBMIT, SUBSCRIPTION_ACTIVATE, PROFILE_UPDATE, LOGOUT
+  phoneNumber String?
+  details     String?  @db.Text
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId, action])
+  @@index([phoneNumber])
+  @@map("account_audit_logs")
+}
+
+model TelegramAccountLink {
+  id               String    @id @default(uuid())
+  userId           String?   @unique
+  user             User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  telegramChatId   String    @unique
+  telegramUserId   String
+  telegramUsername String?
+  firstName        String?
+  phoneNumber      String    // E.164 normalized Ethiopian number
+  isVerified       Boolean   @default(false)
+  linkedAt         DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([phoneNumber])
+  @@index([telegramUserId])
+  @@map("telegram_account_links")
+}
+
+model TelegramLinkingToken {
+  id          String    @id @default(uuid())
+  token       String    @unique
+  phoneNumber String    // E.164 normalized Ethiopian number
+  userId      String?
+  purpose     String    @default("REGISTRATION") // REGISTRATION, ACCOUNT_LINK
+  isUsed      Boolean   @default(false)
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([token, isUsed])
+  @@index([phoneNumber])
+  @@map("telegram_linking_tokens")
+}
+
+model PaymentOrder {
+  id                String            @id @default(uuid())
+  orderReference    String            @unique // e.g. RL-ORD-202611-1234
+  userId            String
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId            String
+  plan              SubscriptionPlan  @relation(fields: [planId], references: [id])
+  amountCents       Int
+  currency          String            @default("ETB")
+  paymentMethod     String            @default("TELEBIRR") // TELEBIRR, CBE_BANK, OTHER_BANK
+  status            String            @default("CREATED") // CREATED, AWAITING_PAYMENT, PENDING_MANUAL_REVIEW, VERIFIED, REJECTED, EXPIRED, CANCELLED
+  customerNotes     String?
+  adminNotes        String?
+  rejectionReason   String?
+  providerReference String?           // e.g. Telebirr transaction number
+  reviewedBy        String?
+  reviewedAt        DateTime?
+  expiresAt         DateTime
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  evidences         PaymentEvidence[]
+
+  @@index([userId, status])
+  @@index([orderReference])
+  @@index([providerReference])
+  @@map("payment_orders")
+}
+
+model PaymentEvidence {
+  id               String       @id @default(uuid())
+  paymentOrderId   String
+  paymentOrder     PaymentOrder @relation(fields: [paymentOrderId], references: [id], onDelete: Cascade)
+  storagePath      String
+  fileMimeType     String       @default("image/jpeg")
+  fileSizeBytes    Int          @default(0)
+  telegramFileId   String?
+  telegramChatId   String?
+  originalFilename String?
+  uploadedAt       DateTime     @default(now())
+  createdAt        DateTime     @default(now())
+
+  @@index([paymentOrderId])
+  @@map("payment_evidences")
+}
+
+model PinResetToken {
+  id          String    @id @default(uuid())
+  token       String    @unique
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phoneNumber String
+  isUsed      Boolean   @default(false)
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+
+  @@index([token, isUsed])
+  @@index([phoneNumber])
+  @@map("pin_reset_tokens")
+}
+
+
+

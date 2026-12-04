@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-ረዳት — ለኢትዮጵያ የታክሲ ሹፌሮች ብሮሹር</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+Ethiopic:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-obsidian: #071522;
+      --bg-navy: #10243A;
+      --bg-card: #172B43;
+      --bg-elevated: #1E3654;
+      --border: #253B56;
+      --lime: #D8FF45;
+      --teal: #14B8A6;
+      --mint: #2DD4BF;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --text-main: #FFFFFF;
+      --text-sec: #B8C4D1;
+      --text-muted: #94A3B8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #030A11;
+      color: var(--text-main);
+      font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
+      line-height: 1.55;
+      padding: 28px 16px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .print-bar {
+      max-width: 1000px;
+      margin: 0 auto 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-navy);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 20px;
+    }
+
+    .print-bar span {
+      color: var(--text-sec);
+      font-size: 13px;
+    }
+
+    .btn-print {
+      background: var(--lime);
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.15s ease;
+    }
+    .btn-print:hover { transform: translateY(-1px); }
+
+    .brochure {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72);
+    }
+
+    /* TOP RIBBON */
+    .top-ribbon {
+      background: var(--bg-navy);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-frame {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid rgba(216, 255, 69, 0.45);
+      box-shadow: 0 8px 24px rgba(216, 255, 69, 0.14);
+      flex-shrink: 0;
+      background: var(--bg-obsidian);
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      color: var(--text-main);
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--mint);
+      font-weight: 700;
+    }
+
+    .ribbon-tag {
+      background: rgba(216, 255, 69, 0.12);
+      border: 1px solid rgba(216, 255, 69, 0.4);
+      color: var(--lime);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      background: radial-gradient(circle at 88% 18%, rgba(216, 255, 69, 0.14), transparent 42%),
+                  radial-gradient(circle at 12% 88%, rgba(20, 184, 166, 0.16), transparent 44%),
+                  linear-gradient(145deg, #0D2034 0%, var(--bg-obsidian) 100%);
+      padding: 40px 40px 36px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1.32fr 1fr;
+      gap: 34px;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero-watermark {
+      position: absolute;
+      right: -30px;
+      bottom: -40px;
+      width: 260px;
+      height: 260px;
+      opacity: 0.04;
+      pointer-events: none;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--lime);
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+
+    .hero-kicker .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 10px var(--lime);
+    }
+
+    .hero h1 {
+      font-size: 35px;
+      font-weight: 900;
+      line-height: 1.24;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 .highlight {
+      color: var(--lime);
+    }
+
+    .hero p.lead {
+      font-size: 15.5px;
+      color: var(--text-sec);
+      margin-bottom: 24px;
+    }
+
+    /* STAT STRIP */
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: rgba(23, 43, 67, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--lime);
+      font-family: 'Inter', 'Noto Sans Ethiopic', sans-serif;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-sec);
+      margin-top: 2px;
+    }
+
+    /* PHONE MOCKUP */
+    .phone-preview {
+      background: var(--bg-navy);
+      border: 2px solid #2A4362;
+      border-radius: 26px;
+      padding: 16px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+      position: relative;
+      z-index: 1;
+    }
+
+    .pp-appbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pp-appbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pp-mini-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .pp-appbar-left strong {
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .pp-live {
+      background: rgba(16, 185, 129, 0.16);
+      color: #4ADE80;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .pp-route-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .pp-route-card small {
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .pp-route-card .route-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .pp-amount-box {
+      background: #042F2E;
+      border: 1.5px solid var(--teal);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .pp-amount-box small {
+      color: #99F6E4;
+      font-size: 11px;
+      font-weight: 700;
+      display: block;
+    }
+
+    .pp-amount-box .big {
+      font-size: 27px;
+      font-weight: 900;
+      color: var(--text-main);
+      font-family: 'Inter', 'Noto Sans Ethiopic', sans-serif;
+      margin-top: 2px;
+    }
+
+    .pp-voice {
+      background: rgba(216, 255, 69, 0.1);
+      border: 1px solid var(--lime);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--lime);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* SECTIONS */
+    .section {
+      padding: 34px 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .section-kicker {
+      color: var(--lime);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.28;
+    }
+
+    .section-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      max-width: 360px;
+    }
+
+    /* BENTO FEATURE GRID */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .feat-card {
+      background: linear-gradient(180deg, var(--bg-card) 0%, #122338 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .feat-card.featured {
+      border-color: rgba(216, 255, 69, 0.5);
+      background: linear-gradient(180deg, #1B3148 0%, #10243A 100%);
+    }
+
+    .feat-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+
+    .feat-card h3 {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .feat-card p {
+      font-size: 13px;
+      color: var(--text-sec);
+    }
+
+    /* 4-STEP TIMELINE */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .step-card {
+      background: var(--bg-navy);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .step-num {
+      background: var(--lime);
+      color: #000;
+      font-family: 'Inter', sans-serif;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .step-arrow {
+      color: var(--teal);
+      font-weight: 900;
+      font-size: 16px;
+    }
+
+    .step-card h4 {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .step-card p {
+      font-size: 12.5px;
+      color: var(--text-sec);
+    }
+
+    /* BEFORE VS AFTER */
+    .pain-solve {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .ps-box {
+      border-radius: 18px;
+      padding: 20px 22px;
+    }
+
+    .ps-old {
+      background: #23141B;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    .ps-new {
+      background: #0B2B1B;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .ps-box h3 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .ps-old h3 { color: #FCA5A5; }
+    .ps-new h3 { color: #4ADE80; }
+
+    .ps-box ul {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-sec);
+    }
+
+    /* FOOTER */
+    .cta-footer {
+      background: linear-gradient(100deg, var(--bg-navy) 0%, #042F2E 100%);
+      padding: 28px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .footer-brand .logo-frame {
+      width: 48px;
+      height: 48px;
+    }
+
+    .cta-text h2 {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .cta-text p {
+      font-size: 13px;
+      color: #99F6E4;
+    }
+
+    .cta-pill {
+      background: var(--lime);
+      color: #000;
+      font-weight: 900;
+      font-size: 14.5px;
+      padding: 14px 24px;
+      border-radius: 14px;
+      box-shadow: 0 10px 26px rgba(216, 255, 69, 0.28);
+      white-space: nowrap;
+    }
+
+    @media screen and (max-width: 860px) {
+      .hero, .grid-3, .steps-grid, .pain-solve, .stat-strip {
+        grid-template-columns: 1fr;
+      }
+      .top-ribbon, .hero, .section, .cta-footer {
+        padding: 22px 20px;
+      }
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 4mm;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+      html, body {
+        background: var(--bg-obsidian) !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+      }
+      .print-bar { display: none !important; }
+      .brochure {
+        zoom: 0.86;
+        max-width: 100% !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        border-radius: 14px !important;
+        border: 1px solid var(--border) !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .top-ribbon { padding: 8px 20px !important; }
+      .logo-frame { width: 38px !important; height: 38px !important; }
+      .brand-text strong { font-size: 16px !important; }
+      .brand-text span { font-size: 10px !important; }
+      .hero {
+        padding: 14px 20px !important;
+        gap: 16px !important;
+        grid-template-columns: 1.32fr 1fr !important;
+      }
+      .hero h1 { font-size: 22px !important; margin-bottom: 6px !important; }
+      .hero p.lead { font-size: 11px !important; margin-bottom: 10px !important; line-height: 1.4 !important; }
+      .stat-strip { grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
+      .stat-box { padding: 7px 9px !important; }
+      .stat-box strong { font-size: 13.5px !important; }
+      .stat-box span { font-size: 9.5px !important; }
+      .phone-preview { padding: 10px !important; border-radius: 16px !important; }
+      .pp-amount-box { padding: 8px !important; margin-bottom: 6px !important; }
+      .pp-amount-box .big { font-size: 19px !important; }
+      .pp-voice { padding: 6px 9px !important; font-size: 10px !important; }
+      .section { padding: 11px 20px !important; break-inside: avoid !important; }
+      .section-header { margin-bottom: 8px !important; }
+      .section-title { font-size: 15.5px !important; }
+      .section-sub { font-size: 10px !important; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
+      .feat-card { padding: 10px !important; border-radius: 12px !important; }
+      .feat-icon { width: 26px !important; height: 26px !important; font-size: 13px !important; margin-bottom: 5px !important; }
+      .feat-card h3 { font-size: 11.5px !important; margin-bottom: 3px !important; }
+      .feat-card p { font-size: 9.8px !important; line-height: 1.35 !important; }
+      .steps-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 8px !important; }
+      .step-card { padding: 9px !important; border-radius: 12px !important; }
+      .step-top { margin-bottom: 5px !important; }
+      .step-card h4 { font-size: 11px !important; margin-bottom: 3px !important; }
+      .step-card p { font-size: 9.5px !important; line-height: 1.32 !important; }
+      .pain-solve { grid-template-columns: 1fr 1fr !important; gap: 9px !important; break-inside: avoid !important; }
+      .ps-box { padding: 10px 12px !important; border-radius: 12px !important; }
+      .ps-box h3 { font-size: 12px !important; margin-bottom: 5px !important; }
+      .ps-box ul { gap: 3px !important; font-size: 9.8px !important; }
+      .cta-footer { padding: 10px 20px !important; break-inside: avoid !important; }
+      .footer-brand .logo-frame { width: 34px !important; height: 34px !important; }
+      .cta-text h2 { font-size: 14.5px !important; }
+      .cta-text p { font-size: 10px !important; }
+      .cta-pill { padding: 8px 15px !important; font-size: 11px !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Reusable SVG Logo Symbol matching mobile/app/src/main/res/drawable/ic_launcher.xml -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <g id="eredat-logo">
+        <rect x="0" y="0" width="120" height="120" fill="#071522"/>
+        <path d="M84,30 A14,14 0 0 1 94,40" fill="none" stroke="#D8FF45" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M86,22 A22,22 0 0 1 102,38" fill="none" stroke="#A8CC33" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M49,25 L71,25 A3,3 0 0 1 74,28 L74,29 A3,3 0 0 1 71,32 L49,32 A3,3 0 0 1 46,29 L46,28 A3,3 0 0 1 49,25 Z" fill="#F59E0B"/>
+        <path d="M30,46 C30,37 36,33 44,33 L76,33 C84,33 90,37 90,46 L92,62 L28,62 Z" fill="#F8FAFC"/>
+        <path d="M35,46 C35,41 39,39 44,39 L76,39 C81,39 85,41 85,46 L86,57 L34,57 Z" fill="#0F2942"/>
+        <path d="M40,42 L52,42 L45,54 L38,54 Z" fill="#1A4971"/>
+        <path d="M27,62 L93,62 L93,81 C93,85 90,88 86,88 L34,88 C30,88 27,85 27,81 Z" fill="#1D6FD8"/>
+        <rect x="27" y="62" width="66" height="4" fill="#F97316"/>
+        <rect x="33" y="71" width="11" height="7" rx="3.5" fill="#D8FF45"/>
+        <rect x="76" y="71" width="11" height="7" rx="3.5" fill="#D8FF45"/>
+        <rect x="51" y="72" width="18" height="2.5" rx="1.2" fill="#0A1E32"/>
+        <rect x="53" y="77" width="14" height="2.5" rx="1.2" fill="#0A1E32"/>
+        <rect x="33" y="88" width="12" height="7" rx="3" fill="#020617"/>
+        <rect x="75" y="88" width="12" height="7" rx="3" fill="#020617"/>
+        <circle cx="88" cy="84" r="12" fill="#10B981" stroke="#071522" stroke-width="3"/>
+        <path d="M83,84 L86.5,87.5 L93.5,80.5" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </defs>
+  </svg>
+
+  <div class="print-bar">
+    <span>📄 <strong>e-ረዳት</strong> የአማርኛ ብሮሹር (A4 Print / PDF Ready)</span>
+    <button class="btn-print" onclick="window.print()">🖨️ አትም / ወደ PDF ቀይር</button>
+  </div>
+
+  <div class="brochure">
+    <!-- TOP BRAND BAR -->
+    <div class="top-ribbon">
+      <div class="brand-lockup">
+        <div class="logo-frame">
+          <svg viewBox="0 0 120 120" width="100%" height="100%"><use href="#eredat-logo"/></svg>
+        </div>
+        <div class="brand-text">
+          <strong>e-ረዳት</strong>
+          <span>የኢትዮጵያ የታክሲ እና ሚኒባስ ፋይናንስ መዝገብ</span>
+        </div>
+      </div>
+      <div class="ribbon-tag">🚕 ለታክሲ ሹፌሮች እና ባለንብረቶች</div>
+    </div>
+
+    <!-- HERO -->
+    <header class="hero">
+      <svg class="hero-watermark" viewBox="0 0 120 120"><use href="#eredat-logo"/></svg>
+
+      <div>
+        <div class="hero-kicker">
+          <span class="dot"></span>
+          <span>ብልህ የዲጂታል ረዳት</span>
+        </div>
+
+        <h1>
+          መኪናዎን ይንዱ፤<br />
+          <span class="highlight">ሂሳቡን e-ረዳት ይቆጥርልዎታል!</span>
+        </h1>
+
+        <p class="lead">
+          ተሳፋሪ ሲከፍል ስልክ እያዩ አይጨነቁ! <strong>e-ረዳት</strong> የገባውን የቴሌብር SMS በራሱ አንብቦ፣
+          በአማርኛ ወይም በአፋን ኦሮሞ <strong>በድምጽ</strong> ያበስርዎታል፤ የቀኑን ገቢ፣ ነዳጅ እና ወጪ በ1 ሴኮንድ ያስታርቅልዎታል።
+        </p>
+
+        <div class="stat-strip">
+          <div class="stat-box">
+            <strong>0 ሰከንድ</strong>
+            <span>በእጅ የቴሌብር ምዝገባ</span>
+          </div>
+          <div class="stat-box">
+            <strong>3 ቋንቋ</strong>
+            <span>አማርኛ • ኦሮምኛ • እንግሊዝኛ</span>
+          </div>
+          <div class="stat-box">
+            <strong>100% Offline</strong>
+            <span>ያለ ኢንተርኔት ይሰራል</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone-preview">
+        <div class="pp-appbar">
+          <div class="pp-appbar-left">
+            <div class="pp-mini-logo">
+              <svg viewBox="0 0 120 120" width="100%" height="100%"><use href="#eredat-logo"/></svg>
+            </div>
+            <strong>e-ረዳት</strong>
+          </div>
+          <span class="pp-live">● ጉዞ ላይ</span>
+        </div>
+
+        <div class="pp-route-card">
+          <small>ንቁ መስመር</small>
+          <div class="route-name">🚕 ፒያሳ ⇄ መገናኛ</div>
+        </div>
+
+        <div class="pp-amount-box">
+          <small>የዚህ ጉዞ ቴሌብር ገቢ</small>
+          <div class="big">ETB 1,250.00</div>
+          <small style="margin-top:4px; color:#B8C4D1;">12 ተሳፋሪዎች • የመጨረሻ: 25 ብር</small>
+        </div>
+
+        <div class="pp-voice">
+          <span>🔊</span>
+          <span>«25 ብር ከአበበ ከበደ በቴሌብር ደርሷል!»</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- WHY DRIVERS USE IT -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">ለምን ሹፌሮች e-ረዳትን ይመርጣሉ?</span>
+          <h2 class="section-title">ከእንግዲህ የቴሌብር ማጭበርበር እና የሂሳብ መዛባት የለም!</h2>
+        </div>
+        <p class="section-sub">እያንዳንዱ ብር ከመንገድ ላይ እስከ ባለንብረት ርክክብ ድረስ በትክክል እንዲመዘገብ ተደርጎ የተሰራ።</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="feat-card featured">
+          <div class="feat-icon">🔊</div>
+          <h3>መንገድ ላይ ስልክ ሳያዩ ይስሙ</h3>
+          <p>ተሳፋሪ ክፍያ እንደላከ <strong>e-ረዳት</strong> መጠኑን እና የከፋዩን ስም በአማርኛ ወይም በአፋን ኦሮሞ ጮክ ብሎ ይነግርዎታል።</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-icon">🔒</div>
+          <h3>ስልክዎ ተቆልፎም ይመዘግባል</h3>
+          <p>መተግበሪያው ቢዘጋ ወይም ቢቀነስ እንኳ ጉዞ ላይ እስካሉ ድረስ እያንዳንዱን የቴሌብር ክፍያ SMS ሳያመልጥ ይይዛል።</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-icon">💸</div>
+          <h3>የነዳጅ እና የዕለት ወጪ ቀናሽ</h3>
+          <p>በቴሌብር ነዳጅ፣ ምግብ ወይም ጥገና ሲከፍሉ በራሱ እንደ ወጪ መዝግቦ ከቀኑ የተጣራ ገቢ ላይ ይቀንስልዎታል።</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-icon">⚖️</div>
+          <h3>ጥሬ ገንዘብ + ቴሌብር በ1 ቦታ</h3>
+          <p>በጉዞ መጨረሻ «ስንት በቴሌብር? ስንት በእጅ?» ብሎ መደመር ቀረ! ትክክለኛ የርክክብ ሂሳብ በአንድ ንክኪ ያገኛሉ።</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-icon">📡</div>
+          <h3>ዳታ ባይኖርም አይቆምም</h3>
+          <p>ኢንተርኔት ቢጠፋም ጉዞ መጀመር፣ ክፍያ መመዝገብ እና ሂሳብ መዝጋት ይችላሉ፤ ዳታ ሲመጣ በራሱ ክላውድ ላይ ይቀመጣል።</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-icon">🛡️</div>
+          <h3>የሀሰት Screenshot መከላከያ</h3>
+          <p>ከ127 (Telebirr) የሚመጣውን እውነተኛ SMS ብቻ ስለሚቀበል፣ የተቀነባበረ የሀሰት ደረሰኝ አያልፍም!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">አጠቃቀሙ እጅግ ቀላል ነው</span>
+          <h2 class="section-title">በ4 ቀላል ደረጃዎች ስራዎን ያቀልሉ</h2>
+        </div>
+        <p class="section-sub">ምንም ውስብስብ ስልጠና አያስፈልግም — በ1 ደቂቃ ውስጥ ይጀምራሉ።</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-top">
+            <span class="step-num">01</span>
+            <span class="step-arrow">→</span>
+          </div>
+          <h4>በ60 ሰከንድ ይመዝገቡ</h4>
+          <p>ቋንቋዎን (አማርኛ / ኦሮምኛ) ይምረጡ፣ ስልክዎን በቴሌግራም OTP ያረጋግጡ እና ባለ 6-አሃዝ PIN ያዘጋጁ።</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-top">
+            <span class="step-num">02</span>
+            <span class="step-arrow">→</span>
+          </div>
+          <h4>መስመር ይምረጡ</h4>
+          <p>የሚሰሩባቸውን መስመሮች (ለምሳሌ ቦሌ ⇄ ሜክሲኮ) አንድ ጊዜ ያስቀምጡና «ጉዞ ጀምር» ይንኩ።</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-top">
+            <span class="step-num">03</span>
+            <span class="step-arrow">→</span>
+          </div>
+          <h4>መንዳትዎን ይቀጥሉ</h4>
+          <p>ተሳፋሪዎች በቴሌብር ሲከፍሉ e-ረዳት SMS አንብቦ ይመዘግባል፣ በድምጽም ይናገራል።</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-top">
+            <span class="step-num">04</span>
+            <span class="step-arrow">✓</span>
+          </div>
+          <h4>ጉዞ ይዝጉ እና ያስታርቁ</h4>
+          <p>መዳረሻ ሲደርሱ «ጉዞ ጨርስ» ይንኩ፤ የጥሬ ገንዘብ እና የቴሌብር ድምርዎን ወዲያውኑ ይመልከቱ።</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEFORE VS AFTER -->
+    <section class="section">
+      <div class="pain-solve">
+        <div class="ps-box ps-old">
+          <h3>❌ ከ e-ረዳት በፊት</h3>
+          <ul>
+            <li>• መኪና እየነዱ «ገባልኝ አልገባም?» እያሉ ስልክ ማየት</li>
+            <li>• የግል መልእክት እና የስራ ገቢ መደባለቅ</li>
+            <li>• ማታ ከባለንብረት ጋር ሂሳብ ሲሰራ መጋጨት</li>
+            <li>• ስልክ ሲጠፋ ወይም ሲቀየር ታሪክ መጥፋት</li>
+          </ul>
+        </div>
+
+        <div class="ps-box ps-new">
+          <h3>✅ ከ e-ረዳት ጋር</h3>
+          <ul>
+            <li>• ትኩረትዎ መንገዱ ላይ — ድምጽ ክፍያውን ይነግርዎታል</li>
+            <li>• እያንዳንዱ መስመር እና ጉዞ ለብቻው ተደራጅቶ ይቀመጣል</li>
+            <li>• የቀን፣ የሳምንት እና የወር የተጣራ ትርፍ በ1 ገጽ</li>
+            <li>• ደህንነቱ የተጠበቀ የክላውድ መጠባበቂያ (Backup)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA FOOTER -->
+    <footer class="cta-footer">
+      <div class="footer-brand">
+        <div class="logo-frame">
+          <svg viewBox="0 0 120 120" width="100%" height="100%"><use href="#eredat-logo"/></svg>
+        </div>
+        <div class="cta-text">
+          <h2>ዛሬውኑ ይጀምሩ — የ7 ቀን ነጻ ሙከራ!</h2>
+          <p>e-ረዳት • በአማርኛ፣ በአፋን ኦሮሞ እና በእንግሊዝኛ • @RideLedgerOfficialBot</p>
+        </div>
+      </div>
+      <div class="cta-pill">
+        📲 አሁኑኑ ይጫኑ እና ይሞክሩ!
+      </div>
+    </footer>
+  </div>
+
+</body>
+</html>

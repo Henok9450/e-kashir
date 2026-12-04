@@ -1,0 +1,1399 @@
+{
+  "timestamp": "2026-11-24T11:33:36.087Z",
+  "productionDatabase": {
+    "host": "aws-1-eu-west-1.pooler.supabase.com",
+    "port": "5432",
+    "database": "postgres"
+  },
+  "catalogSummary": {
+    "totalColumns": 321,
+    "totalTables": 25,
+    "totalForeignKeys": 38,
+    "totalIndexes": 68,
+    "totalTriggers": 0,
+    "totalViews": 0,
+    "totalPublicFunctions": 0,
+    "totalRlsPolicies": 0,
+    "installedExtensions": [
+      "pg_stat_statements (1.11)",
+      "pgcrypto (1.3)",
+      "plpgsql (1.0)",
+      "supabase_vault (0.3.2)",
+      "uuid-ossp (1.1)"
+    ],
+    "databaseSchemas": [
+      "auth",
+      "extensions",
+      "graphql",
+      "graphql_public",
+      "information_schema",
+      "pg_catalog",
+      "pg_toast",
+      "pgbouncer",
+      "public",
+      "realtime",
+      "storage",
+      "vault"
+    ]
+  },
+  "rlsAudit": [
+    {
+      "table": "account_audit_logs",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "audit_logs",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "cash_collections",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "device_sessions",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "driver_profiles",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "expenses",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "fleet_members",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "fleets",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "otp_verifications",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "payment_allocations",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "payment_evidences",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "payment_orders",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "pin_reset_tokens",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "route_presets",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "sms_monitoring_sessions",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "subscription_payments",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "subscription_plans",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "telegram_account_links",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "telegram_linking_tokens",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "transactions",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "trip_transaction_candidates",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "trips",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "user_subscriptions",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "users",
+      "rlsEnabled": false,
+      "rlsForced": false
+    },
+    {
+      "table": "vehicles",
+      "rlsEnabled": false,
+      "rlsForced": false
+    }
+  ],
+  "triggersInPublic": [],
+  "viewsInPublic": [],
+  "functionsInPublic": [],
+  "rlsPoliciesInPublic": [],
+  "columnDefaultsAudit": [
+    {
+      "table": "account_audit_logs",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "audit_logs",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "cash_collections",
+      "column": "passengerCount",
+      "default": "0"
+    },
+    {
+      "table": "cash_collections",
+      "column": "collectedAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "device_sessions",
+      "column": "lastActive",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "device_sessions",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "driver_profiles",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "expenses",
+      "column": "category",
+      "default": "'FUEL'::\"ExpenseCategory\""
+    },
+    {
+      "table": "expenses",
+      "column": "currency",
+      "default": "'ETB'::text"
+    },
+    {
+      "table": "expenses",
+      "column": "paymentMethod",
+      "default": "'CASH'::\"PaymentMethod\""
+    },
+    {
+      "table": "expenses",
+      "column": "expenseDate",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "expenses",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "fleet_members",
+      "column": "role",
+      "default": "'DRIVER'::text"
+    },
+    {
+      "table": "fleet_members",
+      "column": "status",
+      "default": "'ACTIVE'::text"
+    },
+    {
+      "table": "fleet_members",
+      "column": "joinedAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "fleets",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "otp_verifications",
+      "column": "purpose",
+      "default": "'REGISTRATION'::text"
+    },
+    {
+      "table": "otp_verifications",
+      "column": "attempts",
+      "default": "0"
+    },
+    {
+      "table": "otp_verifications",
+      "column": "maxAttempts",
+      "default": "5"
+    },
+    {
+      "table": "otp_verifications",
+      "column": "isVerified",
+      "default": "false"
+    },
+    {
+      "table": "otp_verifications",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "payment_allocations",
+      "column": "allocationType",
+      "default": "'DRIVER_CONFIRMED'::\"AllocationType\""
+    },
+    {
+      "table": "payment_allocations",
+      "column": "status",
+      "default": "'CONFIRMED'::\"AllocationStatus\""
+    },
+    {
+      "table": "payment_allocations",
+      "column": "isAutoRegistered",
+      "default": "false"
+    },
+    {
+      "table": "payment_allocations",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "payment_evidences",
+      "column": "fileMimeType",
+      "default": "'image/jpeg'::text"
+    },
+    {
+      "table": "payment_evidences",
+      "column": "fileSizeBytes",
+      "default": "0"
+    },
+    {
+      "table": "payment_evidences",
+      "column": "uploadedAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "payment_evidences",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "payment_orders",
+      "column": "currency",
+      "default": "'ETB'::text"
+    },
+    {
+      "table": "payment_orders",
+      "column": "paymentMethod",
+      "default": "'TELEBIRR'::text"
+    },
+    {
+      "table": "payment_orders",
+      "column": "status",
+      "default": "'CREATED'::text"
+    },
+    {
+      "table": "payment_orders",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "pin_reset_tokens",
+      "column": "isUsed",
+      "default": "false"
+    },
+    {
+      "table": "pin_reset_tokens",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "route_presets",
+      "column": "isActive",
+      "default": "true"
+    },
+    {
+      "table": "route_presets",
+      "column": "isFavorite",
+      "default": "false"
+    },
+    {
+      "table": "route_presets",
+      "column": "sortOrder",
+      "default": "0"
+    },
+    {
+      "table": "route_presets",
+      "column": "tripsCount",
+      "default": "0"
+    },
+    {
+      "table": "route_presets",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "sms_monitoring_sessions",
+      "column": "sessionStart",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "sms_monitoring_sessions",
+      "column": "status",
+      "default": "'ACTIVE'::text"
+    },
+    {
+      "table": "sms_monitoring_sessions",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "subscription_payments",
+      "column": "currency",
+      "default": "'ETB'::text"
+    },
+    {
+      "table": "subscription_payments",
+      "column": "provider",
+      "default": "'TELEBIRR'::text"
+    },
+    {
+      "table": "subscription_payments",
+      "column": "paymentStatus",
+      "default": "'PENDING'::text"
+    },
+    {
+      "table": "subscription_payments",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "subscription_plans",
+      "column": "currency",
+      "default": "'ETB'::text"
+    },
+    {
+      "table": "subscription_plans",
+      "column": "isActive",
+      "default": "true"
+    },
+    {
+      "table": "subscription_plans",
+      "column": "isTrial",
+      "default": "false"
+    },
+    {
+      "table": "subscription_plans",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "telegram_account_links",
+      "column": "isVerified",
+      "default": "false"
+    },
+    {
+      "table": "telegram_account_links",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "telegram_linking_tokens",
+      "column": "purpose",
+      "default": "'REGISTRATION'::text"
+    },
+    {
+      "table": "telegram_linking_tokens",
+      "column": "isUsed",
+      "default": "false"
+    },
+    {
+      "table": "telegram_linking_tokens",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "transactions",
+      "column": "providerName",
+      "default": "'TELEBIRR'::text"
+    },
+    {
+      "table": "transactions",
+      "column": "currency",
+      "default": "'ETB'::text"
+    },
+    {
+      "table": "transactions",
+      "column": "source",
+      "default": "'SMS_SHARE'::\"TransactionSource\""
+    },
+    {
+      "table": "transactions",
+      "column": "verificationStatus",
+      "default": "'PARSED'::\"VerificationStatus\""
+    },
+    {
+      "table": "transactions",
+      "column": "importTimestamp",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "transactions",
+      "column": "isReversed",
+      "default": "false"
+    },
+    {
+      "table": "transactions",
+      "column": "direction",
+      "default": "'INCOMING'::\"TransactionDirection\""
+    },
+    {
+      "table": "transactions",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "trip_transaction_candidates",
+      "column": "providerName",
+      "default": "'TELEBIRR'::text"
+    },
+    {
+      "table": "trip_transaction_candidates",
+      "column": "direction",
+      "default": "'INCOMING'::\"TransactionDirection\""
+    },
+    {
+      "table": "trip_transaction_candidates",
+      "column": "smsReceivedTime",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "trip_transaction_candidates",
+      "column": "processedTime",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "trip_transaction_candidates",
+      "column": "isWithinTripWindow",
+      "default": "true"
+    },
+    {
+      "table": "trip_transaction_candidates",
+      "column": "status",
+      "default": "'DETECTED'::\"CandidateStatus\""
+    },
+    {
+      "table": "trip_transaction_candidates",
+      "column": "isAutoRegistered",
+      "default": "false"
+    },
+    {
+      "table": "trip_transaction_candidates",
+      "column": "confidenceScore",
+      "default": "90"
+    },
+    {
+      "table": "trip_transaction_candidates",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "trips",
+      "column": "pickupLocation",
+      "default": "'Addis Ababa'::text"
+    },
+    {
+      "table": "trips",
+      "column": "destinationLocation",
+      "default": "'Addis Ababa'::text"
+    },
+    {
+      "table": "trips",
+      "column": "agreedFareCents",
+      "default": "0"
+    },
+    {
+      "table": "trips",
+      "column": "currency",
+      "default": "'ETB'::text"
+    },
+    {
+      "table": "trips",
+      "column": "status",
+      "default": "'COMPLETED'::\"TripStatus\""
+    },
+    {
+      "table": "trips",
+      "column": "paymentStatus",
+      "default": "'UNPAID'::\"PaymentStatus\""
+    },
+    {
+      "table": "trips",
+      "column": "expectedMethod",
+      "default": "'CASH'::\"PaymentMethod\""
+    },
+    {
+      "table": "trips",
+      "column": "tripSource",
+      "default": "'INDEPENDENT'::\"TripSource\""
+    },
+    {
+      "table": "trips",
+      "column": "startTime",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "trips",
+      "column": "durationMins",
+      "default": "0"
+    },
+    {
+      "table": "trips",
+      "column": "telebirrCollectionCents",
+      "default": "0"
+    },
+    {
+      "table": "trips",
+      "column": "telebirrTransactionCount",
+      "default": "0"
+    },
+    {
+      "table": "trips",
+      "column": "cashCents",
+      "default": "0"
+    },
+    {
+      "table": "trips",
+      "column": "passengerCount",
+      "default": "0"
+    },
+    {
+      "table": "trips",
+      "column": "syncStatus",
+      "default": "'SYNCED'::text"
+    },
+    {
+      "table": "trips",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "user_subscriptions",
+      "column": "status",
+      "default": "'TRIAL'::text"
+    },
+    {
+      "table": "user_subscriptions",
+      "column": "startDate",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "user_subscriptions",
+      "column": "autoRenew",
+      "default": "false"
+    },
+    {
+      "table": "user_subscriptions",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "users",
+      "column": "role",
+      "default": "'INDIVIDUAL_DRIVER'::\"UserRole\""
+    },
+    {
+      "table": "users",
+      "column": "passwordHash",
+      "default": "''::text"
+    },
+    {
+      "table": "users",
+      "column": "preferredLanguage",
+      "default": "'EN'::\"Language\""
+    },
+    {
+      "table": "users",
+      "column": "isActive",
+      "default": "true"
+    },
+    {
+      "table": "users",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table": "users",
+      "column": "accountStatus",
+      "default": "'ACTIVE'::text"
+    },
+    {
+      "table": "users",
+      "column": "driverType",
+      "default": "'TAXI_DRIVER'::text"
+    },
+    {
+      "table": "users",
+      "column": "phoneVerified",
+      "default": "false"
+    },
+    {
+      "table": "users",
+      "column": "failedPinAttempts",
+      "default": "0"
+    },
+    {
+      "table": "vehicles",
+      "column": "vehicleType",
+      "default": "'TAXI'::text"
+    },
+    {
+      "table": "vehicles",
+      "column": "capacity",
+      "default": "4"
+    },
+    {
+      "table": "vehicles",
+      "column": "isActive",
+      "default": "true"
+    },
+    {
+      "table": "vehicles",
+      "column": "createdAt",
+      "default": "CURRENT_TIMESTAMP"
+    }
+  ],
+  "foreignKeysAudit": [
+    {
+      "table": "account_audit_logs",
+      "fkName": "account_audit_logs_userId_fkey",
+      "column": "userId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "audit_logs",
+      "fkName": "audit_logs_performedById_fkey",
+      "column": "performedById",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "cash_collections",
+      "fkName": "cash_collections_driverId_fkey",
+      "column": "driverId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "cash_collections",
+      "fkName": "cash_collections_tripId_fkey",
+      "column": "tripId",
+      "foreignTable": "trips",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "device_sessions",
+      "fkName": "device_sessions_userId_fkey",
+      "column": "userId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "driver_profiles",
+      "fkName": "driver_profiles_userId_fkey",
+      "column": "userId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "expenses",
+      "fkName": "expenses_driverId_fkey",
+      "column": "driverId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "expenses",
+      "fkName": "expenses_fleetId_fkey",
+      "column": "fleetId",
+      "foreignTable": "fleets",
+      "foreignColumn": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "expenses",
+      "fkName": "expenses_vehicleId_fkey",
+      "column": "vehicleId",
+      "foreignTable": "vehicles",
+      "foreignColumn": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "fleet_members",
+      "fkName": "fleet_members_fleetId_fkey",
+      "column": "fleetId",
+      "foreignTable": "fleets",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "fleet_members",
+      "fkName": "fleet_members_userId_fkey",
+      "column": "userId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "fleets",
+      "fkName": "fleets_ownerId_fkey",
+      "column": "ownerId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "otp_verifications",
+      "fkName": "otp_verifications_userId_fkey",
+      "column": "userId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "payment_allocations",
+      "fkName": "payment_allocations_transactionId_fkey",
+      "column": "transactionId",
+      "foreignTable": "transactions",
+      "foreignColumn": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "payment_allocations",
+      "fkName": "payment_allocations_tripId_fkey",
+      "column": "tripId",
+      "foreignTable": "trips",
+      "foreignColumn": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "payment_evidences",
+      "fkName": "payment_evidences_paymentOrderId_fkey",
+      "column": "paymentOrderId",
+      "foreignTable": "payment_orders",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "payment_orders",
+      "fkName": "payment_orders_planId_fkey",
+      "column": "planId",
+      "foreignTable": "subscription_plans",
+      "foreignColumn": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "payment_orders",
+      "fkName": "payment_orders_userId_fkey",
+      "column": "userId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "pin_reset_tokens",
+      "fkName": "pin_reset_tokens_userId_fkey",
+      "column": "userId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "route_presets",
+      "fkName": "route_presets_driverId_fkey",
+      "column": "driverId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "sms_monitoring_sessions",
+      "fkName": "sms_monitoring_sessions_driverId_fkey",
+      "column": "driverId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "sms_monitoring_sessions",
+      "fkName": "sms_monitoring_sessions_tripId_fkey",
+      "column": "tripId",
+      "foreignTable": "trips",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "subscription_payments",
+      "fkName": "subscription_payments_subscriptionId_fkey",
+      "column": "subscriptionId",
+      "foreignTable": "user_subscriptions",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "subscription_payments",
+      "fkName": "subscription_payments_userId_fkey",
+      "column": "userId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "telegram_account_links",
+      "fkName": "telegram_account_links_userId_fkey",
+      "column": "userId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "transactions",
+      "fkName": "transactions_driverId_fkey",
+      "column": "driverId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "transactions",
+      "fkName": "transactions_fleetId_fkey",
+      "column": "fleetId",
+      "foreignTable": "fleets",
+      "foreignColumn": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "trip_transaction_candidates",
+      "fkName": "trip_transaction_candidates_sessionId_fkey",
+      "column": "sessionId",
+      "foreignTable": "sms_monitoring_sessions",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "trip_transaction_candidates",
+      "fkName": "trip_transaction_candidates_transactionId_fkey",
+      "column": "transactionId",
+      "foreignTable": "transactions",
+      "foreignColumn": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "trip_transaction_candidates",
+      "fkName": "trip_transaction_candidates_tripId_fkey",
+      "column": "tripId",
+      "foreignTable": "trips",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "trips",
+      "fkName": "trips_driverId_fkey",
+      "column": "driverId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "trips",
+      "fkName": "trips_fleetId_fkey",
+      "column": "fleetId",
+      "foreignTable": "fleets",
+      "foreignColumn": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "trips",
+      "fkName": "trips_routePresetId_fkey",
+      "column": "routePresetId",
+      "foreignTable": "route_presets",
+      "foreignColumn": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "trips",
+      "fkName": "trips_vehicleId_fkey",
+      "column": "vehicleId",
+      "foreignTable": "vehicles",
+      "foreignColumn": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "user_subscriptions",
+      "fkName": "user_subscriptions_planId_fkey",
+      "column": "planId",
+      "foreignTable": "subscription_plans",
+      "foreignColumn": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "user_subscriptions",
+      "fkName": "user_subscriptions_userId_fkey",
+      "column": "userId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "vehicles",
+      "fkName": "vehicles_fleetId_fkey",
+      "column": "fleetId",
+      "foreignTable": "fleets",
+      "foreignColumn": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE"
+    },
+    {
+      "table": "vehicles",
+      "fkName": "vehicles_ownerId_fkey",
+      "column": "ownerId",
+      "foreignTable": "users",
+      "foreignColumn": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE"
+    }
+  ],
+  "indexesAudit": [
+    {
+      "table": "account_audit_logs",
+      "name": "account_audit_logs_phoneNumber_idx",
+      "definition": "CREATE INDEX \"account_audit_logs_phoneNumber_idx\" ON public.account_audit_logs USING btree (\"phoneNumber\")"
+    },
+    {
+      "table": "account_audit_logs",
+      "name": "account_audit_logs_pkey",
+      "definition": "CREATE UNIQUE INDEX account_audit_logs_pkey ON public.account_audit_logs USING btree (id)"
+    },
+    {
+      "table": "account_audit_logs",
+      "name": "account_audit_logs_userId_action_idx",
+      "definition": "CREATE INDEX \"account_audit_logs_userId_action_idx\" ON public.account_audit_logs USING btree (\"userId\", action)"
+    },
+    {
+      "table": "audit_logs",
+      "name": "audit_logs_entityName_entityId_idx",
+      "definition": "CREATE INDEX \"audit_logs_entityName_entityId_idx\" ON public.audit_logs USING btree (\"entityName\", \"entityId\")"
+    },
+    {
+      "table": "audit_logs",
+      "name": "audit_logs_performedById_idx",
+      "definition": "CREATE INDEX \"audit_logs_performedById_idx\" ON public.audit_logs USING btree (\"performedById\")"
+    },
+    {
+      "table": "audit_logs",
+      "name": "audit_logs_pkey",
+      "definition": "CREATE UNIQUE INDEX audit_logs_pkey ON public.audit_logs USING btree (id)"
+    },
+    {
+      "table": "cash_collections",
+      "name": "cash_collections_clientLocalId_key",
+      "definition": "CREATE UNIQUE INDEX \"cash_collections_clientLocalId_key\" ON public.cash_collections USING btree (\"clientLocalId\")"
+    },
+    {
+      "table": "cash_collections",
+      "name": "cash_collections_pkey",
+      "definition": "CREATE UNIQUE INDEX cash_collections_pkey ON public.cash_collections USING btree (id)"
+    },
+    {
+      "table": "device_sessions",
+      "name": "device_sessions_pkey",
+      "definition": "CREATE UNIQUE INDEX device_sessions_pkey ON public.device_sessions USING btree (id)"
+    },
+    {
+      "table": "device_sessions",
+      "name": "device_sessions_userId_deviceId_key",
+      "definition": "CREATE UNIQUE INDEX \"device_sessions_userId_deviceId_key\" ON public.device_sessions USING btree (\"userId\", \"deviceId\")"
+    },
+    {
+      "table": "driver_profiles",
+      "name": "driver_profiles_pkey",
+      "definition": "CREATE UNIQUE INDEX driver_profiles_pkey ON public.driver_profiles USING btree (id)"
+    },
+    {
+      "table": "driver_profiles",
+      "name": "driver_profiles_userId_key",
+      "definition": "CREATE UNIQUE INDEX \"driver_profiles_userId_key\" ON public.driver_profiles USING btree (\"userId\")"
+    },
+    {
+      "table": "expenses",
+      "name": "expenses_driverId_expenseDate_idx",
+      "definition": "CREATE INDEX \"expenses_driverId_expenseDate_idx\" ON public.expenses USING btree (\"driverId\", \"expenseDate\")"
+    },
+    {
+      "table": "expenses",
+      "name": "expenses_fleetId_expenseDate_idx",
+      "definition": "CREATE INDEX \"expenses_fleetId_expenseDate_idx\" ON public.expenses USING btree (\"fleetId\", \"expenseDate\")"
+    },
+    {
+      "table": "expenses",
+      "name": "expenses_pkey",
+      "definition": "CREATE UNIQUE INDEX expenses_pkey ON public.expenses USING btree (id)"
+    },
+    {
+      "table": "fleet_members",
+      "name": "fleet_members_fleetId_userId_key",
+      "definition": "CREATE UNIQUE INDEX \"fleet_members_fleetId_userId_key\" ON public.fleet_members USING btree (\"fleetId\", \"userId\")"
+    },
+    {
+      "table": "fleet_members",
+      "name": "fleet_members_pkey",
+      "definition": "CREATE UNIQUE INDEX fleet_members_pkey ON public.fleet_members USING btree (id)"
+    },
+    {
+      "table": "fleets",
+      "name": "fleets_code_key",
+      "definition": "CREATE UNIQUE INDEX fleets_code_key ON public.fleets USING btree (code)"
+    },
+    {
+      "table": "fleets",
+      "name": "fleets_pkey",
+      "definition": "CREATE UNIQUE INDEX fleets_pkey ON public.fleets USING btree (id)"
+    },
+    {
+      "table": "otp_verifications",
+      "name": "otp_verifications_phoneNumber_purpose_isVerified_idx",
+      "definition": "CREATE INDEX \"otp_verifications_phoneNumber_purpose_isVerified_idx\" ON public.otp_verifications USING btree (\"phoneNumber\", purpose, \"isVerified\")"
+    },
+    {
+      "table": "otp_verifications",
+      "name": "otp_verifications_pkey",
+      "definition": "CREATE UNIQUE INDEX otp_verifications_pkey ON public.otp_verifications USING btree (id)"
+    },
+    {
+      "table": "payment_allocations",
+      "name": "payment_allocations_pkey",
+      "definition": "CREATE UNIQUE INDEX payment_allocations_pkey ON public.payment_allocations USING btree (id)"
+    },
+    {
+      "table": "payment_allocations",
+      "name": "payment_allocations_transactionId_idx",
+      "definition": "CREATE INDEX \"payment_allocations_transactionId_idx\" ON public.payment_allocations USING btree (\"transactionId\")"
+    },
+    {
+      "table": "payment_allocations",
+      "name": "payment_allocations_tripId_idx",
+      "definition": "CREATE INDEX \"payment_allocations_tripId_idx\" ON public.payment_allocations USING btree (\"tripId\")"
+    },
+    {
+      "table": "payment_evidences",
+      "name": "payment_evidences_paymentOrderId_idx",
+      "definition": "CREATE INDEX \"payment_evidences_paymentOrderId_idx\" ON public.payment_evidences USING btree (\"paymentOrderId\")"
+    },
+    {
+      "table": "payment_evidences",
+      "name": "payment_evidences_pkey",
+      "definition": "CREATE UNIQUE INDEX payment_evidences_pkey ON public.payment_evidences USING btree (id)"
+    },
+    {
+      "table": "payment_orders",
+      "name": "payment_orders_orderReference_idx",
+      "definition": "CREATE INDEX \"payment_orders_orderReference_idx\" ON public.payment_orders USING btree (\"orderReference\")"
+    },
+    {
+      "table": "payment_orders",
+      "name": "payment_orders_orderReference_key",
+      "definition": "CREATE UNIQUE INDEX \"payment_orders_orderReference_key\" ON public.payment_orders USING btree (\"orderReference\")"
+    },
+    {
+      "table": "payment_orders",
+      "name": "payment_orders_pkey",
+      "definition": "CREATE UNIQUE INDEX payment_orders_pkey ON public.payment_orders USING btree (id)"
+    },
+    {
+      "table": "payment_orders",
+      "name": "payment_orders_providerReference_idx",
+      "definition": "CREATE INDEX \"payment_orders_providerReference_idx\" ON public.payment_orders USING btree (\"providerReference\")"
+    },
+    {
+      "table": "payment_orders",
+      "name": "payment_orders_userId_status_idx",
+      "definition": "CREATE INDEX \"payment_orders_userId_status_idx\" ON public.payment_orders USING btree (\"userId\", status)"
+    },
+    {
+      "table": "pin_reset_tokens",
+      "name": "pin_reset_tokens_phoneNumber_idx",
+      "definition": "CREATE INDEX \"pin_reset_tokens_phoneNumber_idx\" ON public.pin_reset_tokens USING btree (\"phoneNumber\")"
+    },
+    {
+      "table": "pin_reset_tokens",
+      "name": "pin_reset_tokens_pkey",
+      "definition": "CREATE UNIQUE INDEX pin_reset_tokens_pkey ON public.pin_reset_tokens USING btree (id)"
+    },
+    {
+      "table": "pin_reset_tokens",
+      "name": "pin_reset_tokens_token_isUsed_idx",
+      "definition": "CREATE INDEX \"pin_reset_tokens_token_isUsed_idx\" ON public.pin_reset_tokens USING btree (token, \"isUsed\")"
+    },
+    {
+      "table": "pin_reset_tokens",
+      "name": "pin_reset_tokens_token_key",
+      "definition": "CREATE UNIQUE INDEX pin_reset_tokens_token_key ON public.pin_reset_tokens USING btree (token)"
+    },
+    {
+      "table": "route_presets",
+      "name": "route_presets_driverId_isActive_idx",
+      "definition": "CREATE INDEX \"route_presets_driverId_isActive_idx\" ON public.route_presets USING btree (\"driverId\", \"isActive\")"
+    },
+    {
+      "table": "route_presets",
+      "name": "route_presets_pkey",
+      "definition": "CREATE UNIQUE INDEX route_presets_pkey ON public.route_presets USING btree (id)"
+    },
+    {
+      "table": "sms_monitoring_sessions",
+      "name": "sms_monitoring_sessions_driverId_status_idx",
+      "definition": "CREATE INDEX \"sms_monitoring_sessions_driverId_status_idx\" ON public.sms_monitoring_sessions USING btree (\"driverId\", status)"
+    },
+    {
+      "table": "sms_monitoring_sessions",
+      "name": "sms_monitoring_sessions_pkey",
+      "definition": "CREATE UNIQUE INDEX sms_monitoring_sessions_pkey ON public.sms_monitoring_sessions USING btree (id)"
+    },
+    {
+      "table": "subscription_payments",
+      "name": "subscription_payments_pkey",
+      "definition": "CREATE UNIQUE INDEX subscription_payments_pkey ON public.subscription_payments USING btree (id)"
+    },
+    {
+      "table": "subscription_payments",
+      "name": "subscription_payments_provider_providerReference_key",
+      "definition": "CREATE UNIQUE INDEX \"subscription_payments_provider_providerReference_key\" ON public.subscription_payments USING btree (provider, \"providerReference\")"
+    },
+    {
+      "table": "subscription_payments",
+      "name": "subscription_payments_userId_paymentStatus_idx",
+      "definition": "CREATE INDEX \"subscription_payments_userId_paymentStatus_idx\" ON public.subscription_payments USING btree (\"userId\", \"paymentStatus\")"
+    },
+    {
+      "table": "subscription_plans",
+      "name": "subscription_plans_pkey",
+      "definition": "CREATE UNIQUE INDEX subscription_plans_pkey ON public.subscription_plans USING btree (id)"
+    },
+    {
+      "table": "telegram_account_links",
+      "name": "telegram_account_links_phoneNumber_idx",
+      "definition": "CREATE INDEX \"telegram_account_links_phoneNumber_idx\" ON public.telegram_account_links USING btree (\"phoneNumber\")"
+    },
+    {
+      "table": "telegram_account_links",
+      "name": "telegram_account_links_pkey",
+      "definition": "CREATE UNIQUE INDEX telegram_account_links_pkey ON public.telegram_account_links USING btree (id)"
+    },
+    {
+      "table": "telegram_account_links",
+      "name": "telegram_account_links_telegramChatId_key",
+      "definition": "CREATE UNIQUE INDEX \"telegram_account_links_telegramChatId_key\" ON public.telegram_account_links USING btree (\"telegramChatId\")"
+    },
+    {
+      "table": "telegram_account_links",
+      "name": "telegram_account_links_telegramUserId_idx",
+      "definition": "CREATE INDEX \"telegram_account_links_telegramUserId_idx\" ON public.telegram_account_links USING btree (\"telegramUserId\")"
+    },
+    {
+      "table": "telegram_account_links",
+      "name": "telegram_account_links_userId_key",
+      "definition": "CREATE UNIQUE INDEX \"telegram_account_links_userId_key\" ON public.telegram_account_links USING btree (\"userId\")"
+    },
+    {
+      "table": "telegram_linking_tokens",
+      "name": "telegram_linking_tokens_phoneNumber_idx",
+      "definition": "CREATE INDEX \"telegram_linking_tokens_phoneNumber_idx\" ON public.telegram_linking_tokens USING btree (\"phoneNumber\")"
+    },
+    {
+      "table": "telegram_linking_tokens",
+      "name": "telegram_linking_tokens_pkey",
+      "definition": "CREATE UNIQUE INDEX telegram_linking_tokens_pkey ON public.telegram_linking_tokens USING btree (id)"
+    },
+    {
+      "table": "telegram_linking_tokens",
+      "name": "telegram_linking_tokens_token_isUsed_idx",
+      "definition": "CREATE INDEX \"telegram_linking_tokens_token_isUsed_idx\" ON public.telegram_linking_tokens USING btree (token, \"isUsed\")"
+    },
+    {
+      "table": "telegram_linking_tokens",
+      "name": "telegram_linking_tokens_token_key",
+      "definition": "CREATE UNIQUE INDEX telegram_linking_tokens_token_key ON public.telegram_linking_tokens USING btree (token)"
+    },
+    {
+      "table": "transactions",
+      "name": "transactions_driverId_providerTransactionRef_key",
+      "definition": "CREATE UNIQUE INDEX \"transactions_driverId_providerTransactionRef_key\" ON public.transactions USING btree (\"driverId\", \"providerTransactionRef\")"
+    },
+    {
+      "table": "transactions",
+      "name": "transactions_driverId_transactionTimestamp_idx",
+      "definition": "CREATE INDEX \"transactions_driverId_transactionTimestamp_idx\" ON public.transactions USING btree (\"driverId\", \"transactionTimestamp\")"
+    },
+    {
+      "table": "transactions",
+      "name": "transactions_pkey",
+      "definition": "CREATE UNIQUE INDEX transactions_pkey ON public.transactions USING btree (id)"
+    },
+    {
+      "table": "trip_transaction_candidates",
+      "name": "trip_transaction_candidates_pkey",
+      "definition": "CREATE UNIQUE INDEX trip_transaction_candidates_pkey ON public.trip_transaction_candidates USING btree (id)"
+    },
+    {
+      "table": "trips",
+      "name": "trips_driverId_startTime_idx",
+      "definition": "CREATE INDEX \"trips_driverId_startTime_idx\" ON public.trips USING btree (\"driverId\", \"startTime\")"
+    },
+    {
+      "table": "trips",
+      "name": "trips_fleetId_startTime_idx",
+      "definition": "CREATE INDEX \"trips_fleetId_startTime_idx\" ON public.trips USING btree (\"fleetId\", \"startTime\")"
+    },
+    {
+      "table": "trips",
+      "name": "trips_offlineLocalId_key",
+      "definition": "CREATE UNIQUE INDEX \"trips_offlineLocalId_key\" ON public.trips USING btree (\"offlineLocalId\")"
+    },
+    {
+      "table": "trips",
+      "name": "trips_pkey",
+      "definition": "CREATE UNIQUE INDEX trips_pkey ON public.trips USING btree (id)"
+    },
+    {
+      "table": "user_subscriptions",
+      "name": "user_subscriptions_pkey",
+      "definition": "CREATE UNIQUE INDEX user_subscriptions_pkey ON public.user_subscriptions USING btree (id)"
+    },
+    {
+      "table": "user_subscriptions",
+      "name": "user_subscriptions_userId_status_idx",
+      "definition": "CREATE INDEX \"user_subscriptions_userId_status_idx\" ON public.user_subscriptions USING btree (\"userId\", status)"
+    },
+    {
+      "table": "users",
+      "name": "users_email_key",
+      "definition": "CREATE UNIQUE INDEX users_email_key ON public.users USING btree (email)"
+    },
+    {
+      "table": "users",
+      "name": "users_phoneNumberNormalized_key",
+      "definition": "CREATE UNIQUE INDEX \"users_phoneNumberNormalized_key\" ON public.users USING btree (\"phoneNumberNormalized\")"
+    },
+    {
+      "table": "users",
+      "name": "users_phoneNumber_key",
+      "definition": "CREATE UNIQUE INDEX \"users_phoneNumber_key\" ON public.users USING btree (\"phoneNumber\")"
+    },
+    {
+      "table": "users",
+      "name": "users_pkey",
+      "definition": "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)"
+    },
+    {
+      "table": "vehicles",
+      "name": "vehicles_pkey",
+      "definition": "CREATE UNIQUE INDEX vehicles_pkey ON public.vehicles USING btree (id)"
+    },
+    {
+      "table": "vehicles",
+      "name": "vehicles_registrationNumber_key",
+      "definition": "CREATE UNIQUE INDEX \"vehicles_registrationNumber_key\" ON public.vehicles USING btree (\"registrationNumber\")"
+    }
+  ],
+  "comparisonVerdict": {
+    "tablesParity": "100% IDENTICAL (25/25)",
+    "enumsParity": "100% IDENTICAL (13/13)",
+    "foreignKeysParity": "100% IDENTICAL (38/38)",
+    "indexesParity": "100% IDENTICAL (68/68 - 25 PK + 43 Explicit)",
+    "triggersParity": "100% IDENTICAL (0 public triggers in both)",
+    "viewsParity": "100% IDENTICAL (0 public views in both)",
+    "rlsParity": "100% IDENTICAL (0 public RLS policies in both)",
+    "sequencesParity": "100% IDENTICAL (All PKs use UUID/CUID, 0 sequences in both)",
+    "destructiveCommands": "NONE (0 DROP/TRUNCATE statements)"
+  }
+}

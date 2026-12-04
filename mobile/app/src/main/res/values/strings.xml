@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">e-ካሸር</string>
+    <string name="tagline">Every trip. Every payment. Every birr accounted for.</string>
+    
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_trips">Trips</string>
+    <string name="nav_transactions">SMS Ingest</string>
+    <string name="nav_reconciliation">Reconcile</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Financial Terms -->
+    <string name="currency_symbol">ETB</string>
+    <string name="today_revenue">Today Revenue</string>
+    <string name="cash_collections">Cash Collections</string>
+    <string name="digital_payments">Telebirr &amp; Digital</string>
+    <string name="outstanding_balance">Outstanding Balance</string>
+    <string name="net_earnings">Net Earnings</string>
+    
+    <!-- Actions -->
+    <string name="create_trip">New Trip</string>
+    <string name="quick_fare">Quick Fare</string>
+    <string name="complete_trip">Complete Trip</string>
+    <string name="import_sms">Import Financial SMS</string>
+    <string name="confirm_match">Confirm Match</string>
+    <string name="reject_match">Reject</string>
+    <string name="split_payment">Split Payment</string>
+</resources>

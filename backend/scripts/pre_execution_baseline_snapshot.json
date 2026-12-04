@@ -1,0 +1,24 @@
+{
+  "timestamp": "2026-11-24T11:43:02.891Z",
+  "projectRef": "ssfshhbvujdyifkigwdv",
+  "directHost": "aws-1-eu-west-1.pooler.supabase.com",
+  "directPort": "5432",
+  "migrationPath": "C:\\Users\\Administrator\\TaxiLedger\\backend\\prisma\\migrations\\0_init\\migration.sql",
+  "prismaMigrationsTablePreExists": false,
+  "counts": {
+    "users": 29,
+    "trips": 26,
+    "transactions": 82,
+    "cashCollections": 7,
+    "paymentAllocations": 6
+  },
+  "financialTotals": {
+    "telebirrGrossCents": "1223500",
+    "telebirrReversedCents": "0",
+    "telebirrConfirmedCount": 80,
+    "telebirrReversedCount": 2,
+    "cashCollectionsTotalCents": "52500",
+    "tripCashCents": "32500",
+    "tripTelebirrCents": "1111500"
+  }
+}

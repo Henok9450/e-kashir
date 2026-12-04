@@ -1,0 +1,90 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Deep Obsidian Navy Background -->
+    <path
+        android:fillColor="#071522"
+        android:pathData="M0,0h120v120h-120z"/>
+
+    <!-- Neon-Lime Sound-Wave Arcs (Top-Right) -->
+    <path
+        android:strokeColor="#D8FF45"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:pathData="M84,30 A14,14 0 0 1 94,40"/>
+    <path
+        android:strokeColor="#A8CC33"
+        android:strokeWidth="3.4"
+        android:strokeLineCap="round"
+        android:pathData="M86,22 A22,22 0 0 1 102,38"/>
+
+    <!-- Taxi Roof Sign (Amber/Orange) -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M49,25 L71,25 A3,3 0 0 1 74,28 L74,29 A3,3 0 0 1 71,32 L49,32 A3,3 0 0 1 46,29 L46,28 A3,3 0 0 1 49,25 Z"/>
+
+    <!-- Minibus Upper Cabin (Crisp White) -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M30,46 C30,37 36,33 44,33 L76,33 C84,33 90,37 90,46 L92,62 L28,62 Z"/>
+
+    <!-- Windshield (Deep Navy) -->
+    <path
+        android:fillColor="#0F2942"
+        android:pathData="M35,46 C35,41 39,39 44,39 L76,39 C81,39 85,41 85,46 L86,57 L34,57 Z"/>
+
+    <!-- Windshield Reflection -->
+    <path
+        android:fillColor="#1A4971"
+        android:pathData="M40,42 L52,42 L45,54 L38,54 Z"/>
+
+    <!-- Ethiopian Taxi Blue Lower Body -->
+    <path
+        android:fillColor="#1D6FD8"
+        android:pathData="M27,62 L93,62 L93,81 C93,85 90,88 86,88 L34,88 C30,88 27,85 27,81 Z"/>
+
+    <!-- Signature Orange Stripe -->
+    <path
+        android:fillColor="#F97316"
+        android:pathData="M27,62h66v4h-66z"/>
+
+    <!-- Neon-Lime Headlights -->
+    <path
+        android:fillColor="#D8FF45"
+        android:pathData="M36.5,71 L40.5,71 A3.5,3.5 0 0 1 44,74.5 A3.5,3.5 0 0 1 40.5,78 L36.5,78 A3.5,3.5 0 0 1 33,74.5 A3.5,3.5 0 0 1 36.5,71 Z"/>
+    <path
+        android:fillColor="#D8FF45"
+        android:pathData="M79.5,71 L83.5,71 A3.5,3.5 0 0 1 87,74.5 A3.5,3.5 0 0 1 83.5,78 L79.5,78 A3.5,3.5 0 0 1 76,74.5 A3.5,3.5 0 0 1 79.5,71 Z"/>
+
+    <!-- Front Grille Lines -->
+    <path
+        android:fillColor="#0A1E32"
+        android:pathData="M51,72 L69,72 A1.2,1.2 0 0 1 69,74.5 L51,74.5 A1.2,1.2 0 0 1 51,72 Z"/>
+    <path
+        android:fillColor="#0A1E32"
+        android:pathData="M53,77 L67,77 A1.2,1.2 0 0 1 67,79.5 L53,79.5 A1.2,1.2 0 0 1 53,77 Z"/>
+
+    <!-- Wheels -->
+    <path
+        android:fillColor="#020617"
+        android:pathData="M36,88 L42,88 A3,3 0 0 1 45,91 L45,92 A3,3 0 0 1 42,95 L36,95 A3,3 0 0 1 33,92 L33,91 A3,3 0 0 1 36,88 Z"/>
+    <path
+        android:fillColor="#020617"
+        android:pathData="M78,88 L84,88 A3,3 0 0 1 87,91 L87,92 A3,3 0 0 1 84,95 L78,95 A3,3 0 0 1 75,92 L75,91 A3,3 0 0 1 78,88 Z"/>
+
+    <!-- Verified Emerald Checkmark Badge (Bottom-Right) -->
+    <path
+        android:fillColor="#10B981"
+        android:strokeColor="#071522"
+        android:strokeWidth="3"
+        android:pathData="M88,72 A12,12 0 1,0 88,96 A12,12 0 1,0 88,72 Z"/>
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M83,84 L86.5,87.5 L93.5,80.5"/>
+</vector>

@@ -1,0 +1,43 @@
+name: Supabase Scheduled Financial Database Backup
+
+on:
+  schedule:
+    # Run daily at 02:00 UTC (05:00 Addis Ababa EAT)
+    - cron: '0 2 * * *'
+  workflow_dispatch: # Allows manual trigger from GitHub UI
+
+jobs:
+  backup:
+    name: Execute Non-Destructive Database Snapshot
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js Runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'backend/package-lock.json'
+
+      - name: Install Backend Dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Execute Backup Snapshot Engine
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+          DIRECT_URL: ${{ secrets.SUPABASE_DIRECT_URL }}
+        run: node scripts/supabase_backup.js
+
+      - name: Upload Backup Artifact to Secure Storage
+        uses: actions/upload-artifact@v4
+        with:
+          name: rideledger-database-backup-${{ github.run_id }}
+          path: |
+            backend/backups/*.json
+            backend/backups/*.sha256
+          retention-days: 30

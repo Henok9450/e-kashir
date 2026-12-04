@@ -1,0 +1,56 @@
+<resources>
+    <!-- Application Surfaces -->
+    <color name="surface_primary_dark">#071522</color>
+    <color name="surface_navy">#10243A</color>
+    <color name="surface_card">#172B43</color>
+    <color name="surface_card_elevated">#1E3654</color>
+    <color name="surface_highlight_green">#0B2B1B</color>
+    <color name="surface_highlight_amber">#2E2108</color>
+    <color name="surface_highlight_red">#381515</color>
+    <color name="surface_light">#F4F7FA</color>
+    <color name="surface_white">#FFFFFF</color>
+
+    <!-- Typography - Text on Dark Surfaces -->
+    <color name="text_primary_on_dark">#FFFFFF</color>
+    <color name="text_secondary_on_dark">#B8C4D1</color>
+    <color name="text_muted_on_dark">#94A3B8</color>
+    <color name="text_disabled_on_dark">#64748B</color>
+    <color name="text_accent_lime">#D8FF45</color>
+    <color name="text_accent_teal">#14B8A6</color>
+    <color name="text_mint">#2DD4BF</color>
+
+    <!-- Typography - Text on Light Surfaces / Accents -->
+    <color name="text_primary_on_light">#10243A</color>
+    <color name="text_secondary_on_light">#536273</color>
+    <color name="text_inverse_dark">#10243A</color>
+
+    <!-- Status & Operational Roles (High Contrast) -->
+    <color name="status_success">#10B981</color>
+    <color name="status_success_text">#4ADE80</color>
+    <color name="status_warning">#F59E0B</color>
+    <color name="status_warning_text">#FDE68A</color>
+    <color name="status_error">#F87171</color>
+    <color name="status_error_text">#FCA5A5</color>
+    <color name="status_info">#38BDF8</color>
+
+    <!-- Borders -->
+    <color name="border_subtle_dark">#253B56</color>
+    <color name="border_elevated_dark">#334D6E</color>
+    <color name="border_light">#D5DDE5</color>
+
+    <!-- Legacy Aliases -->
+    <color name="brand_navy">#10243A</color>
+    <color name="brand_navy_deep">#071522</color>
+    <color name="brand_surface">#172B43</color>
+    <color name="brand_surface_elevated">#1E3654</color>
+    <color name="brand_accent">#D8FF45</color>
+    <color name="brand_teal">#14B8A6</color>
+    <color name="brand_teal_dark">#2DD4BF</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#B8C4D1</color>
+    <color name="text_muted">#94A3B8</color>
+    <color name="border_subtle">#253B56</color>
+    <color name="brand_success">#10B981</color>
+    <color name="brand_warning">#F59E0B</color>
+    <color name="brand_error">#F87171</color>
+</resources>

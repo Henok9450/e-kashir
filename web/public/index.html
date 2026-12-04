@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RideLedger — Android App Download & Official Distribution</title>
+  <meta name="description" content="RideLedger — Ethiopia's First 100% Offline-First Taxi & Ride Financial Reconciliation Platform. Download the official Android APK.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚖</text></svg>">
+  <style>
+    :root {
+      --bg: #060B11;
+      --card-bg: #0A111E;
+      --surface: #101928;
+      --border: #1E293B;
+      --accent: #D8FF45;
+      --teal: #14B8A6;
+      --success: #10B981;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      padding: 0 16px 40px;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    header {
+      padding: 40px 0 24px;
+      text-align: center;
+    }
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #042F2E;
+      border: 1px solid #0D9488;
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 16px;
+      max-width: 580px;
+      margin: 0 auto 24px;
+    }
+    .download-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      margin-bottom: 24px;
+      box-shadow: 0 20px 40px -15px rgba(0,0,0,0.5);
+    }
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--accent);
+      color: #060B11;
+      font-weight: 800;
+      font-size: 16px;
+      padding: 16px 32px;
+      border-radius: 14px;
+      text-decoration: none;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      width: 100%;
+      max-width: 380px;
+      margin-bottom: 14px;
+    }
+    .btn-download:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+    .release-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .release-meta span {
+      background: var(--surface);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    @media (min-width: 600px) {
+      .features-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .feature-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .feature-icon {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+    .feature-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+    .feature-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .section-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    ol.steps {
+      padding-left: 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    ol.steps li {
+      margin-bottom: 10px;
+    }
+    ol.steps strong {
+      color: var(--text);
+    }
+    .hash-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--teal);
+      word-break: break-all;
+      margin-top: 10px;
+    }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 24px 0 10px;
+    }
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo-badge">
+        <span>🚖</span> RIDELEDGER ETHIOPIA
+      </div>
+      <h1>RideLedger for Android</h1>
+      <p class="subtitle">
+        Automated Telebirr payment reconciliation, offline financial ledger, and multilingual native voice alerts designed specifically for Ethiopian shared-taxi drivers.
+      </p>
+    </header>
+
+    <div class="download-card">
+      <a href="rideledger.apk" class="btn-download" download="rideledger.apk">
+        <span>⬇️</span> Download Official APK
+      </a>
+      <div class="release-meta">
+        <span>Version: <strong>1.0.0 (Release Signed)</strong></span>
+        <span>Size: <strong>2.4 MB</strong></span>
+        <span>Target: <strong>Android 7.0+ (API 24-34)</strong></span>
+        <span>Updated: <strong>November 2026</strong></span>
+      </div>
+      <div class="hash-box">
+        <strong>SHA-256 Integrity Fingerprint:</strong><br>
+        E1680FD5EADF1BC7CE7F2589AA5595AF290CA05BCD1B77EE3AFD32025044A853
+      </div>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-item">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Automatic Telebirr Ingestion</div>
+        <div class="feature-desc">Detects and parses incoming Telebirr passenger fare SMS notifications in real time without manual entry.</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🔊</div>
+        <div class="feature-title">Native Voice Announcements</div>
+        <div class="feature-desc">Speaks every passenger payment aloud in sequence with authentic native Amharic, Afaan Oromoo, or English neural audio.</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">📶</div>
+        <div class="feature-title">100% Offline-First Ledger</div>
+        <div class="feature-desc">Track trips and passenger counts continuously in moving minibuses even with zero network coverage.</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">☁️</div>
+        <div class="feature-title">Encrypted Cloud Sync</div>
+        <div class="feature-desc">Syncs safely with Supabase when online. Your financial records are isolated, backed up, and protected by 6-digit PIN.</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">📲 Installation Instructions</div>
+      <ol class="steps">
+        <li>Tap the <strong>Download Official APK</strong> button above to download <code>rideledger.apk</code>.</li>
+        <li>When prompted by your browser (e.g. Chrome or Samsung Internet), tap <strong>"Download anyway"</strong> or <strong>"Allow from this source"</strong>.</li>
+        <li>Open the downloaded file from your notifications or Downloads folder and tap <strong>"Install"</strong>.</li>
+        <li>Launch <strong>RideLedger</strong> and allow the <strong>SMS Receive permission</strong> so passenger Telebirr collections can be captured automatically while you drive.</li>
+        <li>Sign in with your registered phone number and 6-digit Security PIN, or create a new account in under 60 seconds.</li>
+      </ol>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">🔄 How to Update the App</div>
+      <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 8px;">
+        To install updates in the future, simply download the new APK from this page and tap <strong>"Update"</strong>.
+      </p>
+      <p style="font-size: 13px; color: var(--success); font-weight: 600;">
+        ✔ Your local trips, active routes, and historical SQLite ledger are preserved during updates. You will not lose any financial records.
+      </p>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">🔒 Privacy Policy & Data Security</div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
+        RideLedger was built from the ground up to respect driver privacy and financial integrity:
+      </p>
+      <ul style="padding-left: 20px; font-size: 13px; color: var(--text-muted);">
+        <li>Only validated Telebirr financial transaction messages are registered. Ordinary personal SMS, promotional texts, and OTP codes are strictly ignored and never stored or announced.</li>
+        <li>All trip records and collections are encrypted locally on your phone before selective sync to Supabase.</li>
+        <li>No third-party ad tracking, location selling, or unnecessary device permissions.</li>
+      </ul>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">💬 Driver Support & Telegram Assistance</div>
+      <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 12px;">
+        Need help setting up your account, resetting your 6-digit PIN, or reporting an issue?
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <a href="https://t.me/RideLedgerOfficialBot" target="_blank" style="background: #1E3A5F; color: #38BDF8; padding: 10px 16px; border-radius: 10px; text-decoration: none; font-size: 13px; font-weight: 700; border: 1px solid #2B4C7E;">
+          ✈️ Telegram Bot: @RideLedgerOfficialBot
+        </a>
+        <a href="mailto:support@rideledger.et" style="background: var(--surface); color: var(--text); padding: 10px 16px; border-radius: 10px; text-decoration: none; font-size: 13px; border: 1px solid var(--border);">
+          ✉️ Email: support@rideledger.et
+        </a>
+      </div>
+    </div>
+
+    <footer>
+      &copy; 2026 RideLedger Technologies Ethiopia. Built for Addis Ababa and Ethiopian Transport Operators.
+    </footer>
+  </div>
+</body>
+</html>
