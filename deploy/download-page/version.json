@@ -1,10 +1,10 @@
 {
-  "versionCode": 15,
-  "versionName": "1.3.2",
+  "versionCode": 16,
+  "versionName": "2.0.0",
   "apkUrl": "https://e-Kashir-download.onrender.com/e-Kashir.apk",
-  "sha256": "2FF74180844304A9C07DC6444CC1E4A30702581D3DAEDD6C15FE7175A713AE13",
+  "sha256": "A873C88769ACDDB3FA1B0BB830602DCE75F38EC152BB93E9B0E7804EFCBE487F",
   "mandatory": false,
-  "releaseNotesEn": "Fixed Today's Earnings & Recent Activity date filtering so trips from previous days never appear under Today.",
-  "releaseNotesAm": "የቀደሙ ቀናት ጉዞዎች በዛሬ ገቢ ላይ እንዳይቆጠሩ የቀን ማጣሪያው ተስተካክሏል።",
-  "releaseNotesOm": "Imalli guyyoota darbanii galii har'aa keessatti akka hin lakkaa'amne sirreeffameera."
+  "releaseNotesEn": "e-Kashir 2.0.0: Always-On Daily Register, Dynamic Multi-Bank SMS Rule Engine, Voice Confirmation, and Merchant P&L Reports.",
+  "releaseNotesAm": "e-ካሸር 2.0.0: የ24 ሰዓት ዕለታዊ መዝገብ፣ የሁሉም ባንኮች እና ሞባይል ገንዘብ SMS አውቶ-ምዝገባ፣ እና የድምጽ ማረጋገጫ።",
+  "releaseNotesOm": "e-Kashir 2.0.0: Galmee Guyyaa 24h, Qabiinsa SMS Baankiiwwan Hundaa, fi Mirkaneessa Sagalee."
 }
