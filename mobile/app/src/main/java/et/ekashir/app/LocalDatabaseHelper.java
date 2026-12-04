@@ -32,7 +32,7 @@ import java.util.Set;
 public class LocalDatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "rideledger_local.db";
-    private static final int DATABASE_VERSION = 5;
+    private static final int DATABASE_VERSION = 6;
 
     private static LocalDatabaseHelper sInstance;
 
@@ -49,7 +49,7 @@ public class LocalDatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        // 1. Processed Passenger Payments Table
+        // 1. Processed Payments & Merchant Ledger Transactions Table
         db.execSQL("CREATE TABLE IF NOT EXISTS payments (" +
                 "id TEXT PRIMARY KEY, " +
                 "user_phone TEXT, " +
@@ -68,7 +68,41 @@ public class LocalDatabaseHelper extends SQLiteOpenHelper {
                 "reversal_ref TEXT, " +
                 "is_auto INTEGER, " +
                 "sync_status TEXT DEFAULT 'PENDING', " + // PENDING, SYNCED, FAILED
-                "synced_at_ms INTEGER" +
+                "synced_at_ms INTEGER, " +
+                "direction TEXT DEFAULT 'CREDIT', " + // CREDIT, DEBIT
+                "fee_cents INTEGER DEFAULT 0, " +
+                "vat_cents INTEGER DEFAULT 0, " +
+                "balance_after_cents INTEGER DEFAULT -1, " +
+                "category TEXT DEFAULT 'Sales', " +
+                "shift_id TEXT, " +
+                "cashier_phone TEXT, " +
+                "counterparty TEXT" +
+                ");");
+
+        // 8. Dynamic SMS Parsing Rules Registry
+        db.execSQL("CREATE TABLE IF NOT EXISTS sms_rules (" +
+                "id TEXT PRIMARY KEY, " +
+                "provider TEXT, " +
+                "direction TEXT, " +
+                "priority INTEGER DEFAULT 50, " +
+                "rule_json TEXT NOT NULL, " +
+                "is_custom INTEGER DEFAULT 0, " +
+                "enabled INTEGER DEFAULT 1, " +
+                "updated_at_ms INTEGER" +
+                ");");
+
+        // 9. Cashier Shifts (Optional Shift Open/Close on top of Always-On Daily Register)
+        db.execSQL("CREATE TABLE IF NOT EXISTS shifts (" +
+                "shift_id TEXT PRIMARY KEY, " +
+                "user_phone TEXT, " +
+                "cashier_name TEXT, " +
+                "opened_at_ms INTEGER, " +
+                "closed_at_ms INTEGER DEFAULT 0, " +
+                "opening_cash_cents INTEGER DEFAULT 0, " +
+                "closing_cash_cents INTEGER DEFAULT 0, " +
+                "status TEXT DEFAULT 'OPEN', " +
+                "notes TEXT, " +
+                "sync_status TEXT DEFAULT 'PENDING'" +
                 ");");
 
         // 2. Unassigned SMS Queue (Messages received while no trip active)
@@ -244,6 +278,42 @@ public class LocalDatabaseHelper extends SQLiteOpenHelper {
                 db.execSQL("DELETE FROM active_trip_state WHERE user_phone IS NULL OR user_phone = ''");
                 db.execSQL("DELETE FROM route_presets WHERE user_phone IS NULL OR user_phone = ''");
             } catch (Exception ignored) {}
+        }
+
+        if (oldVersion < 6) {
+            // Safe e-Kashir Merchant Ledger upgrade: never drop tables or lose history
+            safeAddColumn(db, "payments", "direction", "TEXT DEFAULT 'CREDIT'");
+            safeAddColumn(db, "payments", "fee_cents", "INTEGER DEFAULT 0");
+            safeAddColumn(db, "payments", "vat_cents", "INTEGER DEFAULT 0");
+            safeAddColumn(db, "payments", "balance_after_cents", "INTEGER DEFAULT -1");
+            safeAddColumn(db, "payments", "category", "TEXT DEFAULT 'Sales'");
+            safeAddColumn(db, "payments", "shift_id", "TEXT");
+            safeAddColumn(db, "payments", "cashier_phone", "TEXT");
+            safeAddColumn(db, "payments", "counterparty", "TEXT");
+
+            db.execSQL("CREATE TABLE IF NOT EXISTS sms_rules (" +
+                    "id TEXT PRIMARY KEY, " +
+                    "provider TEXT, " +
+                    "direction TEXT, " +
+                    "priority INTEGER DEFAULT 50, " +
+                    "rule_json TEXT NOT NULL, " +
+                    "is_custom INTEGER DEFAULT 0, " +
+                    "enabled INTEGER DEFAULT 1, " +
+                    "updated_at_ms INTEGER" +
+                    ");");
+
+            db.execSQL("CREATE TABLE IF NOT EXISTS shifts (" +
+                    "shift_id TEXT PRIMARY KEY, " +
+                    "user_phone TEXT, " +
+                    "cashier_name TEXT, " +
+                    "opened_at_ms INTEGER, " +
+                    "closed_at_ms INTEGER DEFAULT 0, " +
+                    "opening_cash_cents INTEGER DEFAULT 0, " +
+                    "closing_cash_cents INTEGER DEFAULT 0, " +
+                    "status TEXT DEFAULT 'OPEN', " +
+                    "notes TEXT, " +
+                    "sync_status TEXT DEFAULT 'PENDING'" +
+                    ");");
         }
     }
 
@@ -1438,5 +1508,341 @@ public class LocalDatabaseHelper extends SQLiteOpenHelper {
             db.delete("route_presets", "user_phone = ?", new String[]{normalizedPhone});
             db.delete("sync_queue", "user_phone = ?", new String[]{normalizedPhone});
         } catch (Exception ignored) {}
+    }
+
+    // =========================================================================
+    // E-KASHIR MERCHANT LEDGER, SMS RULES & SHIFT METHODS
+    // =========================================================================
+
+    public static class MerchantTransactionItem {
+        public String id;
+        public String userPhone;
+        public String provider;
+        public String direction; // CREDIT or DEBIT
+        public long amountCents;
+        public long feeCents;
+        public long vatCents;
+        public long balanceAfterCents;
+        public String reference;
+        public long timestampMs;
+        public long eventTimestampMs;
+        public String timeStr;
+        public String counterparty;
+        public String payerPhone;
+        public String category;
+        public String shiftId;
+        public String rawSms;
+        public String status;
+        public boolean isAuto;
+    }
+
+    public static class ShiftRecord {
+        public String shiftId;
+        public String userPhone;
+        public String cashierName;
+        public long openedAtMs;
+        public long closedAtMs;
+        public long openingCashCents;
+        public long closingCashCents;
+        public String status;
+        public String notes;
+    }
+
+    public long insertMerchantTransaction(
+            String userPhone, String id, String provider, String direction,
+            long amountCents, long feeCents, long vatCents, long balanceAfterCents,
+            String reference, long timestampMs, long eventTimestampMs, String timeStr,
+            String counterparty, String payerPhone, String category, String shiftId,
+            String rawSms, boolean isAuto, String status
+    ) {
+        SQLiteDatabase db = getWritableDatabase();
+        String normalizedPhone = normalizePhoneKey(userPhone);
+        String cleanProvider = (provider == null || provider.trim().isEmpty()) ? "Unknown" : provider.trim();
+        String cleanDir = "DEBIT".equalsIgnoreCase(direction) ? "DEBIT" : "CREDIT";
+        String cleanParty = (counterparty == null || counterparty.trim().isEmpty()) ? "Customer" : counterparty.trim();
+
+        ContentValues cv = new ContentValues();
+        cv.put("id", id);
+        cv.put("user_phone", normalizedPhone);
+        cv.put("trip_id", shiftId != null ? shiftId : "");
+        cv.put("route_name", category != null ? category : "Sales");
+        cv.put("provider", cleanProvider);
+        cv.put("direction", cleanDir);
+        cv.put("amount_cents", amountCents);
+        cv.put("fee_cents", Math.max(0L, feeCents));
+        cv.put("vat_cents", Math.max(0L, vatCents));
+        cv.put("balance_after_cents", balanceAfterCents);
+        cv.put("reference", reference);
+        cv.put("timestamp_ms", timestampMs);
+        cv.put("event_timestamp_ms", eventTimestampMs > 0 ? eventTimestampMs : timestampMs);
+        cv.put("time_str", timeStr);
+        cv.put("payer_name", cleanParty);
+        cv.put("counterparty", cleanParty);
+        cv.put("payer_phone", payerPhone != null ? payerPhone : "");
+        cv.put("category", category != null ? category : ("DEBIT".equals(cleanDir) ? "Expense" : "Sales"));
+        cv.put("shift_id", shiftId != null ? shiftId : "");
+        cv.put("cashier_phone", normalizedPhone);
+        cv.put("raw_sms", rawSms != null ? rawSms : "");
+        cv.put("is_auto", isAuto ? 1 : 0);
+        cv.put("status", status != null ? status : "CONFIRMED");
+        cv.put("sync_status", "PENDING");
+
+        long rowId = db.insertWithOnConflict("payments", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
+        if (rowId != -1) {
+            try {
+                JSONObject json = new JSONObject();
+                json.put("clientLocalId", id);
+                json.put("user_phone", normalizedPhone);
+                json.put("provider", cleanProvider);
+                json.put("direction", cleanDir);
+                json.put("amountCents", amountCents);
+                json.put("feeCents", Math.max(0L, feeCents));
+                json.put("vatCents", Math.max(0L, vatCents));
+                json.put("balanceAfterCents", balanceAfterCents);
+                json.put("reference", reference);
+                json.put("eventTimestamp", SyncManager.formatIsoTimestamp(eventTimestampMs > 0 ? eventTimestampMs : timestampMs));
+                json.put("counterparty", cleanParty);
+                json.put("payerPhone", payerPhone != null ? payerPhone : "");
+                json.put("category", cv.getAsString("category"));
+                json.put("shiftId", shiftId != null ? shiftId : "");
+                json.put("rawSms", rawSms != null ? rawSms : "");
+                json.put("status", cv.getAsString("status"));
+                json.put("isAutoRegistered", isAuto);
+                enqueueSyncItem(normalizedPhone, "MERCHANT_TXN", reference, json.toString());
+            } catch (Exception ignored) {}
+        }
+        return rowId;
+    }
+
+    public List<MerchantTransactionItem> getMerchantTransactions(
+            String userPhone, long startMs, long endMs,
+            String providerFilter, String directionFilter, String searchQuery, int limit
+    ) {
+        List<MerchantTransactionItem> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        String normalizedPhone = normalizePhoneKey(userPhone);
+
+        StringBuilder where = new StringBuilder("user_phone = ? AND event_timestamp_ms >= ? AND event_timestamp_ms <= ?");
+        List<String> args = new ArrayList<>();
+        args.add(normalizedPhone);
+        args.add(String.valueOf(startMs));
+        args.add(String.valueOf(endMs));
+
+        if (providerFilter != null && !providerFilter.isEmpty() && !"ALL".equalsIgnoreCase(providerFilter)) {
+            where.append(" AND LOWER(provider) = LOWER(?)");
+            args.add(providerFilter.trim());
+        }
+        if (directionFilter != null && !directionFilter.isEmpty() && !"ALL".equalsIgnoreCase(directionFilter)) {
+            where.append(" AND UPPER(COALESCE(direction, 'CREDIT')) = UPPER(?)");
+            args.add(directionFilter.trim());
+        }
+        if (searchQuery != null && !searchQuery.trim().isEmpty()) {
+            String q = "%" + searchQuery.trim().toLowerCase(Locale.US) + "%";
+            where.append(" AND (LOWER(COALESCE(counterparty, payer_name, '')) LIKE ? OR LOWER(COALESCE(reference, '')) LIKE ? OR LOWER(COALESCE(provider, '')) LIKE ? OR LOWER(COALESCE(category, '')) LIKE ?)");
+            args.add(q);
+            args.add(q);
+            args.add(q);
+            args.add(q);
+        }
+
+        String limitClause = limit > 0 ? String.valueOf(limit) : "200";
+        Cursor c = db.query("payments", null, where.toString(), args.toArray(new String[0]),
+                null, null, "event_timestamp_ms DESC", limitClause);
+        if (c != null) {
+            try {
+                while (c.moveToNext()) {
+                    MerchantTransactionItem item = new MerchantTransactionItem();
+                    item.id = c.getString(c.getColumnIndexOrThrow("id"));
+                    item.userPhone = c.getString(c.getColumnIndexOrThrow("user_phone"));
+                    item.provider = c.getString(c.getColumnIndexOrThrow("provider"));
+                    int dirIdx = c.getColumnIndex("direction");
+                    item.direction = (dirIdx >= 0 && c.getString(dirIdx) != null) ? c.getString(dirIdx) : "CREDIT";
+                    item.amountCents = c.getLong(c.getColumnIndexOrThrow("amount_cents"));
+                    int feeIdx = c.getColumnIndex("fee_cents");
+                    item.feeCents = feeIdx >= 0 ? c.getLong(feeIdx) : 0L;
+                    int vatIdx = c.getColumnIndex("vat_cents");
+                    item.vatCents = vatIdx >= 0 ? c.getLong(vatIdx) : 0L;
+                    int balIdx = c.getColumnIndex("balance_after_cents");
+                    item.balanceAfterCents = balIdx >= 0 ? c.getLong(balIdx) : -1L;
+                    item.reference = c.getString(c.getColumnIndexOrThrow("reference"));
+                    item.timestampMs = c.getLong(c.getColumnIndexOrThrow("timestamp_ms"));
+                    item.eventTimestampMs = c.getLong(c.getColumnIndexOrThrow("event_timestamp_ms"));
+                    item.timeStr = c.getString(c.getColumnIndexOrThrow("time_str"));
+                    int cpIdx = c.getColumnIndex("counterparty");
+                    String cp = (cpIdx >= 0) ? c.getString(cpIdx) : null;
+                    item.counterparty = (cp != null && !cp.isEmpty()) ? cp : c.getString(c.getColumnIndexOrThrow("payer_name"));
+                    item.payerPhone = c.getString(c.getColumnIndexOrThrow("payer_phone"));
+                    int catIdx = c.getColumnIndex("category");
+                    item.category = (catIdx >= 0 && c.getString(catIdx) != null) ? c.getString(catIdx) : "Sales";
+                    int shIdx = c.getColumnIndex("shift_id");
+                    item.shiftId = shIdx >= 0 ? c.getString(shIdx) : "";
+                    item.rawSms = c.getString(c.getColumnIndexOrThrow("raw_sms"));
+                    item.status = c.getString(c.getColumnIndexOrThrow("status"));
+                    item.isAuto = c.getInt(c.getColumnIndexOrThrow("is_auto")) == 1;
+                    list.add(item);
+                }
+            } finally {
+                c.close();
+            }
+        }
+        return list;
+    }
+
+    public FinancialLedgerEngine.MerchantSummary getMerchantSummary(String userPhone, long startMs, long endMs) {
+        FinancialLedgerEngine.MerchantSummary summary = new FinancialLedgerEngine.MerchantSummary();
+        List<MerchantTransactionItem> txns = getMerchantTransactions(userPhone, startMs, endMs, "ALL", "ALL", null, 5000);
+        for (MerchantTransactionItem item : txns) {
+            if ("REVERSED".equalsIgnoreCase(item.status)) {
+                summary.addReversal(item.amountCents);
+            } else if ("DEBIT".equalsIgnoreCase(item.direction)) {
+                summary.addDebit(item.provider, item.amountCents, item.feeCents, item.vatCents);
+            } else {
+                summary.addCredit(item.provider, item.amountCents, item.feeCents, item.vatCents);
+            }
+        }
+        return summary;
+    }
+
+    public List<String> getDiscoveredProviders(String userPhone) {
+        List<String> providers = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        String normalizedPhone = normalizePhoneKey(userPhone);
+        Cursor c = db.rawQuery(
+                "SELECT DISTINCT provider FROM payments WHERE user_phone = ? AND provider IS NOT NULL AND provider != '' ORDER BY provider ASC",
+                new String[]{normalizedPhone}
+        );
+        if (c != null) {
+            try {
+                while (c.moveToNext()) {
+                    providers.add(c.getString(0));
+                }
+            } finally {
+                c.close();
+            }
+        }
+        return providers;
+    }
+
+    // --- SMS Rules Registry ---
+
+    public int getSmsRuleCount() {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT COUNT(*) FROM sms_rules", null);
+        int count = 0;
+        if (c != null) {
+            try {
+                if (c.moveToFirst()) count = c.getInt(0);
+            } finally {
+                c.close();
+            }
+        }
+        return count;
+    }
+
+    public void saveSmsRule(String id, String provider, String direction, int priority, String ruleJson, boolean isCustom, boolean enabled) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("id", id);
+        cv.put("provider", provider);
+        cv.put("direction", direction);
+        cv.put("priority", priority);
+        cv.put("rule_json", ruleJson);
+        cv.put("is_custom", isCustom ? 1 : 0);
+        cv.put("enabled", enabled ? 1 : 0);
+        cv.put("updated_at_ms", System.currentTimeMillis());
+        db.insertWithOnConflict("sms_rules", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
+    }
+
+    public List<String> getAllSmsRuleJsonStrings(boolean onlyEnabled) {
+        List<String> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        String where = onlyEnabled ? "enabled = 1" : null;
+        Cursor c = db.query("sms_rules", new String[]{"rule_json"}, where, null, null, null, "is_custom DESC, priority DESC");
+        if (c != null) {
+            try {
+                while (c.moveToNext()) {
+                    list.add(c.getString(0));
+                }
+            } finally {
+                c.close();
+            }
+        }
+        return list;
+    }
+
+    public void deleteCustomSmsRule(String id) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.delete("sms_rules", "id = ? AND is_custom = 1", new String[]{id});
+    }
+
+    // --- Cashier Shift Management ---
+
+    public ShiftRecord openShift(String userPhone, String cashierName, long openingCashCents) {
+        String normalizedPhone = normalizePhoneKey(userPhone);
+        ShiftRecord existing = getActiveShift(normalizedPhone);
+        if (existing != null) return existing;
+
+        long now = System.currentTimeMillis();
+        String shiftId = "SHF-" + now;
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("shift_id", shiftId);
+        cv.put("user_phone", normalizedPhone);
+        cv.put("cashier_name", cashierName != null ? cashierName : "Cashier");
+        cv.put("opened_at_ms", now);
+        cv.put("closed_at_ms", 0L);
+        cv.put("opening_cash_cents", Math.max(0L, openingCashCents));
+        cv.put("closing_cash_cents", 0L);
+        cv.put("status", "OPEN");
+        cv.put("sync_status", "PENDING");
+        db.insertWithOnConflict("shifts", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
+
+        ShiftRecord rec = new ShiftRecord();
+        rec.shiftId = shiftId;
+        rec.userPhone = normalizedPhone;
+        rec.cashierName = cv.getAsString("cashier_name");
+        rec.openedAtMs = now;
+        rec.openingCashCents = Math.max(0L, openingCashCents);
+        rec.status = "OPEN";
+        return rec;
+    }
+
+    public void closeShift(String userPhone, String shiftId, long closingCashCents, String notes) {
+        String normalizedPhone = normalizePhoneKey(userPhone);
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("closed_at_ms", System.currentTimeMillis());
+        cv.put("closing_cash_cents", Math.max(0L, closingCashCents));
+        cv.put("status", "CLOSED");
+        cv.put("notes", notes != null ? notes : "");
+        cv.put("sync_status", "PENDING");
+        db.update("shifts", cv, "shift_id = ? AND user_phone = ?", new String[]{shiftId, normalizedPhone});
+    }
+
+    public ShiftRecord getActiveShift(String userPhone) {
+        String normalizedPhone = normalizePhoneKey(userPhone);
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.query("shifts", null, "user_phone = ? AND status = 'OPEN'",
+                new String[]{normalizedPhone}, null, null, "opened_at_ms DESC", "1");
+        if (c != null) {
+            try {
+                if (c.moveToFirst()) {
+                    ShiftRecord rec = new ShiftRecord();
+                    rec.shiftId = c.getString(c.getColumnIndexOrThrow("shift_id"));
+                    rec.userPhone = c.getString(c.getColumnIndexOrThrow("user_phone"));
+                    rec.cashierName = c.getString(c.getColumnIndexOrThrow("cashier_name"));
+                    rec.openedAtMs = c.getLong(c.getColumnIndexOrThrow("opened_at_ms"));
+                    rec.closedAtMs = c.getLong(c.getColumnIndexOrThrow("closed_at_ms"));
+                    rec.openingCashCents = c.getLong(c.getColumnIndexOrThrow("opening_cash_cents"));
+                    rec.closingCashCents = c.getLong(c.getColumnIndexOrThrow("closing_cash_cents"));
+                    rec.status = c.getString(c.getColumnIndexOrThrow("status"));
+                    rec.notes = c.getString(c.getColumnIndexOrThrow("notes"));
+                    return rec;
+                }
+            } finally {
+                c.close();
+            }
+        }
+        return null;
     }
 }

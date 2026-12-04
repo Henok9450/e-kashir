@@ -29,8 +29,8 @@ export default function Header() {
         <div className="flex items-center space-x-3 border-l pl-4 border-slate-200">
           <BrandLogo size={32} />
           <div className="hidden sm:block text-left">
-            <div className="text-xs font-semibold text-slate-800">Platform Admin</div>
-            <div className="text-[11px] text-slate-500">e-ረዳት · e-Redat</div>
+            <div className="text-xs font-semibold text-slate-800">Owner / Admin</div>
+            <div className="text-[11px] text-slate-500">e-ካሸር · e-Kashir</div>
           </div>
         </div>
       </div>

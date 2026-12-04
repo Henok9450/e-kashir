@@ -54,14 +54,14 @@ public class SmsReceiver extends BroadcastReceiver {
         }
 
         if (fullBody.length() > 0) {
-            TelebirrSmsProcessor.ProcessResult result = TelebirrSmsProcessor.processSms(
+            DynamicSmsParserEngine.ProcessResult dynResult = DynamicSmsParserEngine.processSms(
                     context.getApplicationContext(),
                     originatingAddress,
                     fullBody.toString(),
                     timestampMillis
             );
-            if (sListener != null && result != null) {
-                sListener.onSmsProcessed(result);
+            if (sListener != null && dynResult != null) {
+                sListener.onSmsProcessed(TelebirrSmsProcessor.mapResult(dynResult));
             }
         }
     }

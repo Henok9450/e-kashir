@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $jdkBin = "C:\Users\Administrator\tools\jdk-17\jdk-17.0.12+7\bin"
 $env:JAVA_HOME = "C:\Users\Administrator\tools\jdk-17\jdk-17.0.12+7"
@@ -8,7 +8,7 @@ $sdk = "C:\Users\Administrator\tools\android-sdk"
 $buildTools = "$sdk\build-tools\34.0.0"
 $platform = "$sdk\platforms\android-36"
 
-Write-Host "=== RideLedger Autonomous Android APK Release Build ===" -ForegroundColor Cyan
+Write-Host "=== e-Kashir (e-ካሸር) Autonomous Android APK Release Build ===" -ForegroundColor Cyan
 
 $buildDir = "C:\Users\Administrator\e-Kashir\mobile\build_out"
 if (Test-Path $buildDir) { Remove-Item $buildDir -Recurse -Force }

@@ -116,29 +116,27 @@ async function bootstrap() {
   app.enableShutdownHooks();
 
   const config = new DocumentBuilder()
-    .setTitle('e-ረዳት (e-Redat) API')
+    .setTitle('e-ካሸር (e-Kashir) API')
     .setDescription(
-      'e-ረዳት (RideLedger) — Ethiopian Taxi & Ride Driver Financial Reconciliation Platform REST API',
+      'e-ካሸር (e-Kashir) — Ethiopian SME Automated Payment Verification, Voice Alerts & Daily Ledger REST API',
     )
     .setVersion('1.0')
     .addBearerAuth()
-    .addTag('auth', 'Authentication and Onboarding')
-    .addTag('trips', 'Trip Management and Ledger')
-    .addTag('transactions', 'Financial SMS Ingestion and Verification')
-    .addTag('reconciliation', 'Smart Trip-to-Payment Matching Engine')
-    .addTag('expenses', 'Driver Expense Tracking')
-    .addTag('fleets', 'Fleet Owner and Vehicle Management')
-    .addTag('reports', 'Financial and Reconciliation Reports')
+    .addTag('auth', 'Authentication and Business Onboarding')
+    .addTag('transactions', 'Dynamic Financial SMS Ingestion and Verification')
+    .addTag('expenses', 'Merchant Expense & Supplier Payout Tracking')
+    .addTag('reports', 'Daily P&L and Per-Provider Settlement Reports')
+    .addTag('sync', 'Offline-First Merchant Sync & SMS Rule Registry')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document, {
-    customSiteTitle: 'e-ረዳት (e-Redat) — API Docs',
+    customSiteTitle: 'e-ካሸር (e-Kashir) — API Docs',
   });
 
   const port = process.env.PORT || 4000;
   await app.listen(port, '0.0.0.0');
-  console.log(`🚀 RideLedger Backend running on http://localhost:${port}`);
+  console.log(`🚀 e-Kashir Backend running on http://localhost:${port}`);
   console.log(`📚 Swagger documentation at http://localhost:${port}/api/docs`);
 }
 

@@ -4,7 +4,9 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -85,6 +87,76 @@ public class FinancialLedgerEngine {
         }
     }
 
+    /**
+     * Provider-agnostic Merchant P&L and Settlement Summary.
+     * Groups all digital sales dynamically by discovered provider name.
+     */
+    public static class MerchantSummary {
+        public long grossSalesCents;
+        public long expensesOutCents;
+        public long reversalsCents;
+        public long netRevenueCents;
+        public long cashSalesCents;
+        public long cashExpensesCents;
+        public long cashInDrawerCents;
+        public long digitalTotalCents;
+        public long totalFeesCents;
+        public long totalVatCents;
+        public int creditCount;
+        public int debitCount;
+        public int reversedCount;
+        public final Map<String, Long> providerTotalsCents = new LinkedHashMap<>();
+        public final Map<String, Integer> providerTxnCounts = new LinkedHashMap<>();
+        public final Map<String, Long> providerDebitsCents = new LinkedHashMap<>();
+
+        public void addCredit(String provider, long amountCents, long feeCents, long vatCents) {
+            if (amountCents <= 0) return;
+            String p = (provider == null || provider.trim().isEmpty()) ? "Other" : provider.trim();
+            grossSalesCents += amountCents;
+            creditCount++;
+            totalFeesCents += Math.max(0L, feeCents);
+            totalVatCents += Math.max(0L, vatCents);
+            if ("Cash".equalsIgnoreCase(p)) {
+                cashSalesCents += amountCents;
+            } else {
+                digitalTotalCents += amountCents;
+                Long prev = providerTotalsCents.get(p);
+                providerTotalsCents.put(p, (prev != null ? prev : 0L) + amountCents);
+                Integer prevCnt = providerTxnCounts.get(p);
+                providerTxnCounts.put(p, (prevCnt != null ? prevCnt : 0) + 1);
+            }
+            recalculate();
+        }
+
+        public void addDebit(String provider, long amountCents, long feeCents, long vatCents) {
+            if (amountCents <= 0) return;
+            String p = (provider == null || provider.trim().isEmpty()) ? "Cash" : provider.trim();
+            expensesOutCents += amountCents;
+            debitCount++;
+            totalFeesCents += Math.max(0L, feeCents);
+            totalVatCents += Math.max(0L, vatCents);
+            if ("Cash".equalsIgnoreCase(p)) {
+                cashExpensesCents += amountCents;
+            } else {
+                Long prev = providerDebitsCents.get(p);
+                providerDebitsCents.put(p, (prev != null ? prev : 0L) + amountCents);
+            }
+            recalculate();
+        }
+
+        public void addReversal(long amountCents) {
+            if (amountCents <= 0) return;
+            reversalsCents += amountCents;
+            reversedCount++;
+            recalculate();
+        }
+
+        public void recalculate() {
+            this.cashInDrawerCents = this.cashSalesCents - this.cashExpensesCents;
+            this.netRevenueCents = this.grossSalesCents - this.expensesOutCents - this.reversalsCents;
+        }
+    }
+
     public static class DateRange {
         public long startMs;
         public long endMs;
@@ -131,6 +203,29 @@ public class FinancialLedgerEngine {
         SimpleDateFormat sdf = new SimpleDateFormat("dd MMM yyyy", Locale.US);
         sdf.setTimeZone(TZ_ADDIS);
         return new DateRange(startMs, endMs, sdf.format(new Date(startMs)));
+    }
+
+    /**
+     * Yesterday Range: 00:00:00.000 to 23:59:59.999 in Africa/Addis_Ababa
+     */
+    public static DateRange getYesterdayRange(long refTimeMs) {
+        Calendar cal = getAddisCalendar(refTimeMs);
+        cal.add(Calendar.DAY_OF_MONTH, -1);
+        return getDayRange(cal.getTimeInMillis());
+    }
+
+    /**
+     * Rolling Last N Days Range (inclusive of today) in Africa/Addis_Ababa
+     */
+    public static DateRange getLastNDaysRange(long refTimeMs, int days) {
+        DateRange today = getDayRange(refTimeMs);
+        Calendar cal = getAddisCalendar(today.startMs);
+        cal.add(Calendar.DAY_OF_MONTH, -(Math.max(1, days) - 1));
+        long startMs = cal.getTimeInMillis();
+        SimpleDateFormat sdf = new SimpleDateFormat("dd MMM", Locale.US);
+        sdf.setTimeZone(TZ_ADDIS);
+        String label = sdf.format(new Date(startMs)) + " - " + sdf.format(new Date(today.endMs));
+        return new DateRange(startMs, today.endMs, label);
     }
 
     /**

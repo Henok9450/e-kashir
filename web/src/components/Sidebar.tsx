@@ -12,9 +12,9 @@ import {
 import BrandLogo from './BrandLogo';
 
 const navItems = [
-  { name: 'Platform Overview', href: '/', icon: LayoutDashboard },
+  { name: 'Merchant Overview', href: '/', icon: LayoutDashboard },
   { name: 'Subscription Approvals', href: '/subscriptions', icon: CreditCard },
-  { name: 'Registered Drivers', href: '/drivers', icon: Users },
+  { name: 'Merchants & Cashiers', href: '/drivers', icon: Users },
 ];
 
 export default function Sidebar() {
@@ -25,8 +25,8 @@ export default function Sidebar() {
       <div className="p-5 border-b border-slate-800 flex items-center space-x-3">
         <BrandLogo size={40} />
         <div>
-          <h1 className="font-bold text-lg leading-tight tracking-tight text-white">e-ረዳት</h1>
-          <p className="text-xs text-teal-400 font-medium">e-Redat · Platform Admin</p>
+          <h1 className="font-bold text-lg leading-tight tracking-tight text-white">e-ካሸር</h1>
+          <p className="text-xs text-teal-400 font-medium">e-Kashir · Merchant Admin</p>
         </div>
       </div>
 

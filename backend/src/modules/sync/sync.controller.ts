@@ -53,4 +53,12 @@ export class SyncController {
   ) {
     return this.syncService.getSummary(driverId, startDate, endDate);
   }
+
+  @Get('sms-rules')
+  @ApiOperation({
+    summary: 'Fetch dynamic SMS parsing rules registry for e-Kashir mobile app',
+  })
+  async getSmsRules() {
+    return this.syncService.getSmsRules();
+  }
 }

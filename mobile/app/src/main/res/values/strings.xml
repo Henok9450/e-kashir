@@ -1,29 +1,23 @@
 <resources>
     <string name="app_name">e-ካሸር</string>
-    <string name="tagline">Every trip. Every payment. Every birr accounted for.</string>
-    
+    <string name="tagline">Every sale. Every payment. Every birr accounted for.</string>
+
     <!-- Navigation -->
-    <string name="nav_home">Home</string>
-    <string name="nav_trips">Trips</string>
-    <string name="nav_transactions">SMS Ingest</string>
-    <string name="nav_reconciliation">Reconcile</string>
+    <string name="nav_home">Overview</string>
+    <string name="nav_activity">Activity</string>
+    <string name="nav_quick">Quick</string>
     <string name="nav_reports">Reports</string>
-    <string name="nav_profile">Profile</string>
+    <string name="nav_settings">Settings</string>
 
     <!-- Financial Terms -->
     <string name="currency_symbol">ETB</string>
-    <string name="today_revenue">Today Revenue</string>
-    <string name="cash_collections">Cash Collections</string>
-    <string name="digital_payments">Telebirr &amp; Digital</string>
-    <string name="outstanding_balance">Outstanding Balance</string>
-    <string name="net_earnings">Net Earnings</string>
-    
+    <string name="today_revenue">Today Net Revenue</string>
+    <string name="cash_collections">Cash in Drawer</string>
+    <string name="digital_payments">Digital Payments</string>
+    <string name="expenses_out">Expenses Out</string>
+
     <!-- Actions -->
-    <string name="create_trip">New Trip</string>
-    <string name="quick_fare">Quick Fare</string>
-    <string name="complete_trip">Complete Trip</string>
+    <string name="cash_sale">Cash Sale</string>
+    <string name="record_expense">Record Expense</string>
     <string name="import_sms">Import Financial SMS</string>
-    <string name="confirm_match">Confirm Match</string>
-    <string name="reject_match">Reject</string>
-    <string name="split_payment">Split Payment</string>
 </resources>

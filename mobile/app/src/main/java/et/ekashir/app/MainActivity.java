@@ -877,7 +877,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         tCol.addView(tvTitle);
 
         TextView tvVer = new TextView(this);
-        tvVer.setText("e-ረዳት v" + info.versionName);
+        tvVer.setText("e-ካሸር v" + info.versionName);
         tvVer.setTextColor(Color.parseColor(COLOR_NEON_LIME));
         tvVer.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         tvVer.setTypeface(null, Typeface.BOLD);
@@ -1035,10 +1035,10 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
 
         TextView tvIntro = new TextView(this);
         tvIntro.setText(isAm
-                ? "e-ረዳት የRECEIVE_SMS ፈቃድን የሚጠቀመው ገቢ የቴሌብር ክፍያዎችን እና ወጪዎችን በቅጽበት ለመመዝገብ ብቻ ነው።"
+                ? "e-ካሸር የRECEIVE_SMS ፈቃድን የሚጠቀመው የባንክ እና የሞባይል ገንዘብ ገቢ ክፍያዎችን እና ወጪዎችን በቅጽበት ለመመዝገብ ብቻ ነው።"
                 : isOm
-                ? "e-ረዳት hayyama RECEIVE_SMS kaffaltii Telebirr galuu fi baasii yeroo sanatti galmeessuuf qofa fayyadama."
-                : "e-ረዳት uses RECEIVE_SMS only to detect incoming Telebirr payment receipts and outgoing Telebirr debit expenses in real time.");
+                ? "e-ካሸር hayyama RECEIVE_SMS kaffaltii baankii fi mobaayilii galuu fi baasii yeroo sanatti galmeessuuf qofa fayyadama."
+                : "e-ካሸር uses RECEIVE_SMS only to detect incoming bank/mobile money payment receipts and outgoing debit expenses in real time.");
         tvIntro.setTextColor(Color.parseColor("#CBD5E1"));
         tvIntro.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         tvIntro.setLineSpacing(dp(3), 1.0f);
@@ -1298,49 +1298,29 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
             case OUTGOING_DEBIT:
                 loadDailyExpenses();
                 refreshTodayLedgerTotals();
+                String debitProv = !TextUtils.isEmpty(result.provider) ? result.provider : "Digital";
                 showStyledSmsNotification(
                         "💸",
-                        "Telebirr Expense Deducted",
+                        debitProv + " Expense Recorded",
                         "-" + formatEtb(result.amountCents) + " • " + result.partyName,
                         COLOR_WARNING,
                         Toast.LENGTH_LONG
                 );
-                if (currentTab == 0) {
-                    renderHomeScreen();
-                } else if (currentTab == 4) {
-                    renderReportsScreen();
-                }
+                showTab(currentTab);
                 break;
 
             case INCOMING_TRIP_PAYMENT:
-                restoreActiveTripState();
+            case INCOMING_UNALLOCATED_PAYMENT:
                 refreshTodayLedgerTotals();
+                String creditProv = !TextUtils.isEmpty(result.provider) ? result.provider : "Digital";
                 showStyledSmsNotification(
                         "✅",
-                        "Telebirr Payment Registered",
+                        creditProv + " Payment Registered",
                         formatEtb(result.amountCents) + " • " + result.partyName,
                         COLOR_SUCCESS,
                         Toast.LENGTH_SHORT
                 );
-                if (currentTab == 1) {
-                    renderActiveTripScreen();
-                } else if (currentTab == 0) {
-                    renderHomeScreen();
-                }
-                break;
-
-            case INCOMING_UNALLOCATED_PAYMENT:
-                refreshTodayLedgerTotals();
-                showStyledSmsNotification(
-                        "✅",
-                        "Telebirr Payment Recorded",
-                        formatEtb(result.amountCents) + " • " + result.partyName,
-                        COLOR_TEAL,
-                        Toast.LENGTH_LONG
-                );
-                if (currentTab == 0) {
-                    renderHomeScreen();
-                }
+                showTab(currentTab);
                 break;
 
             case FILTERED_BALANCE:
@@ -1399,7 +1379,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         titleCol.setLayoutParams(titleColParams);
 
         tvHeaderTitle = new TextView(this);
-        tvHeaderTitle.setText("e-ረዳት");
+        tvHeaderTitle.setText("e-ካሸር");
         tvHeaderTitle.setTextColor(Color.WHITE);
         tvHeaderTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         tvHeaderTitle.setTypeface(null, Typeface.BOLD);
@@ -1459,8 +1439,8 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         navContainer.setOrientation(LinearLayout.VERTICAL);
         navContainer.addView(topBorder);
 
-        String[] navIcons = {"📊", "⚡", "🚗", "🗺️", "📑"};
-        String[] navLabels = {"Overview", "Active", "Start", "Routes", "Reports"};
+        String[] navIcons = {"📊", "📒", "⚡", "📑", "⚙️"};
+        String[] navLabels = {"Overview", "Activity", "Quick", "Reports", "Settings"};
 
         for (int i = 0; i < 5; i++) {
             final int tabIdx = i;
@@ -1511,24 +1491,28 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     }
 
     private void updateHeaderSubtitle() {
-        if (hasActiveTrip) {
-            tvHeaderSubtitle.setText(t("hdr_active"));
-            tvHeaderSubtitle.setTextColor(Color.parseColor(COLOR_ACCENT));
+        SharedPreferences sp = getSharedPreferences("RideLedgerPrefs", MODE_PRIVATE);
+        String shopName = sp.getString("shopName", "");
+        String role = sp.getString("merchantRole", "OWNER");
+        if (!TextUtils.isEmpty(shopName)) {
+            tvHeaderSubtitle.setText("● " + shopName + " • " + role);
         } else {
-            tvHeaderSubtitle.setText(t("hdr_idle"));
-            tvHeaderSubtitle.setTextColor(Color.parseColor(COLOR_TEXT_HINT));
+            tvHeaderSubtitle.setText("● Always-On Daily Register • Auto-Capture");
         }
+        tvHeaderSubtitle.setTextColor(Color.parseColor(COLOR_ACCENT));
     }
 
     private void updateProfilePillText() {
         if (btnHeaderProfile == null) return;
-        if (TextUtils.isEmpty(userFullName)) {
-            btnHeaderProfile.setText("👤 Driver • Offline");
+        SharedPreferences sp = getSharedPreferences("RideLedgerPrefs", MODE_PRIVATE);
+        String shopName = sp.getString("shopName", "");
+        String role = sp.getString("merchantRole", "OWNER");
+        if (TextUtils.isEmpty(userFullName) && TextUtils.isEmpty(shopName)) {
+            btnHeaderProfile.setText("🏪 Merchant • " + role);
             return;
         }
-        String shortName = userFullName.contains(" ") ? userFullName.split(" ")[0] : userFullName;
-        String plate = TextUtils.isEmpty(userVehiclePlate) ? "Taxi" : userVehiclePlate;
-        btnHeaderProfile.setText("👤 " + shortName + " • " + plate);
+        String display = !TextUtils.isEmpty(shopName) ? shopName : (userFullName.contains(" ") ? userFullName.split(" ")[0] : userFullName);
+        btnHeaderProfile.setText("🏪 " + display + " • " + role);
     }
 
     // ----------------------------------------------------
@@ -1658,13 +1642,48 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         }
     }
 
+    private final MerchantScreens.ActivityFilterState merchantActivityFilter = new MerchantScreens.ActivityFilterState();
+
     private void updateBottomNavLabels() {
-        String[] navKeys = {"nav_overview", "nav_active", "nav_start", "nav_routes", "nav_reports"};
+        boolean isAm = "AM".equals(userLanguage);
+        boolean isOm = "OM".equals(userLanguage);
+        String[] labels = isAm
+                ? new String[]{"አጠቃላይ", "እንቅስቃሴ", "ፈጣን", "ሪፖርቶች", "ቅንብር"}
+                : isOm
+                ? new String[]{"Cuunfaa", "Sochii", "Saffisaa", "Gabaasa", "Qindaa'ina"}
+                : new String[]{"Overview", "Activity", "Quick", "Reports", "Settings"};
         for (int i = 0; i < 5; i++) {
             if (navTabLabels[i] != null) {
-                navTabLabels[i].setText(t(navKeys[i]));
+                navTabLabels[i].setText(labels[i]);
             }
         }
+    }
+
+    private MerchantScreens.Callbacks createMerchantCallbacks() {
+        return new MerchantScreens.Callbacks() {
+            @Override
+            public void onRefreshUi() {
+                showTab(currentTab);
+            }
+
+            @Override
+            public void onSwitchTab(int tabIndex) {
+                showTab(tabIndex);
+            }
+
+            @Override
+            public void onLanguageChanged(String newLang) {
+                userLanguage = newLang;
+                updateBottomNavLabels();
+            }
+
+            @Override
+            public void onProfileUpdated() {
+                updateHeaderSubtitle();
+                updateProfilePillText();
+                showTab(currentTab);
+            }
+        };
     }
 
     private void showTab(int tabIndex) {
@@ -1689,21 +1708,22 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         contentContainer.removeAllViews();
         updateHeaderSubtitle();
 
+        MerchantScreens.Callbacks cb = createMerchantCallbacks();
         switch (tabIndex) {
             case 0:
-                renderHomeScreen();
+                MerchantScreens.renderOverview(this, contentContainer, userPhone, userLanguage, cb);
                 break;
             case 1:
-                renderActiveTripScreen();
+                MerchantScreens.renderActivity(this, contentContainer, userPhone, userLanguage, merchantActivityFilter, cb);
                 break;
             case 2:
-                renderStartTripScreen();
+                MerchantScreens.renderQuickEntry(this, contentContainer, userPhone, userLanguage, cb);
                 break;
             case 3:
-                renderMyRoutesScreen();
+                MerchantScreens.renderReports(this, contentContainer, userPhone, userLanguage, cb);
                 break;
             case 4:
-                renderReportsScreen();
+                MerchantScreens.renderSettingsAndRules(this, contentContainer, userPhone, userLanguage, cb);
                 break;
         }
         if (mainScrollView != null) {

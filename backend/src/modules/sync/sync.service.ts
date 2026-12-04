@@ -724,4 +724,25 @@ export class SyncService {
       zeroVarianceAudit: (totalGrossCents === netTelebirrCents + totalCashCents),
     };
   }
+
+  /**
+   * Returns active dynamic SMS parsing rules from ekashir.sms_rules (if deployed),
+   * enabling APK rule updates without rebuilding.
+   */
+  async getSmsRules() {
+    try {
+      const rows = await this.prisma.$queryRawUnsafe<Array<{ rule_json: any }>>(
+        `SELECT rule_json FROM ekashir.sms_rules WHERE enabled = true ORDER BY priority DESC`,
+      );
+      return {
+        version: '2026.12.04',
+        rules: rows.map((r) => r.rule_json),
+      };
+    } catch {
+      return {
+        version: '2026.12.04',
+        rules: [],
+      };
+    }
+  }
 }
