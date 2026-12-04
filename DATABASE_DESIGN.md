@@ -1,4 +1,4 @@
-# RideLedger Database Design
+# e-Kashir Database Design
 
 ## 1. Relational Entity-Relationship Diagram
 

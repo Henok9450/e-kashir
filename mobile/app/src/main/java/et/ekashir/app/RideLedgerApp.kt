@@ -2,14 +2,14 @@ package et.ekashir.app
 
 import android.app.Application
 
-class RideLedgerApp : Application() {
+class eKashirApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
     }
 
     companion object {
-        lateinit var instance: RideLedgerApp
+        lateinit var instance: eKashirApp
             private set
     }
 }

@@ -1,4 +1,4 @@
-# RideLedger Changelog
+# e-Kashir Changelog
 
 All notable changes to this project are documented here.
 
@@ -18,7 +18,7 @@ All notable changes to this project are documented here.
   - Added `POST /api/v1/trips/:id/active-sms` for instant zero-confirmation payment ingestion, duplicate transaction rejection, and late-arriving SMS grace window allocation.
   - Added `POST /api/v1/trips/:id/close` for journey closing, physical cash settlement, duration calculation, and completed trip summary generation.
   - Upgraded transaction reference regex in `SmsParserService` to `[-_A-Za-z0-9]+` to support alphanumeric tokens with underscores and hyphens without truncation.
-- **Android Mobile Application (`rideledger-release-signed.apk`)**:
+- **Android Mobile Application (`e-Kashir-release-signed.apk`)**:
   - Updated `MainActivity.java` with complete Ethiopian shared taxi navigation:
     - **MY ROUTES**: Predefined route list with journey counters, favorite pins, route duplication, deletion, and new route creation dialog.
     - **START A TRIP**: Route preset cards with 1-tap activation, Quick Repeat last route card, and One-Active-Trip rule enforcement banners.
@@ -39,7 +39,7 @@ All notable changes to this project are documented here.
   - Added `TransactionDirection` enum (`INCOMING`, `OUTGOING`, `BALANCE_INQUIRY`, `NON_FINANCIAL`, `UNKNOWN`) and `CandidateStatus` enum (`DETECTED`, `CONFIRMED`, `REJECTED`, `LEAVE_FOR_LATER`).
   - Upgraded `SmsParserService` to distinguish transaction directions, filter out non-incoming payment messages, and extract exact provider event timestamps.
   - Added Active Trip lifecycle endpoints (`activate`, `monitoring/sms`, `monitoring`, `candidates/confirm`, `candidates/reject`, `candidates/leave-for-later`, `complete`).
-- **Android Mobile App (`rideledger-release-signed.apk`)**:
+- **Android Mobile App (`e-Kashir-release-signed.apk`)**:
   - Implemented `SmsReceiver` BroadcastReceiver for `android.provider.Telephony.SMS_RECEIVED` with runtime permission checks and graceful Share Intent / manual paste fallback.
   - Built the live **PAYMENTS DETECTED DURING THIS TRIP** panel.
   - Built on-device test simulator bench for incoming, outgoing, and balance SMS.
@@ -66,4 +66,4 @@ All notable changes to this project are documented here.
 - **Android Mobile Application**:
   - Designed pure native Android app (`targetSdk 34`).
   - Configured Google Play policy-compliant SMS Share Intent receiver.
-  - Signed release APK (`rideledger-release-signed.apk`).
+  - Signed release APK (`e-Kashir-release-signed.apk`).

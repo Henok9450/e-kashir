@@ -56,8 +56,8 @@ export default function RegisteredDriversPage() {
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    const savedToken = localStorage.getItem('rideledger_token');
-    const savedUser = localStorage.getItem('rideledger_admin_user');
+    const savedToken = localStorage.getItem('e-Kashir_token');
+    const savedUser = localStorage.getItem('e-Kashir_admin_user');
     if (savedToken) setToken(savedToken);
     if (savedUser) {
       try {
@@ -89,8 +89,8 @@ export default function RegisteredDriversPage() {
   }, [token, loadDrivers]);
 
   const handleLogout = () => {
-    localStorage.removeItem('rideledger_token');
-    localStorage.removeItem('rideledger_admin_user');
+    localStorage.removeItem('e-Kashir_token');
+    localStorage.removeItem('e-Kashir_admin_user');
     setToken(null);
     setAdminUser(null);
     setDrivers([]);
@@ -120,7 +120,7 @@ export default function RegisteredDriversPage() {
   if (!token) {
     return (
       <AdminLoginCard
-        subtitle="Sign in with an ADMIN account to view registered RideLedger drivers and subscription statuses."
+        subtitle="Sign in with an ADMIN account to view registered e-Kashir drivers and subscription statuses."
         onSuccess={(tok, usr) => {
           setToken(tok);
           setAdminUser(usr);

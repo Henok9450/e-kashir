@@ -10,7 +10,7 @@ export class AppController {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RideLedger — Ethiopian Taxi Reconciliation Platform</title>
+  <title>e-Kashir — Ethiopian Taxi Reconciliation Platform</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚖</text></svg>">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -169,25 +169,25 @@ export class AppController {
       <div class="pulse"></div>
       Backend Operational & Ready
     </div>
-    <h1>🚖 RideLedger Platform</h1>
+    <h1>🚖 e-Kashir Platform</h1>
     <p class="subtitle">Ethiopian Taxi Driver Financial Reconciliation & Cloud Ledger Backend</p>
 
     <div class="notice-box">
       <div class="notice-title">📱 Native Android Application Notice</div>
       <div class="notice-text">
-        RideLedger is designed as an <strong>Android Native App</strong>. Driver registration, <strong>6-digit PIN login</strong>, live trip reconciliation, and SMS payment auto-capture are performed directly inside the mobile app on your Android phone.
+        e-Kashir is designed as an <strong>Android Native App</strong>. Driver registration, <strong>6-digit PIN login</strong>, live trip reconciliation, and SMS payment auto-capture are performed directly inside the mobile app on your Android phone.
       </div>
     </div>
 
     <div class="actions">
-      <a class="btn btn-primary" href="http://172.16.14.24:8080/rideledger-release-signed.apk">
+      <a class="btn btn-primary" href="http://172.16.14.24:8080/e-Kashir-release-signed.apk">
         📥 Download Android APK (Release v2.0)
       </a>
       <a class="btn btn-secondary" href="/api/docs">
         📚 Swagger Interactive REST API (/api/docs)
       </a>
-      <a class="btn btn-telegram" href="https://t.me/RideLedgerOfficialBot" target="_blank">
-        ✈️ Telegram OTP & Payment Bot (@RideLedgerOfficialBot)
+      <a class="btn btn-telegram" href="https://t.me/e-KashirOfficialBot" target="_blank">
+        ✈️ Telegram OTP & Payment Bot (@e-KashirOfficialBot)
       </a>
     </div>
 
@@ -211,7 +211,7 @@ export class AppController {
     </div>
 
     <div class="footer">
-      RideLedger v2.0 • Addis Ababa, Ethiopia • Node.js & NestJS Microservice
+      e-Kashir v2.0 • Addis Ababa, Ethiopia • Node.js & NestJS Microservice
     </div>
   </div>
 </body>
@@ -223,11 +223,11 @@ export class AppController {
   getHealth() {
     return {
       status: 'ok',
-      service: 'RideLedger Cloud Backend',
+      service: 'e-Kashir Cloud Backend',
       version: '2.0.0',
       timestamp: new Date().toISOString(),
       database: 'connected',
-      telegramBot: '@RideLedgerOfficialBot',
+      telegramBot: '@e-KashirOfficialBot',
       apiDocs: '/api/docs',
     };
   }

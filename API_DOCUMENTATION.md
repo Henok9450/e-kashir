@@ -1,4 +1,4 @@
-# RideLedger REST API Documentation
+# e-Kashir REST API Documentation
 
 Base URL: `http://localhost:4000/api/v1`
 Interactive Swagger Documentation: `http://localhost:4000/api/docs`
@@ -172,4 +172,4 @@ Daily driver/fleet financial reconciliation statement.
 Download official daily handover settlement CSV.
 
 ### `GET /reports/download/apk`
-Download signed Android release APK (`rideledger-release-signed.apk`).
+Download signed Android release APK (`e-Kashir-release-signed.apk`).

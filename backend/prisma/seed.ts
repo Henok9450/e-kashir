@@ -4,7 +4,7 @@ import * as bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Seeding RideLedger database...');
+  console.log('🌱 Seeding e-Kashir database...');
 
   // Clean existing seed data
   await prisma.paymentAllocation.deleteMany({});
@@ -60,7 +60,7 @@ async function main() {
     data: {
       phoneNumber: '0911223344',
       fullName: 'Abebe Bikila',
-      email: 'abebe@rideledger.et',
+      email: 'abebe@e-Kashir.et',
       passwordHash,
       role: 'INDIVIDUAL_DRIVER',
       preferredLanguage: 'EN',

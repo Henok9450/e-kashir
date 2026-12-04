@@ -19,11 +19,11 @@ export class TelegramController {
   constructor(private readonly telegramService: TelegramService) {}
 
   @Get('info')
-  @ApiOperation({ summary: 'Get official RideLedger Telegram bot configuration' })
+  @ApiOperation({ summary: 'Get official e-Kashir Telegram bot configuration' })
   getBotInfo() {
     return {
       botUsername: this.telegramService.getBotUsername(),
-      service: 'RideLedger Official Telegram Bot',
+      service: 'e-Kashir Official Telegram Bot',
       version: '1.0.0',
     };
   }

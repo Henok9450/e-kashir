@@ -10,7 +10,7 @@ async function main() {
     {
       id: 'free-trial',
       name: 'Free 7-Day Trial',
-      description: 'Full access to RideLedger reconciliation, automated Telebirr detection, and cloud sync.',
+      description: 'Full access to e-Kashir reconciliation, automated Telebirr detection, and cloud sync.',
       durationDays: 7,
       priceCents: 0,
       currency: 'ETB',
@@ -45,7 +45,7 @@ async function main() {
     {
       id: 'annual-vip',
       name: 'Driver Annual VIP',
-      description: 'Best value! 12 months of unlimited RideLedger access with 2 months free.',
+      description: 'Best value! 12 months of unlimited e-Kashir access with 2 months free.',
       durationDays: 365,
       priceCents: 299900, // 2,999.00 ETB
       currency: 'ETB',

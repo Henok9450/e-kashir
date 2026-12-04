@@ -19,7 +19,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * RideLedger Backend Client
+ * e-Kashir Backend Client
  * Connects the Android native application to the NestJS REST API,
  * which in turn persists financial data, user identity, OTP, and subscriptions
  * via Prisma ORM to Supabase PostgreSQL.
@@ -29,7 +29,7 @@ import java.util.concurrent.Executors;
  */
 public class SupabaseClient {
 
-    private static final String PREF_NAME = "RideLedgerBackendConfig";
+    private static final String PREF_NAME = "e-KashirBackendConfig";
     private static final String KEY_URL = "backend_url";
     private static final String KEY_ACCESS_TOKEN = "access_token";
     private static final String KEY_REFRESH_TOKEN = "refresh_token";
@@ -43,7 +43,7 @@ public class SupabaseClient {
     private static final String KEY_SYNC_ENABLED = "sync_enabled";
 
     // Production & Local Backend URLs
-    public static final String PRODUCTION_BACKEND_URL = "https://rideledger-backend.onrender.com/api/v1";
+    public static final String PRODUCTION_BACKEND_URL = "https://e-Kashir-backend.onrender.com/api/v1";
     public static final String LOCAL_DEV_BACKEND_URL = "http://172.16.14.26:4000/api/v1";
     public static final String DEFAULT_BACKEND_URL = PRODUCTION_BACKEND_URL;
     public static final String FALLBACK_BACKEND_URL = LOCAL_DEV_BACKEND_URL;
@@ -688,7 +688,7 @@ public class SupabaseClient {
                     json.put("provider", provider != null ? provider : "TELEBIRR");
                     json.put("providerReference", providerRef.trim().toUpperCase());
                     json.put("amountCents", amountCents);
-                    json.put("notes", "Submitted from RideLedger mobile application");
+                    json.put("notes", "Submitted from e-Kashir mobile application");
 
                     ApiResponse resp = executeHttp(url, "POST", json.toString(), token);
                     postResponse(callback, resp);

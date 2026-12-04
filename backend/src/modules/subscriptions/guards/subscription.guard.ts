@@ -33,7 +33,7 @@ export class SubscriptionGuard implements CanActivate {
         statusCode: 403,
         error: 'SUBSCRIPTION_REQUIRED',
         message:
-          'No active RideLedger subscription found. Please select a plan to synchronize cloud records.',
+          'No active e-Kashir subscription found. Please select a plan to synchronize cloud records.',
       });
     }
 
@@ -49,7 +49,7 @@ export class SubscriptionGuard implements CanActivate {
         statusCode: 403,
         error: 'SUBSCRIPTION_EXPIRED',
         message:
-          'Your RideLedger subscription has expired. Please renew to continue synchronizing new cloud data.',
+          'Your e-Kashir subscription has expired. Please renew to continue synchronizing new cloud data.',
         expiryDate: sub.expiryDate,
         status: sub.status,
       });

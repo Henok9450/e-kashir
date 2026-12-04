@@ -1,7 +1,7 @@
-# RideLedger System Architecture
+# e-Kashir System Architecture
 
 ## 1. System Overview
-RideLedger is designed with a multi-tier, offline-first fintech architecture:
+e-Kashir is designed with a multi-tier, offline-first fintech architecture:
 
 ```
 [Android Mobile App (Kotlin + Compose + Room)]

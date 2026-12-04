@@ -17,7 +17,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * RideLedger Local SQLite Database Manager (Version 4)
+ * e-Kashir Local SQLite Database Manager (Version 4)
  *
  * Guarantees:
  * 1. Safe migrations: NEVER drops tables or erases historical records
@@ -31,7 +31,7 @@ import java.util.Set;
  */
 public class LocalDatabaseHelper extends SQLiteOpenHelper {
 
-    private static final String DATABASE_NAME = "rideledger_local.db";
+    private static final String DATABASE_NAME = "e-Kashir_local.db";
     private static final int DATABASE_VERSION = 6;
 
     private static LocalDatabaseHelper sInstance;

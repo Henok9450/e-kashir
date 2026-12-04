@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "RideLedger"
+rootProject.name = "e-Kashir"
 include(":app")

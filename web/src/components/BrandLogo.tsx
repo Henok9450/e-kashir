@@ -10,7 +10,7 @@ export default function BrandLogo({ size = 40 }: { size?: number }) {
       viewBox="0 0 120 120"
       className="rounded-xl shrink-0 border border-slate-700/80 shadow-md"
       xmlns="http://www.w3.org/2000/svg"
-      aria-label="e-ረዳት logo"
+      aria-label="e-ካሸር logo"
     >
       <rect width="120" height="120" fill="#071522" />
       <path d="M84 30 A14 14 0 0 1 94 40" fill="none" stroke="#D8FF45" strokeWidth="3.6" strokeLinecap="round" />

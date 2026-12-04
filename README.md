@@ -1,31 +1,31 @@
-# RideLedger — Ethiopian Taxi & Ride Driver Financial Reconciliation Platform
+# e-ካሸር (e-Kashir) — Automated Payment Verification, Voice-Alert & Daily Ledger for Ethiopian SMEs
 
-> **"Every trip. Every payment. Every birr accounted for."**
+> **"Every sale. Every payment. Every birr accounted for."**
 
-RideLedger is an independent financial management, automated transaction ingestion, and trip reconciliation platform engineered specifically for Ethiopian taxi drivers (Lada, Code-3, Minibuses), ride-hailing drivers (RIDE, Feres, ET-Ride), independent transport operators, and taxi fleet owners.
+**e-ካሸር (e-Kashir / e-Cashier)** is an automated payment verification, instant voice-confirmation, and always-on daily ledger platform engineered specifically for Ethiopian SMEs — retail shops, mini-markets, barbershops, salons, cafes, pharmacies, and service businesses — that accept payments across any Ethiopian bank or mobile money platform.
 
 ---
 
-## 🌟 The Core Problem & Solution
+## 🌟 Core Capabilities
 
-### The Problem in Ethiopia
-Drivers frequently receive earnings across fragmented payment methods:
-1. **Telebirr**
-2. **Commercial Bank of Ethiopia (CBE) & other digital bank transfers**
-3. **Physical Cash**
-4. **Split payments** (e.g., passenger pays 100 ETB cash and 300 ETB via Telebirr)
+### 1. Always-On Daily Register (24/7 Auto-Capture)
+- Automatically tracks incoming sales and outgoing expenses from `00:00` to `23:59` EAT (`Africa/Addis_Ababa`), with optional **Cashier Shift Open/Close** tracking.
+- Quick **+ Cash Sale**, **+ Expense / Supplier Payout**, and **Paste SMS** actions right from the Overview and Quick tabs.
 
-Drivers receive SMS confirmations from payment systems without trip context, leading to forgotten balances, uncollected fares, unmatched payments, and manual bookkeeping friction when handing over cash to vehicle fleet owners.
+### 2. Dynamic, Provider-Agnostic SMS Parsing Engine
+- **JSON Rule Registry** ([sms_rules_default.json](file:///c:/Users/Administrator/e-Kashir/mobile/app/src/main/assets/sms_rules_default.json)) cached in SQLite and updatable from the backend (`/api/v1/sync/sms-rules`) without rebuilding the APK.
+- **Generic Financial Fallback**: Dynamically extracts `provider` from the SMS Sender ID or message signature for any bank, MFI, or mobile wallet (Telebirr, CBE, CBE Birr, Bank of Abyssinia, Awash Bank, Dashen Bank, M-Pesa, etc.).
+- **Custom Rule Builder**: Merchants can add and test custom SMS rules directly in the app's Settings tab.
+- Strict integer minor-unit arithmetic (ETB cents) and `reference_id` deduplication.
 
-### The Solution: RideLedger
-- **Smart SMS Ingestion**: Telebirr & CBE SMS messages can be shared directly into the app using Android's native share sheet or pasted manually.
-- **Smart Trip-to-Payment Matching**: Matches payments to trips based on 9 weighted factors with transparent score bands:
-  - **95–100**: Strong Candidate (Instant match)
-  - **70–94**: Review Recommended
-  - **Below 70**: Manual matching required
-- **Immutable Financial Ledger**: Real many-to-many relationship between trips and payment transactions. No double-counting, exact integer minor units (ETB cents), and immutable audit logs.
-- **Fleet Management Portal**: Web dashboard for fleet owners with driver monitoring, vehicle assignments, tenant isolation, and daily handover CSV exports.
-- **Offline-First Android App**: Room database acts as local source of truth so drivers can log trips without network connectivity.
+### 3. Instant Multilingual Voice Confirmation
+- Announces incoming payments aloud in **Amharic (አማርኛ)**, **Afaan Oromo**, and **English** via `VoiceAnnouncementManager` so cashiers and shopkeepers can verify payments hands-free without stopping customer service.
+
+### 4. Merchant Dashboard, Activity Ledger & Reports
+- **Overview Tab**: Today's Net Revenue, Gross Sales, Expenses Out, Cash in Drawer vs Digital (auto-grouped by discovered `provider`), and live recent transactions.
+- **Activity Tab**: Filter by Today / Yesterday / 7 Days / Month, by discovered `provider`, and by `CREDIT` vs `DEBIT`, with live search by customer or reference ID.
+- **Reports Tab**: Daily, 7-Day, and Monthly P&L summaries, per-provider closing settlement totals, and shareable daily closing statements.
+- **Owner & Cashier Mode**: Business Profile (Shop Name, Category, Role: `OWNER` vs `CASHIER`) backed by an isolated `ekashir` PostgreSQL/Supabase schema.
 
 ---
 
@@ -33,49 +33,37 @@ Drivers receive SMS confirmations from payment systems without trip context, lea
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Mobile App** | Kotlin, Jetpack Compose, Material 3, Room Database, Retrofit, Coroutines |
-| **Backend API** | Node.js (v22), TypeScript, NestJS, Prisma ORM, JWT, Swagger/OpenAPI |
-| **Database** | PostgreSQL 16 (Live at `localhost:5432/rideledger`) |
-| **Web Portal** | Next.js 14, React 18, Tailwind CSS, Lucide Icons |
-| **Infrastructure** | Docker, Docker Compose, Gradle, Android SDK Build Tools 34.0.0 |
+| **Mobile App (`et.ekashir.app`)** | Android (Java/Kotlin), SQLite v6, `DynamicSmsParserEngine`, `FinancialLedgerEngine`, `VoiceAnnouncementManager`, built via `mobile\build_apk.ps1` |
+| **Backend API** | Node.js, TypeScript, NestJS, Prisma ORM, JWT, Swagger/OpenAPI |
+| **Database** | PostgreSQL / Supabase (`ekashir` isolated merchant schema with RLS) |
+| **Web Portal** | Next.js, React, Tailwind CSS, Lucide Icons |
+| **Infrastructure** | Docker, Docker Compose, Render (`render.yaml`) |
 
 ---
 
-## 🚀 Quick Start & Live Endpoints
+## 🚀 Quick Start
 
-### 1. Backend REST API & Swagger Documentation
-- **API URL**: `http://localhost:4000/api/v1`
-- **Interactive Swagger Docs**: `http://localhost:4000/api/docs`
-
-### 2. Fleet Administration Web Portal
-- **Web URL**: `http://localhost:3000`
-- **Credentials for Demo**:
-  - Fleet Owner: Phone `0922334455` / Password `Password123!`
-  - Driver: Phone `0911223344` / Password `Password123!`
-
-### 3. Android Release Artifact
-- **Signed Release APK**: `c:\Users\Administrator\TaxiLedger\mobile\rideledger-release-signed.apk`
-- Signature: v1, v2, v3 verified with RSA 2048-bit key.
-
----
-
-## 🧪 Testing
-
-Run backend unit and accounting control test suites:
-```bash
-cd backend
-npm test
+### 1. Build Signed Android APK
+```powershell
+powershell -ExecutionPolicy Bypass -File "mobile\build_apk.ps1"
 ```
-**Test Results**: 10/10 test cases passed across all test suites (SMS Parser, Matching Engine, Trips Ledger).
+Output: [ekashir-release-signed.apk](file:///c:/Users/Administrator/e-Kashir/mobile/ekashir-release-signed.apk)
+
+### 2. Backend REST API & Swagger Docs
+- **API Base URL**: `http://localhost:4000/api/v1`
+- **Swagger Docs**: `http://localhost:4000/api/docs`
+
+### 3. Web Merchant & Admin Portal
+- **Web URL**: `http://localhost:3000`
 
 ---
 
 ## 📂 Documentation Directory
-- [ARCHITECTURE.md](file:///c:/Users/Administrator/TaxiLedger/ARCHITECTURE.md)
-- [DATABASE_DESIGN.md](file:///c:/Users/Administrator/TaxiLedger/DATABASE_DESIGN.md)
-- [API_DOCUMENTATION.md](file:///c:/Users/Administrator/TaxiLedger/API_DOCUMENTATION.md)
-- [SECURITY.md](file:///c:/Users/Administrator/TaxiLedger/SECURITY.md)
-- [QA_TEST_REPORT.md](file:///c:/Users/Administrator/TaxiLedger/QA_TEST_REPORT.md)
-- [DEPLOYMENT_GUIDE.md](file:///c:/Users/Administrator/TaxiLedger/DEPLOYMENT_GUIDE.md)
-- [PROJECT_STATUS.md](file:///c:/Users/Administrator/TaxiLedger/PROJECT_STATUS.md)
-- [CHANGELOG.md](file:///c:/Users/Administrator/TaxiLedger/CHANGELOG.md)
+- [ARCHITECTURE.md](file:///c:/Users/Administrator/e-Kashir/ARCHITECTURE.md)
+- [DATABASE_DESIGN.md](file:///c:/Users/Administrator/e-Kashir/DATABASE_DESIGN.md)
+- [API_DOCUMENTATION.md](file:///c:/Users/Administrator/e-Kashir/API_DOCUMENTATION.md)
+- [SECURITY.md](file:///c:/Users/Administrator/e-Kashir/SECURITY.md)
+- [QA_TEST_REPORT.md](file:///c:/Users/Administrator/e-Kashir/QA_TEST_REPORT.md)
+- [DEPLOYMENT_GUIDE.md](file:///c:/Users/Administrator/e-Kashir/DEPLOYMENT_GUIDE.md)
+- [PROJECT_STATUS.md](file:///c:/Users/Administrator/e-Kashir/PROJECT_STATUS.md)
+- [CHANGELOG.md](file:///c:/Users/Administrator/e-Kashir/CHANGELOG.md)

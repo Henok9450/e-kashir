@@ -18,10 +18,10 @@ export class ReportsController {
   constructor(private readonly reportsService: ReportsService) {}
 
   @Get('download/apk')
-  @ApiOperation({ summary: 'Download RideLedger Android Release APK (Direct download for Android phone)' })
+  @ApiOperation({ summary: 'Download e-Kashir Android Release APK (Direct download for Android phone)' })
   downloadApk(@Res() res: Response) {
-    const file = 'c:\\Users\\Administrator\\TaxiLedger\\mobile\\rideledger-release-signed.apk';
-    return res.download(file, 'RideLedger.apk');
+    const file = 'c:\\Users\\Administrator\\e-Kashir\\mobile\\e-Kashir-release-signed.apk';
+    return res.download(file, 'e-Kashir.apk');
   }
 
   @Get('daily')

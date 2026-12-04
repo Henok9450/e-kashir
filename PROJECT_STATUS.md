@@ -1,4 +1,4 @@
-# RideLedger Project Status
+# e-Kashir Project Status
 
 **Current Milestone**: Phase 9 Complete — Shared Taxi Route Presets & Automatic Telebirr Payment Collection
 **Status**: 🟢 COMPLETE & OPERATIONAL
@@ -6,8 +6,8 @@
 - Backend REST API: 🟢 Running at `http://localhost:4000/api/v1`
 - Swagger Documentation: 🟢 Running at `http://localhost:4000/api/docs`
 - Web Portal: 🟢 Running at `http://localhost:3000`
-- PostgreSQL Database: 🟢 Running at `localhost:5432/rideledger`
-- Android Release APK: 🟢 Built and signed at `mobile/rideledger-release-signed.apk` & downloadable at `/api/v1/reports/download/apk`
+- PostgreSQL Database: 🟢 Running at `localhost:5432/e-Kashir`
+- Android Release APK: 🟢 Built and signed at `mobile/e-Kashir-release-signed.apk` & downloadable at `/api/v1/reports/download/apk`
 
 ---
 
@@ -21,7 +21,7 @@
 
 ### Phase 2: Foundation & Database
 - ✅ Designed normalized PostgreSQL database schema with Prisma ORM.
-- ✅ Created 13 database tables in PostgreSQL `rideledger` database including `RoutePreset`.
+- ✅ Created 13 database tables in PostgreSQL `e-Kashir` database including `RoutePreset`.
 - ✅ Implemented JWT authentication, password hashing, and role-based access control.
 - ✅ Seeded initial Ethiopian test data (Driver: `0911223344`, Fleet Owner: `0922334455`).
 

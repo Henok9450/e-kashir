@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "et.rideledger.app"
+    namespace = "et.e-Kashir.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "et.rideledger.app"
+        applicationId = "et.e-Kashir.app"
         minSdk = 24
         targetSdk = 36
         versionCode = 2
@@ -16,10 +16,10 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("../rideledger-release.keystore")
-            storePassword = "rideledger2026"
-            keyAlias = "rideledger"
-            keyPassword = "rideledger2026"
+            storeFile = file("../e-Kashir-release.keystore")
+            storePassword = "e-Kashir2026"
+            keyAlias = "e-Kashir"
+            keyPassword = "e-Kashir2026"
         }
     }
 

@@ -1,12 +1,12 @@
 # ==============================================================================
-# RideLedger Production Blueprint Specification for Render Free-Tier Deployment
+# e-Kashir Production Blueprint Specification for Render Free-Tier Deployment
 # ==============================================================================
 services:
   # ----------------------------------------------------------------------------
   # 1. NestJS Backend REST API Web Service
   # ----------------------------------------------------------------------------
   - type: web
-    name: rideledger-backend
+    name: e-Kashir-backend
     runtime: node
     plan: free
     region: frankfurt
@@ -35,15 +35,15 @@ services:
       - key: ALLOW_DEV_MASTER_OTP
         value: "false"
       - key: CORS_ORIGIN
-        value: "https://rideledger-download.onrender.com,https://rideledger-admin.onrender.com,https://rideledger.et"
+        value: "https://e-Kashir-download.onrender.com,https://e-Kashir-admin.onrender.com,https://e-Kashir.et"
       - key: TELEGRAM_BOT_TOKEN
         sync: false # Set in Render Dashboard: Token from @BotFather
       - key: TELEGRAM_BOT_USERNAME
-        sync: false # e.g. RideLedgerOfficialBot
+        sync: false # e.g. e-KashirOfficialBot
       - key: TELEGRAM_WEBHOOK_SECRET
         generateValue: true
       - key: TELEGRAM_WEBHOOK_URL
-        sync: false # e.g. https://rideledger-backend.onrender.com/api/v1/telegram/webhook
+        sync: false # e.g. https://e-Kashir-backend.onrender.com/api/v1/telegram/webhook
       - key: TELEGRAM_POLLING
         value: "false"
 
@@ -51,16 +51,16 @@ services:
   # 2. Public Android APK Download & Landing Page (Static Site)
   # ----------------------------------------------------------------------------
   - type: web
-    name: rideledger-download
+    name: e-Kashir-download
     runtime: static
     staticPublishPath: ./deploy/download-page
 
   # ----------------------------------------------------------------------------
-  # 3. RideLedger Platform Admin Portal (Next.js Static Export)
+  # 3. e-Kashir Platform Admin Portal (Next.js Static Export)
   # ----------------------------------------------------------------------------
   - type: web
-    name: rideledger-admin
+    name: e-Kashir-admin
     runtime: static
-    buildCommand: cd web && npm install && NEXT_PUBLIC_API_URL=https://rideledger-backend.onrender.com/api/v1 npm run build
+    buildCommand: cd web && npm install && NEXT_PUBLIC_API_URL=https://e-Kashir-backend.onrender.com/api/v1 npm run build
     staticPublishPath: ./web/out
     autoDeploy: true

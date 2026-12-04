@@ -111,8 +111,8 @@ export default function SubscriptionsAdminPage() {
   const [actionMessage, setActionMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem('rideledger_token');
-    const savedUser = localStorage.getItem('rideledger_admin_user');
+    const savedToken = localStorage.getItem('e-Kashir_token');
+    const savedUser = localStorage.getItem('e-Kashir_admin_user');
     if (savedToken) {
       setToken(savedToken);
     }
@@ -205,8 +205,8 @@ export default function SubscriptionsAdminPage() {
         throw new Error(`Account role is "${res?.user?.role || 'UNKNOWN'}". An ADMIN account is required.`);
       }
 
-      localStorage.setItem('rideledger_token', res.accessToken);
-      localStorage.setItem('rideledger_admin_user', JSON.stringify(res.user));
+      localStorage.setItem('e-Kashir_token', res.accessToken);
+      localStorage.setItem('e-Kashir_admin_user', JSON.stringify(res.user));
       setToken(res.accessToken);
       setAdminUser(res.user);
       setPin('');
@@ -218,8 +218,8 @@ export default function SubscriptionsAdminPage() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('rideledger_token');
-    localStorage.removeItem('rideledger_admin_user');
+    localStorage.removeItem('e-Kashir_token');
+    localStorage.removeItem('e-Kashir_admin_user');
     setToken(null);
     setAdminUser(null);
     setOrders([]);
@@ -397,7 +397,7 @@ export default function SubscriptionsAdminPage() {
             Subscription Payment Approvals
           </h2>
           <p className="text-sm text-slate-500">
-            Verify Telebirr &amp; bank transfer receipts submitted via the RideLedger Telegram bot.
+            Verify Telebirr &amp; bank transfer receipts submitted via the e-Kashir Telegram bot.
           </p>
         </div>
 

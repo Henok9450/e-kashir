@@ -3,18 +3,18 @@ version: '3.8'
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: rideledger-postgres
+    container_name: e-Kashir-postgres
     restart: always
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      POSTGRES_DB: ${POSTGRES_DB:-rideledger}
+      POSTGRES_DB: ${POSTGRES_DB:-e-Kashir}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d rideledger"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d e-Kashir"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -23,13 +23,13 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.backend
-    container_name: rideledger-backend
+    container_name: e-Kashir-backend
     restart: always
     environment:
       NODE_ENV: production
       PORT: 4000
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/rideledger?schema=public
-      JWT_SECRET: ${JWT_SECRET:-rideledger-production-jwt-secret-key-et-2026}
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/e-Kashir?schema=public
+      JWT_SECRET: ${JWT_SECRET:-e-Kashir-production-jwt-secret-key-et-2026}
       CORS_ORIGIN: "http://localhost:3000"
     ports:
       - "4000:4000"
@@ -41,7 +41,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.web
-    container_name: rideledger-web
+    container_name: e-Kashir-web
     restart: always
     environment:
       NODE_ENV: production

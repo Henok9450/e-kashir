@@ -465,7 +465,7 @@ public class MerchantScreens {
                                      final String userPhone, final String lang, final Callbacks cb) {
         container.removeAllViews();
         LocalDatabaseHelper db = LocalDatabaseHelper.getInstance(ctx);
-        SharedPreferences sp = ctx.getSharedPreferences("RideLedgerPrefs", Context.MODE_PRIVATE);
+        SharedPreferences sp = ctx.getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE);
         final String shopName = sp.getString("shopName", "e-Kashir Business");
 
         final FinancialLedgerEngine.DateRange today = FinancialLedgerEngine.getDayRange(System.currentTimeMillis());
@@ -536,7 +536,7 @@ public class MerchantScreens {
     public static void renderSettingsAndRules(final Context ctx, LinearLayout container,
                                               final String userPhone, final String lang, final Callbacks cb) {
         container.removeAllViews();
-        final SharedPreferences sp = ctx.getSharedPreferences("RideLedgerPrefs", Context.MODE_PRIVATE);
+        final SharedPreferences sp = ctx.getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE);
 
         container.addView(makeText(ctx, "BUSINESS PROFILE & SETTINGS", 14, C_TEXT, true));
 
@@ -846,7 +846,7 @@ public class MerchantScreens {
     public static void showShiftDialog(final Context ctx, final String userPhone, String lang, final Callbacks cb) {
         final LocalDatabaseHelper db = LocalDatabaseHelper.getInstance(ctx);
         final LocalDatabaseHelper.ShiftRecord active = db.getActiveShift(userPhone);
-        SharedPreferences sp = ctx.getSharedPreferences("RideLedgerPrefs", Context.MODE_PRIVATE);
+        SharedPreferences sp = ctx.getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE);
         final String userName = sp.getString("userFullName", "Cashier");
 
         final EditText etCash = new EditText(ctx);

@@ -35,7 +35,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * RideLedger Production-Quality Multilingual Sequential Voice Announcement Engine.
+ * e-Kashir Production-Quality Multilingual Sequential Voice Announcement Engine.
  *
  * Guarantees:
  * 1. 100% Authentic Native Speaker Audio:
@@ -51,7 +51,7 @@ import java.util.concurrent.Executors;
 public class VoiceAnnouncementManager implements TextToSpeech.OnInitListener {
 
     private static final String TAG = "VoiceAnnouncement";
-    private static final String PREF_NAME = "RideLedgerVoicePrefs";
+    private static final String PREF_NAME = "e-KashirVoicePrefs";
     private static final String KEY_VOICE_ENABLED = "voice_announcements_enabled";
     private static final String KEY_PRIVACY_MODE = "voice_privacy_mode";
     private static final String KEY_PREFERRED_LANGUAGE = "voice_preferred_language";
@@ -332,7 +332,7 @@ public class VoiceAnnouncementManager implements TextToSpeech.OnInitListener {
      * Priority:
      * 1. Bundled offline APK asset (0 ms)
      * 2. Local disk cache (0 ms)
-     * 3. RideLedger Neural Backend synthesizer (fast streaming)
+     * 3. e-Kashir Neural Backend synthesizer (fast streaming)
      * 4. Offline TTS fallback
      */
     private void playNativeAudioAnnouncement(final AnnouncementItem item, final String lang) {

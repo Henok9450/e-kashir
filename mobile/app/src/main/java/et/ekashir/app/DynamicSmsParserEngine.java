@@ -253,7 +253,7 @@ public class DynamicSmsParserEngine {
             return new ProcessResult(ResultType.IGNORED, "", "", 0, 0, 0, -1, "", "", "");
         }
         Context appCtx = context.getApplicationContext();
-        SharedPreferences sp = appCtx.getSharedPreferences("RideLedgerPrefs", Context.MODE_PRIVATE);
+        SharedPreferences sp = appCtx.getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE);
         boolean isUserRegistered = sp.getBoolean("isUserRegistered", false);
         boolean userPhoneVerified = sp.getBoolean("userPhoneVerified", false);
         String userPhone = sp.getString("userPhone", "");

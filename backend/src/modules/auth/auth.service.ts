@@ -92,7 +92,7 @@ export class AuthService {
         canLogin: true,
         phoneNumberNormalized: normalizedPhone,
         message:
-          'This phone number is already registered to a RideLedger account. Please log in with your 6-digit PIN, or tap "Forgot PIN" if you need to recover access.',
+          'This phone number is already registered to a e-Kashir account. Please log in with your 6-digit PIN, or tap "Forgot PIN" if you need to recover access.',
       };
     }
 
@@ -139,7 +139,7 @@ export class AuthService {
 
     if (purpose === 'REGISTRATION' && existingUser) {
       throw new ConflictException(
-        'This phone number is already registered to an existing RideLedger account. Please choose "Log In" instead.',
+        'This phone number is already registered to an existing e-Kashir account. Please choose "Log In" instead.',
       );
     }
 
@@ -349,13 +349,13 @@ export class AuthService {
 
     if (!user) {
       throw new NotFoundException(
-        'Account not found. Please register for RideLedger first.',
+        'Account not found. Please register for e-Kashir first.',
       );
     }
 
     if (!user.isActive || user.accountStatus === 'SUSPENDED') {
       throw new ForbiddenException(
-        'This account is currently suspended. Please contact RideLedger support.',
+        'This account is currently suspended. Please contact e-Kashir support.',
       );
     }
 
@@ -427,7 +427,7 @@ export class AuthService {
 
     if (!user.isActive || user.accountStatus === 'SUSPENDED') {
       throw new ForbiddenException(
-        'This account is currently suspended. Please contact RideLedger support.',
+        'This account is currently suspended. Please contact e-Kashir support.',
       );
     }
 
@@ -576,7 +576,7 @@ export class AuthService {
 
     if (!link) {
       throw new BadRequestException(
-        'No verified Telegram account is linked to this phone number. For driver identity protection, please contact RideLedger Support at support@rideledger.et or +251911000000 for verified manual account recovery.',
+        'No verified Telegram account is linked to this phone number. For driver identity protection, please contact e-Kashir Support at support@e-Kashir.et or +251911000000 for verified manual account recovery.',
       );
     }
 
@@ -592,12 +592,12 @@ export class AuthService {
     // Send privately to driver's Telegram chat
     await this.telegramService.sendMessage(
       link.telegramChatId,
-      `🔐 <b>RideLedger Security: PIN Recovery Code</b>\n\n` +
+      `🔐 <b>e-Kashir Security: PIN Recovery Code</b>\n\n` +
         `A request was made to reset your 6-digit security PIN.\n\n` +
         `Your recovery verification code is:\n\n` +
         `👉 <b><code>${codeToDeliver}</code></b> 👈\n\n` +
         `⏱ Valid for <b>5 minutes</b>.\n` +
-        `Enter this code in the RideLedger Android app to create your new PIN.\n\n` +
+        `Enter this code in the e-Kashir Android app to create your new PIN.\n\n` +
         `⚠️ <i>If you did not request this, someone else may have entered your phone number. Your account remains secure as long as you do not share this code.</i>`,
     );
 
@@ -745,10 +745,10 @@ export class AuthService {
     if (link) {
       await this.telegramService.sendMessage(
         link.telegramChatId,
-        `✅ <b>RideLedger Security Notice</b>\n\n` +
+        `✅ <b>e-Kashir Security Notice</b>\n\n` +
           `Your 6-digit security PIN has been updated successfully.\n\n` +
-          `You can now log in to the RideLedger Android app with your new PIN.\n\n` +
-          `⚠️ <i>If you did not perform this change, contact RideLedger support immediately.</i>`,
+          `You can now log in to the e-Kashir Android app with your new PIN.\n\n` +
+          `⚠️ <i>If you did not perform this change, contact e-Kashir support immediately.</i>`,
       );
     }
 

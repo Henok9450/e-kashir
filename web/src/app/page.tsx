@@ -70,8 +70,8 @@ export default function PlatformOverviewPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem('rideledger_token');
-    const savedUser = localStorage.getItem('rideledger_admin_user');
+    const savedToken = localStorage.getItem('e-Kashir_token');
+    const savedUser = localStorage.getItem('e-Kashir_admin_user');
     if (savedToken) setToken(savedToken);
     if (savedUser) {
       try {
@@ -103,8 +103,8 @@ export default function PlatformOverviewPage() {
   }, [token, loadOverview]);
 
   const handleLogout = () => {
-    localStorage.removeItem('rideledger_token');
-    localStorage.removeItem('rideledger_admin_user');
+    localStorage.removeItem('e-Kashir_token');
+    localStorage.removeItem('e-Kashir_admin_user');
     setToken(null);
     setAdminUser(null);
     setData(null);
@@ -113,7 +113,7 @@ export default function PlatformOverviewPage() {
   if (!token) {
     return (
       <AdminLoginCard
-        subtitle="Sign in with an ADMIN account to monitor RideLedger drivers, subscriptions, and Telebirr approvals."
+        subtitle="Sign in with an ADMIN account to monitor e-Kashir drivers, subscriptions, and Telebirr approvals."
         onSuccess={(tok, usr) => {
           setToken(tok);
           setAdminUser(usr);
@@ -128,7 +128,7 @@ export default function PlatformOverviewPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-            RideLedger Platform Overview
+            e-Kashir Platform Overview
           </h2>
           <p className="text-sm text-slate-500">
             SaaS subscription revenue, Telegram receipt queue, and Android app adoption across all drivers.
@@ -259,7 +259,7 @@ export default function PlatformOverviewPage() {
           <div>
             <h3 className="text-base font-bold text-slate-900">Android App Adoption &amp; Sync Pulse</h3>
             <p className="text-xs text-slate-500">
-              Aggregated activity synced from drivers&apos; RideLedger Android apps (health indicator for sync &amp; SMS parsing).
+              Aggregated activity synced from drivers&apos; e-Kashir Android apps (health indicator for sync &amp; SMS parsing).
             </p>
           </div>
           <Activity className="w-5 h-5 text-teal-600" />

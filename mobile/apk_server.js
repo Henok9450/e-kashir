@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const PORTS = [8080, 80, 3000];
-const apkPath = path.join(__dirname, 'rideledger-release-signed.apk');
+const apkPath = path.join(__dirname, 'e-Kashir-release-signed.apk');
 
 function requestHandler(req, res) {
     console.log(`[${new Date().toISOString()}] ${req.method} ${req.url} from ${req.socket.remoteAddress}`);
@@ -21,7 +21,7 @@ function requestHandler(req, res) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RideLedger APK Download</title>
+    <title>e-Kashir APK Download</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0A1728; color: #FFFFFF; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 16px; box-sizing: border-box; }
         .card { background: #10243A; border: 1px solid #1E3A5F; border-radius: 20px; padding: 28px 22px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
@@ -38,20 +38,20 @@ function requestHandler(req, res) {
 <body>
     <div class="card">
         <div class="logo">RL</div>
-        <h1>RideLedger APK Download</h1>
+        <h1>e-Kashir APK Download</h1>
         <p class="sub">Ethiopian Taxi Financial Reconciliation Platform</p>
         <div class="badge">VERSION 1.0.0 (RELEASE SIGNED • ${sizeKb} KB)</div>
-        <a class="btn" href="/rideledger-release-signed.apk">⬇️ Download & Install APK</a>
+        <a class="btn" href="/e-Kashir-release-signed.apk">⬇️ Download & Install APK</a>
         <div class="info">
             • <strong>Updated:</strong> ${time}<br>
             • <strong>File size:</strong> ${sizeKb} KB<br>
-            • <strong>Direct file:</strong> <a href="/rideledger-release-signed.apk" style="color:#CCFF00;">rideledger-release-signed.apk</a><br>
+            • <strong>Direct file:</strong> <a href="/e-Kashir-release-signed.apk" style="color:#CCFF00;">e-Kashir-release-signed.apk</a><br>
             • <strong>Installation:</strong> Tap download, open the APK file in Downloads, and tap <em>Install</em> or <em>Update</em>.
         </div>
     </div>
 </body>
 </html>`);
-    } else if (req.url === '/download' || req.url === '/rideledger-release-signed.apk' || req.url === '/app-release.apk') {
+    } else if (req.url === '/download' || req.url === '/e-Kashir-release-signed.apk' || req.url === '/app-release.apk') {
         if (!fs.existsSync(apkPath)) {
             res.writeHead(404, { 'Content-Type': 'text/plain' });
             res.end('APK file not found. Please build the project first.');
@@ -61,7 +61,7 @@ function requestHandler(req, res) {
         res.writeHead(200, {
             'Content-Type': 'application/vnd.android.package-archive',
             'Content-Length': stat.size,
-            'Content-Disposition': 'attachment; filename="rideledger-release-signed.apk"',
+            'Content-Disposition': 'attachment; filename="e-Kashir-release-signed.apk"',
             'Cache-Control': 'no-cache'
         });
         fs.createReadStream(apkPath).pipe(res);

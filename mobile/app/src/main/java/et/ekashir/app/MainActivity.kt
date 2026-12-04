@@ -14,7 +14,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import et.ekashir.app.domain.parser.TelebirrSmsParser
 import et.ekashir.app.ui.screens.*
-import et.ekashir.app.ui.theme.RideLedgerTheme
+import et.ekashir.app.ui.Theme.eKashirTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
         handleIncomingSharedSms(intent)
 
         setContent {
-            RideLedgerTheme {
+            e-KashirTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     val navController = rememberNavController()
 

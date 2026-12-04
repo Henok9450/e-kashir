@@ -1,8 +1,8 @@
 {
-  "name": "rideledger-backend",
+  "name": "e-Kashir-backend",
   "version": "1.0.0",
-  "description": "RideLedger Ethiopian Taxi & Ride Driver Financial Reconciliation API",
-  "author": "RideLedger Autonomous Team",
+  "description": "e-Kashir Ethiopian Taxi & Ride Driver Financial Reconciliation API",
+  "author": "e-Kashir Autonomous Team",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {

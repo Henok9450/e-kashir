@@ -22,7 +22,7 @@ export interface InternalSendOtpResult extends SendOtpResult {
 @Injectable()
 export class OtpService {
   private readonly logger = new Logger(OtpService.name);
-  private readonly OTP_SALT = process.env.OTP_SALT || 'rideledger-otp-salt-et-2026';
+  private readonly OTP_SALT = process.env.OTP_SALT || 'e-Kashir-otp-salt-et-2026';
   private readonly EXPIRY_MINUTES = 5;
   private readonly COOLDOWN_SECONDS = 60;
   private readonly MAX_ATTEMPTS = 5;
