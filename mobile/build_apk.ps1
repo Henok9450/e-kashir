@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $jdkBin = "C:\Users\Administrator\tools\jdk-17\jdk-17.0.12+7\bin"
 $env:JAVA_HOME = "C:\Users\Administrator\tools\jdk-17\jdk-17.0.12+7"
@@ -25,7 +25,7 @@ Write-Host "1. Compiling resources with AAPT2..."
 # 2. Link Resources with AAPT2 and generate R.java
 Write-Host "2. Linking resources and generating R.java..."
 $flatFiles = Get-ChildItem "$buildDir\compiled_res\*.flat" | ForEach-Object { $_.FullName }
-$aaptArgs = @("link", "-o", "$buildDir\base.apk", "-I", "$platform\android.jar", "--manifest", $manifest, "--min-sdk-version", "24", "--target-sdk-version", "36", "--version-code", "1", "--version-name", "1.0.0", "--java", "$buildDir\gen")
+$aaptArgs = @("link", "-o", "$buildDir\base.apk", "-I", "$platform\android.jar", "--manifest", $manifest, "--min-sdk-version", "24", "--target-sdk-version", "36", "--version-code", "16", "--version-name", "2.0.0", "--java", "$buildDir\gen")
 if (Test-Path $assetsDir) {
     $aaptArgs += @("-A", $assetsDir)
 }

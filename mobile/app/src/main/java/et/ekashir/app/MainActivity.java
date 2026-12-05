@@ -8545,7 +8545,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         topTitleCol.addView(tvBrand);
 
         TextView tvSubBrand = new TextView(this);
-        tvSubBrand.setText((isAm ? "የኢትዮጵያ የትራንስፖርት ፋይናንስ መዝገብ" : isOm ? "Galmee Faayinaansii Geejjibaa Itoophiyaa" : "Ethiopian Transport Financial Ledger") + " • " + getAppVersionDisplay());
+        tvSubBrand.setText((isAm ? "የኢትዮጵያ ሱቆች እና ንግዶች ፋይናንስ መዝገብ" : isOm ? "Galmee Faayinaansii Daldaltoota Itoophiyaa" : "Ethiopian SME Payment & Daily Ledger") + " • " + getAppVersionDisplay());
         tvSubBrand.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         tvSubBrand.setTextColor(Color.parseColor(COLOR_NEON_LIME));
         topTitleCol.addView(tvSubBrand);
@@ -8666,10 +8666,10 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
 
         TextView tvHeroTagline = new TextView(this);
         tvHeroTagline.setText(isAm
-                ? "እያንዳንዱ ጉዞ።\nእያንዳንዱ ክፍያ።\nእያንዳንዱ ብር ይመዘገባል።"
+                ? "እያንዳንዱ ሽያጭ።\nእያንዳንዱ ክፍያ።\nእያንዳንዱ ብር ይመዘገባል።"
                 : isOm
-                ? "Imala Hunda.\nKaffaltii Hunda.\nQarshiin Hundi Ni Galmaa'a."
-                : "Every Trip.\nEvery Payment.\nEvery Birr Accounted For.");
+                ? "Gurgurtaa Hunda.\nKaffaltii Hunda.\nQarshiin Hundi Ni Galmaa'a."
+                : "Every Sale.\nEvery Payment.\nEvery Birr Accounted For.");
         tvHeroTagline.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
         tvHeroTagline.setTypeface(null, Typeface.BOLD);
         tvHeroTagline.setTextColor(Color.WHITE);
@@ -8680,10 +8680,10 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
 
         TextView tvHeroDesc = new TextView(this);
         tvHeroDesc.setText(isAm
-                ? "ለኢትዮጵያ የታክሲ ሹፌሮች የቀጥታ የቴሌብር እና የጥሬ ገንዘብ መዝገብ።"
+                ? "ለኢትዮጵያ ሱቆች፣ ሳሎኖች፣ ካፌዎች፣ ፋርማሲዎች እና ንግዶች የቀጥታ የባንክ፣ ሞባይል ገንዘብ እና የጥሬ ገንዘብ መዝገብ።"
                 : isOm
-                ? "Galmee Telebirr fi maallaqaa yeroo qabatamaa konkolachistoota taaksii Itoophiyaaf."
-                : "Real-time Telebirr & cash ledger for Ethiopian taxi drivers.");
+                ? "Galmee baankii, mobaayilii fi callaa yeroo qabatamaa suuqii, saaloonii, kaaffee fi daldaltoota Itoophiyaaf."
+                : "Real-time multi-bank, mobile money & cash register for Ethiopian shops, salons, cafes & SMEs.");
         tvHeroDesc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         tvHeroDesc.setTextColor(Color.parseColor(COLOR_TEXT_MUTED));
         tvHeroDesc.setLineSpacing(dp(2), 1.18f);
@@ -8710,7 +8710,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         demoTagRow.addView(tvDemoBadge);
 
         TextView tvDemoRoute = new TextView(this);
-        tvDemoRoute.setText(isAm ? "ፒያሳ ⇄ መገናኛ" : "Piassa ⇄ Megenagna");
+        tvDemoRoute.setText(isAm ? "የዕለት መዝገብ • 24/7" : isOm ? "Galmee Guyyaa • 24/7" : "Daily Register • 24/7");
         tvDemoRoute.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         tvDemoRoute.setTextColor(Color.parseColor(COLOR_TEXT_MUTED));
         tvDemoRoute.setGravity(Gravity.END);
@@ -8721,14 +8721,14 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         addSpacerInside(demoCard, dp(10));
 
         TextView tvDemoAmtLabel = new TextView(this);
-        tvDemoAmtLabel.setText(isAm ? "የዕለት ገቢ" : isOm ? "GALII GUYYAA" : "DAILY EARNINGS");
+        tvDemoAmtLabel.setText(isAm ? "የዛሬ የተጣራ ገቢ" : isOm ? "GALII QULQULLUU HAR'AA" : "TODAY'S NET REVENUE");
         tvDemoAmtLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         tvDemoAmtLabel.setTextColor(Color.parseColor(COLOR_TEXT_MUTED));
         tvDemoAmtLabel.setTypeface(null, Typeface.BOLD);
         demoCard.addView(tvDemoAmtLabel);
 
         TextView tvDemoAmt = new TextView(this);
-        tvDemoAmt.setText("ETB 1,650.00");
+        tvDemoAmt.setText("ETB 12,450.00");
         tvDemoAmt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
         tvDemoAmt.setTypeface(null, Typeface.BOLD);
         tvDemoAmt.setTextColor(Color.WHITE);
@@ -8748,13 +8748,13 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         tbCol.setLayoutParams(tbParams);
 
         TextView tvTbLabel = new TextView(this);
-        tvTbLabel.setText(isAm ? "⚡ ቴሌብር SMS" : isOm ? "⚡ Telebirr SMS" : "⚡ Telebirr SMS");
+        tvTbLabel.setText(isAm ? "⚡ ዲጂታል (Telebirr/CBE)" : isOm ? "⚡ Dijitaala (Telebirr/CBE)" : "⚡ Digital (Banks/Wallets)");
         tvTbLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         tvTbLabel.setTextColor(Color.parseColor(COLOR_NEON_LIME));
         tbCol.addView(tvTbLabel);
 
         TextView tvTbVal = new TextView(this);
-        tvTbVal.setText(isAm ? "1,250 ብር (8 ክፍያ)" : isOm ? "ETB 1,250 (8)" : "ETB 1,250 (8 txns)");
+        tvTbVal.setText(isAm ? "9,250 ብር (18 ክፍያ)" : isOm ? "ETB 9,250 (18)" : "ETB 9,250 (18 txns)");
         tvTbVal.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         tvTbVal.setTypeface(null, Typeface.BOLD);
         tvTbVal.setTextColor(Color.WHITE);
@@ -8770,13 +8770,13 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         cashCol.setLayoutParams(cashParams);
 
         TextView tvCashLabel = new TextView(this);
-        tvCashLabel.setText(isAm ? "💵 ጥሬ ገንዘብ" : isOm ? "💵 Maallaqa" : "💵 Physical Cash");
+        tvCashLabel.setText(isAm ? "💵 ጥሬ ገንዘብ (በካዝና)" : isOm ? "💵 Callaa (Kaazinaa)" : "💵 Cash in Drawer");
         tvCashLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         tvCashLabel.setTextColor(Color.parseColor("#38BDF8"));
         cashCol.addView(tvCashLabel);
 
         TextView tvCashVal = new TextView(this);
-        tvCashVal.setText(isAm ? "400 ብር (ርክክብ)" : isOm ? "ETB 400 (Harka)" : "ETB 400 (Handover)");
+        tvCashVal.setText(isAm ? "3,200 ብር (ሽያጭ)" : isOm ? "ETB 3,200 (Gurgurtaa)" : "ETB 3,200 (Sales)");
         tvCashVal.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         tvCashVal.setTypeface(null, Typeface.BOLD);
         tvCashVal.setTextColor(Color.WHITE);
@@ -8817,8 +8817,8 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         addSpacerInside(slide2, dp(14));
 
         addLandingFeatureCard(slide2, "⚡",
-                isAm ? "ራስ-ሰር የቴሌብር SMS ምዝገባ" : isOm ? "Galmee SMS Telebirr Ofumaan" : "Telebirr SMS Auto-Capture",
-                isAm ? "ገቢ የቴሌብር ክፍያ SMS መልእክቶችን በራሱ ይመዘግባል።" : isOm ? "Ergaa kaffaltii Telebirr galu ofumaan galmeessa." : "Captures incoming Telebirr fare SMS automatically.");
+                isAm ? "የሁሉም ባንኮች SMS ምዝገባ" : isOm ? "Galmee SMS Baankiiwwan Hundaa" : "Multi-Bank & Wallet SMS",
+                isAm ? "ቴሌብር፣ CBE፣ አቢሲኒያ፣ አዋሽ፣ ዳሸን እና M-Pesa SMS በራሱ ይመዘግባል።" : isOm ? "Ergaa kaffaltii Telebirr, CBE, BoA, Awash fi M-Pesa ofumaan galmeessa." : "Captures Telebirr, CBE, BoA, Awash, Dashen & M-Pesa SMS automatically.");
         addSpacerInside(slide2, dp(10));
         addLandingFeatureCard(slide2, "🔊",
                 isAm ? "የአፍ መፍቻ ቋንቋ ድምጽ ማስታወቂያ" : isOm ? "Beeksisa Sagalee Afaan Dhalootaa" : "Native Voice Alerts",
@@ -8826,7 +8826,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         addSpacerInside(slide2, dp(10));
         addLandingFeatureCard(slide2, "📡",
                 isAm ? "ያለ ኢንተርኔት ይሰራል" : isOm ? "Intarneetii Malee Hojjeta" : "Works Offline",
-                isAm ? "ኢንተርኔት ባይኖርም ጉዞዎችን እና ክፍያዎችን ይከታተሉ።" : isOm ? "Intarneetii malees imala fi kaffaltii hordofaa." : "Keep tracking trips and payments even without internet.");
+                isAm ? "ኢንተርኔት ባይኖርም ሽያጮችን እና ወጪዎችን 24/7 ይከታተሉ።" : isOm ? "Intarneetiin malees gurgurtaa fi baasii 24/7 hordofaa." : "Track sales, expenses & shifts 24/7 even without internet.");
 
         slide2Scroll.addView(slide2);
         slidesTrack.addView(slide2Scroll);
@@ -8850,7 +8850,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         slide3.addView(tvS3Kicker);
 
         TextView tvS3Title = new TextView(this);
-        tvS3Title.setText(isAm ? "ለሹፌሮች እና ለባለንብረቶች የተሰራ" : isOm ? "Konkolachistoota & Abbootiif" : "Built for Drivers & Owners");
+        tvS3Title.setText(isAm ? "ለካሸሮች እና ለባለንብረቶች የተሰራ" : isOm ? "Kaasharii & Abbaa Qabeenyaaf" : "Built for Cashiers & Owners");
         tvS3Title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
         tvS3Title.setTypeface(null, Typeface.BOLD);
         tvS3Title.setTextColor(Color.WHITE);
@@ -8858,17 +8858,17 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
 
         addSpacerInside(slide3, dp(14));
 
-        addLandingFeatureCard(slide3, "🚖",
-                isAm ? "የቀጥታ ጉዞ መዝገብ" : isOm ? "Galmee Imala Kallattii" : "Active Journey Ledger",
-                isAm ? "ንቁ ጉዞዎችን፣ የመስመር ታሪፎችን እና ገቢን ይከታተሉ።" : isOm ? "Imala hojii irra jiru, gatii fi sassaabbii hordofaa." : "Track active trips, route fares, and live collections.");
+        addLandingFeatureCard(slide3, "🏪",
+                isAm ? "የ24 ሰዓት ዕለታዊ መዝገብ" : isOm ? "Galmee Guyyaa 24/7" : "Always-On Daily Register",
+                isAm ? "የጥሬ ገንዘብ ሽያጭ፣ ዲጂታል ገቢ እና ወጪዎችን በራሱ ያደራጃል።" : isOm ? "Gurgurtaa callaa, galii dijitaalaa fi baasii ofumaan qindeessa." : "Auto-tracks cash sales, digital transfers & expenses 24/7.");
         addSpacerInside(slide3, dp(10));
         addLandingFeatureCard(slide3, "⚖️",
-                isAm ? "የጥሬ ገንዘብ እና ዲጂታል ሚዛን" : isOm ? "Madaallii Maallaqaa & Dijitaalaa" : "Cash & Digital Balance",
-                isAm ? "ጥሬ ገንዘብን እና የቴሌብር ዝውውሮችን በራሱ ያስታርቃል።" : isOm ? "Maallaqa fi dabarsa Telebirr ofumaan walqabsiisa." : "Balances cash and Telebirr transfers automatically.");
+                isAm ? "የጥሬ ገንዘብ እና የባንክ ሚዛን" : isOm ? "Madaallii Callaa & Baankii" : "Cash & Bank Settlement",
+                isAm ? "በካዝና ያለውን ጥሬ ገንዘብ እና የእያንዳንዱን ባንክ ሂሳብ ያስታርቃል።" : isOm ? "Callaa kaazinaa fi herrega baankii hunda ofumaan walqabsiisa." : "Balances cash in drawer and per-provider bank totals.");
         addSpacerInside(slide3, dp(10));
         addLandingFeatureCard(slide3, "☁️",
-                isAm ? "ደህንነቱ የተጠበቀ የክላውድ መጠባበቂያ" : isOm ? "Kuusaa Nageenyaa Duumessaa" : "Safe Account Backup",
-                isAm ? "ፈጣን የርክክብ ማጠቃለያ ከደህንነቱ የተጠበቀ መጠባበቂያ ጋር።" : isOm ? "Cuunfaa wal-harkaa fuudhinsaa kuusaa nageenyaa waliin." : "Instant handover summaries with safe account backup.");
+                isAm ? "የባለንብረት እና ካሸር ክላውድ" : isOm ? "Duumessa Abbaa & Kaasharii" : "Owner & Cashier Sync",
+                isAm ? "ፈጣን የዕለት መዝጊያ ሪፖርት ከደህንነቱ የተጠበቀ ክላውድ ጋር።" : isOm ? "Gabaasa cufiinsa guyyaa kuusaa nageenyaa waliin." : "Instant daily closing P&L reports with safe cloud backup.");
 
         slide3Scroll.addView(slide3);
         slidesTrack.addView(slide3Scroll);
@@ -8905,16 +8905,16 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
                 isAm ? "ስልክዎን በቴሌግራም OTP ያረጋግጡ እና ባለ 6-አሃዝ PIN ያዘጋጁ።" : isOm ? "Bilbila kee Telegram OTPn mirkaneessi, PIN lakkoofsa 6 qopheessi." : "Verify phone via Telegram OTP and set a 6-digit PIN.");
         addSpacerInside(slide4, dp(8));
         addLandingStepCard(slide4, "02",
-                isAm ? "ጉዞ ይጀምሩ" : isOm ? "Imala Jalqabi" : "Start Journey",
-                isAm ? "መስመር ይምረጡ እና ጉዞ ጀምር የሚለውን ይንኩ።" : isOm ? "Daandii filadhuutii Imala Jalqabi tuqi." : "Select a route and tap Start Trip.");
+                isAm ? "የሱቅ መገለጫ ያዘጋጁ" : isOm ? "Profaayila Suuqii Qopheessi" : "Set Business Profile",
+                isAm ? "የሱቅ ስም፣ ዘርፍ እና ሚና (ባለንብረት / ካሸር) ይምረጡ።" : isOm ? "Maqaa suuqii, gosa fi gahee (Abbaa / Kaasharii) filadhu." : "Choose shop name, category & role (Owner / Cashier).");
         addSpacerInside(slide4, dp(8));
         addLandingStepCard(slide4, "03",
-                isAm ? "ታሪፍ ይሰብስቡ" : isOm ? "Kaffaltii Sassaabi" : "Collect Fares",
-                isAm ? "የቴሌብር SMS እና ጥሬ ገንዘብ በራሱ ይመዘገባሉ።" : isOm ? "Telebirr SMS fi maallaqni ofumaan galmaa'u." : "Telebirr SMS and cash are recorded automatically.");
+                isAm ? "ክፍያዎችን በራሱ ያረጋግጡ" : isOm ? "Kaffaltii Ofumaan Mirkaneessi" : "Auto-Verify Payments",
+                isAm ? "የባንክ/ሞባይል SMS እና ጥሬ ሽያጭ በድምጽ ማረጋገጫ ይመዘገባሉ።" : isOm ? "SMS baankii fi gurgurtaan callaa sagaleedhaan galmaa'u." : "Bank SMS & cash sales are captured with voice alerts.");
         addSpacerInside(slide4, dp(8));
         addLandingStepCard(slide4, "04",
-                isAm ? "ፈረቃ ይዝጉ" : isOm ? "Imala Cufi" : "Close Shift",
-                isAm ? "የዕለት ድምርን ይገምግሙ እና ጉዞዎን ይዝጉ።" : isOm ? "Ida'ama guyyaa ilaaliitii imala kee cufi." : "Review daily totals and close your trip.");
+                isAm ? "የዕለት መዝገብ ይዝጉ" : isOm ? "Galmee Guyyaa Cufi" : "Close Daily Register",
+                isAm ? "የእያንዳንዱን ባንክ ድምር ይገምግሙ እና P&L ሪፖርት ያጋሩ።" : isOm ? "Ida'ama baankii hunda ilaaliitii gabaasa P&L qoodi." : "Review per-provider totals and share daily P&L.");
 
         slide4Scroll.addView(slide4);
         slidesTrack.addView(slide4Scroll);
@@ -8972,7 +8972,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         bottomDock.setPadding(dp(20), dp(12), dp(20), dp(16));
 
         Button btnRegister = new Button(this);
-        btnRegister.setText(isAm ? "የሹፌር መለያ ይፍጠሩ" : isOm ? "Herrega Konkolachisaa Uumi" : "Create Driver Account");
+        btnRegister.setText(isAm ? "የነጋዴ / ካሸር መለያ ይፍጠሩ" : isOm ? "Herrega Daldalaa Uumi" : "Create Merchant Account");
         btnRegister.setBackground(createRoundedDrawable(COLOR_NEON_LIME, dp(14)));
         btnRegister.setTextColor(Color.BLACK);
         btnRegister.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -9165,7 +9165,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         root.setBackgroundColor(Color.parseColor(COLOR_DARK_BG));
         root.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        root.addView(createFullScreenAuthHeader(isAm ? "የሹፌር መለያ ይፍጠሩ" : isOm ? "Herrega Konkolachisaa Uumi" : "Create Driver Account", new View.OnClickListener() {
+        root.addView(createFullScreenAuthHeader(isAm ? "የነጋዴ / ካሸር መለያ ይፍጠሩ" : isOm ? "Herrega Daldalaa Uumi" : "Create Merchant Account", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 transitionToState(AppState.UNAUTHENTICATED);
@@ -9490,7 +9490,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         root.setBackgroundColor(Color.parseColor(COLOR_DARK_BG));
         root.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        root.addView(createFullScreenAuthHeader(isAm ? "የሹፌር መገለጫ እና PIN" : isOm ? "Profaayila Konkolachisaa & PIN" : "Driver Profile & Security PIN", new View.OnClickListener() {
+        root.addView(createFullScreenAuthHeader(isAm ? "የንግድ መገለጫ እና PIN" : isOm ? "Profaayila Suuqii & PIN" : "Business Profile & Security PIN", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 transitionToState(AppState.REGISTRATION_PHONE);
@@ -9515,7 +9515,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         addSpacerInside(card, dp(4));
 
         TextView tvTitle = new TextView(this);
-        tvTitle.setText(isAm ? "የሹፌር መረጃ እና PIN ማዘጋጀት" : isOm ? "Qophii Profaayila & PIN" : "Driver & PIN Setup");
+        tvTitle.setText(isAm ? "የንግድ መረጃ እና PIN ማዘጋጀት" : isOm ? "Qophii Profaayila & PIN" : "Merchant & PIN Setup");
         tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         tvTitle.setTypeface(null, Typeface.BOLD);
         tvTitle.setTextColor(Color.WHITE);
@@ -9523,19 +9523,19 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         card.addView(tvTitle);
 
         card.addView(createDarkFieldLabel(isAm ? "ሙሉ ስም *" : isOm ? "MAQAA GUUTUU *" : "FULL NAME *"));
-        final EditText etName = createDarkEditText(isAm ? "ምሳሌ ጋሻው ሱልጣን" : isOm ? "fkn Gashaw Sultan" : "e.g. Gashaw Sultan");
+        final EditText etName = createDarkEditText(isAm ? "ምሳሌ አበበ ከበደ" : isOm ? "fkn Abebe Kebede" : "e.g. Abebe Kebede");
         etName.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         card.addView(etName);
         addSpacerInside(card, dp(12));
 
-        card.addView(createDarkFieldLabel(isAm ? "የሰሌዳ ቁጥር *" : isOm ? "LAKKOOFSA TARGGAA *" : "VEHICLE PLATE *"));
-        final EditText etPlate = createDarkEditText(isAm ? "ምሳሌ 03-B987642" : isOm ? "fkn 03-B987642" : "e.g. 03-B987642");
-        etPlate.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        card.addView(createDarkFieldLabel(isAm ? "የሱቅ / ንግድ ስም *" : isOm ? "MAQAA SUUQII *" : "SHOP / BUSINESS NAME *"));
+        final EditText etPlate = createDarkEditText(isAm ? "ምሳሌ ሰላም ሚኒ-ማርኬት" : isOm ? "fkn Selam Mini-Market" : "e.g. Selam Mini-Market");
+        etPlate.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         card.addView(etPlate);
         addSpacerInside(card, dp(12));
 
-        card.addView(createDarkFieldLabel(isAm ? "የተሽከርካሪ ሞዴል *" : isOm ? "MOODELA KONKOLAATAA *" : "VEHICLE MODEL *"));
-        final EditText etModel = createDarkEditText(isAm ? "ምሳሌ ቶዮታ ሃይኤስ" : isOm ? "fkn Toyota HiAce" : "e.g. Toyota HiAce");
+        card.addView(createDarkFieldLabel(isAm ? "የንግድ ዘርፍ *" : isOm ? "GOSA DALDALAA *" : "BUSINESS CATEGORY *"));
+        final EditText etModel = createDarkEditText(isAm ? "ምሳሌ ሱቅ / ሳሎን / ካፌ" : isOm ? "fkn Suuqii / Saalonii / Kaaffee" : "e.g. Retail / Salon / Cafe");
         etModel.setInputType(InputType.TYPE_CLASS_TEXT);
         card.addView(etModel);
         addSpacerInside(card, dp(12));
