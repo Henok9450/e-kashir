@@ -35,7 +35,7 @@ services:
       - key: ALLOW_DEV_MASTER_OTP
         value: "false"
       - key: CORS_ORIGIN
-        value: "https://e-Kashir-download.onrender.com,https://e-Kashir-admin.onrender.com,https://e-Kashir.et"
+        value: "https://e-kashir-download.onrender.com,https://e-kashir-admin.onrender.com,https://e-kashir.et"
       - key: TELEGRAM_BOT_TOKEN
         sync: false # Set in Render Dashboard: Token from @BotFather
       - key: TELEGRAM_BOT_USERNAME
@@ -61,6 +61,6 @@ services:
   - type: web
     name: e-Kashir-admin
     runtime: static
-    buildCommand: cd web && npm install && NEXT_PUBLIC_API_URL=https://e-Kashir-backend.onrender.com/api/v1 npm run build
+    buildCommand: cd web && npm install && NEXT_PUBLIC_API_URL=https://e-kashir-backend.onrender.com/api/v1 npm run build
     staticPublishPath: ./web/out
     autoDeploy: true

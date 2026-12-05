@@ -89,8 +89,8 @@ async function bootstrap() {
         return callback(null, true);
       }
 
-      // 3. Strict allowlist match
-      if (allowedOrigins.includes(origin)) {
+      // 3. Strict allowlist match (case-insensitive for hostnames)
+      if (allowedOrigins.some((o) => o.toLowerCase() === origin.toLowerCase())) {
         return callback(null, true);
       }
 
