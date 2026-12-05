@@ -10,8 +10,8 @@ export class AppController {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>e-Kashir — Ethiopian Taxi Reconciliation Platform</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚖</text></svg>">
+  <title>e-ካሸር (e-Cashier) — SME Payment Verification & Daily Ledger API</title>
+  <link rel="icon" type="image/svg+xml" href="https://e-kashir-download.onrender.com/logo.svg">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -169,25 +169,25 @@ export class AppController {
       <div class="pulse"></div>
       Backend Operational & Ready
     </div>
-    <h1>🚖 e-Kashir Platform</h1>
-    <p class="subtitle">Ethiopian Taxi Driver Financial Reconciliation & Cloud Ledger Backend</p>
+    <h1>e-ካሸር (e-Cashier) API</h1>
+    <p class="subtitle">Automated Payment Verification, Instant Voice Alerts &amp; Always-On Daily Ledger for Ethiopian SMEs</p>
 
     <div class="notice-box">
-      <div class="notice-title">📱 Native Android Application Notice</div>
+      <div class="notice-title">🏪 Built for Shops, Salons, Cafes, Pharmacies &amp; Services</div>
       <div class="notice-text">
-        e-Kashir is designed as an <strong>Android Native App</strong>. Driver registration, <strong>6-digit PIN login</strong>, live trip reconciliation, and SMS payment auto-capture are performed directly inside the mobile app on your Android phone.
+        e-ካሸር verifies incoming transfers from any Ethiopian bank or mobile wallet (Telebirr, CBE, CBE Birr, BoA, Awash, Dashen, M-Pesa), announces payments aloud for cashiers, and syncs multi-cashier daily registers to the Owner Portal.
       </div>
     </div>
 
     <div class="actions">
-      <a class="btn btn-primary" href="http://172.16.14.24:8080/e-Kashir-release-signed.apk">
-        📥 Download Android APK (Release v2.0)
+      <a class="btn btn-primary" href="https://e-kashir-download.onrender.com/e-Kashir.apk">
+        📥 Download Official Android APK (v2.0)
       </a>
       <a class="btn btn-secondary" href="/api/docs">
         📚 Swagger Interactive REST API (/api/docs)
       </a>
-      <a class="btn btn-telegram" href="https://t.me/e-KashirOfficialBot" target="_blank">
-        ✈️ Telegram OTP & Payment Bot (@e-KashirOfficialBot)
+      <a class="btn btn-telegram" href="https://e-kashir-admin.onrender.com" target="_blank">
+        🖥️ Open Merchant &amp; Admin Web Portal
       </a>
     </div>
 
@@ -197,16 +197,16 @@ export class AppController {
         <strong>/api/v1</strong>
       </div>
       <div class="grid-item">
-        <span>Driver Authentication</span>
-        <strong>6-Digit PIN (Argon2id)</strong>
+        <span>Roles &amp; Security</span>
+        <strong>Owner &amp; Cashier (6-Digit PIN)</strong>
       </div>
       <div class="grid-item">
-        <span>OTP Delivery</span>
-        <strong>Telegram Bot API</strong>
+        <span>SMS Engine</span>
+        <strong>Dynamic Multi-Bank Rules</strong>
       </div>
       <div class="grid-item">
-        <span>Payment Gateway</span>
-        <strong>Telebirr SMS Auto-Capture</strong>
+        <span>Voice Confirmation</span>
+        <strong>Amharic · Oromo · English</strong>
       </div>
     </div>
 

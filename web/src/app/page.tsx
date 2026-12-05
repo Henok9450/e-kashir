@@ -128,10 +128,10 @@ export default function PlatformOverviewPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-            e-Kashir Platform Overview
+            e-ካሸር (e-Cashier) Merchant Portal
           </h2>
           <p className="text-sm text-slate-500">
-            SaaS subscription revenue, Telegram receipt queue, and Android app adoption across all drivers.
+            SME subscription revenue, Telegram receipt queue, and Android cashier adoption across all shops.
           </p>
         </div>
 
@@ -181,7 +181,7 @@ export default function PlatformOverviewPage() {
                 {data.subscriptions.underReviewOrders > 1 ? 's' : ''} awaiting verification
               </div>
               <div className="text-xs text-amber-800">
-                Review the uploaded Telebirr/bank screenshots and activate driver subscriptions.
+                Review the uploaded bank/mobile money screenshots and activate merchant subscriptions.
               </div>
             </div>
           </div>
@@ -212,7 +212,7 @@ export default function PlatformOverviewPage() {
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Registered Drivers</span>
+            <span>Registered Merchants &amp; Cashiers</span>
             <Users className="w-4 h-4 text-teal-600" />
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-2">

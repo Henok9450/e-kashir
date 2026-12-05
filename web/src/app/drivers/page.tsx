@@ -120,7 +120,7 @@ export default function RegisteredDriversPage() {
   if (!token) {
     return (
       <AdminLoginCard
-        subtitle="Sign in with an ADMIN account to view registered e-Kashir drivers and subscription statuses."
+        subtitle="Sign in with an ADMIN account to view registered e-Kashir merchants, cashiers, and subscription statuses."
         onSuccess={(tok, usr) => {
           setToken(tok);
           setAdminUser(usr);
@@ -134,10 +134,10 @@ export default function RegisteredDriversPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Registered Drivers &amp; Subscriptions
+            Registered Merchants &amp; Cashiers
           </h2>
           <p className="text-sm text-slate-500">
-            Live directory of Android app drivers, Telegram Bot link status, and subscription plans.
+            Live directory of Android e-Cashier shops, Telegram Bot link status, and subscription plans.
           </p>
         </div>
 
@@ -213,8 +213,8 @@ export default function RegisteredDriversPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <th className="py-3.5 px-4">Driver</th>
-                <th className="py-3.5 px-4">Vehicle</th>
+                <th className="py-3.5 px-4">Merchant / Cashier</th>
+                <th className="py-3.5 px-4">Business / Category</th>
                 <th className="py-3.5 px-4">Telegram Bot</th>
                 <th className="py-3.5 px-4">Subscription</th>
                 <th className="py-3.5 px-4">App Activity</th>
