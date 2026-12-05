@@ -898,9 +898,11 @@ public class MerchantScreens {
         card.addView(left);
 
         boolean isDebit = "DEBIT".equalsIgnoreCase(item.direction);
-        String amtPrefix = isDebit ? "-" : "+";
+        String amtText = isDebit
+                ? FinancialLedgerEngine.formatEtb(-Math.abs(item.amountCents))
+                : ("+" + FinancialLedgerEngine.formatEtb(item.amountCents));
         String amtColor = isDebit ? C_RED : C_ACCENT;
-        card.addView(makeText(ctx, amtPrefix + FinancialLedgerEngine.formatEtb(item.amountCents), 13, amtColor, true));
+        card.addView(makeText(ctx, amtText, 13, amtColor, true));
 
         card.setOnClickListener(new View.OnClickListener() {
             @Override

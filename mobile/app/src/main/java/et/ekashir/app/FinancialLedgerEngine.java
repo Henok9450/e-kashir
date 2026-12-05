@@ -505,13 +505,13 @@ public class FinancialLedgerEngine {
         long birr = absCents / 100L;
         long rem = absCents % 100L;
         String sign = cents < 0 ? "-" : "";
-        return String.format(Locale.US, "%sETB %,d.%02d", sign, birr, rem);
+        return String.format(Locale.US, "ETB %s%,d.%02d", sign, birr, rem);
     }
 
     public static String formatEtbNoDecimals(long cents) {
         long absCents = Math.abs(cents);
         long birr = absCents / 100L;
         String sign = cents < 0 ? "-" : "";
-        return String.format(Locale.US, "%sETB %,d", sign, birr);
+        return String.format(Locale.US, "ETB %s%,d", sign, birr);
     }
 }
