@@ -12,7 +12,7 @@ services:
     region: frankfurt
     rootDir: backend
     buildCommand: npm install --include=dev && npm run build
-    startCommand: npm run start:prod
+    startCommand: npx prisma db push --skip-generate && npm run start:prod
     healthCheckPath: /health
     autoDeploy: true
     envVars:
