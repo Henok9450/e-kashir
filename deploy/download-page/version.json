@@ -1,10 +1,10 @@
 {
-  "versionCode": 16,
-  "versionName": "2.0.0",
-  "apkUrl": "https://e-Kashir-download.onrender.com/e-Kashir.apk",
-  "sha256": "A873C88769ACDDB3FA1B0BB830602DCE75F38EC152BB93E9B0E7804EFCBE487F",
-  "mandatory": false,
-  "releaseNotesEn": "e-Kashir 2.0.0: Always-On Daily Register, Dynamic Multi-Bank SMS Rule Engine, Voice Confirmation, and Merchant P&L Reports.",
-  "releaseNotesAm": "e-ካሸር 2.0.0: የ24 ሰዓት ዕለታዊ መዝገብ፣ የሁሉም ባንኮች እና ሞባይል ገንዘብ SMS አውቶ-ምዝገባ፣ እና የድምጽ ማረጋገጫ።",
-  "releaseNotesOm": "e-Kashir 2.0.0: Galmee Guyyaa 24h, Qabiinsa SMS Baankiiwwan Hundaa, fi Mirkaneessa Sagalee."
+    "versionCode":  16,
+    "versionName":  "2.0.0",
+    "apkUrl":  "https://e-Kashir-download.onrender.com/e-Kashir.apk",
+    "sha256":  "55D327170CECE7D4D08EABA044EAF5539B2242D1A8468033D7F1373F85C8583D",
+    "mandatory":  false,
+    "releaseNotesEn":  "e-Kashir 2.0.0: Always-On Daily Register, Dynamic Multi-Bank SMS Rule Engine, Voice Confirmation, and Merchant P\u0026L Reports.",
+    "releaseNotesAm":  "e-áŠ«áˆ¸áˆ­ 2.0.0: á‹¨24 áˆ°á‹“á‰µ á‹•áˆˆá‰³á‹Š áˆ˜á‹áŒˆá‰¥á£ á‹¨áˆáˆ‰áˆ á‰£áŠ•áŠ®á‰½ áŠ¥áŠ“ áˆžá‰£á‹­áˆ áŒˆáŠ•á‹˜á‰¥ SMS áŠ á‹á‰¶-áˆá‹áŒˆá‰£á£ áŠ¥áŠ“ á‹¨á‹µáˆáŒ½ áˆ›áˆ¨áŒ‹áŒˆáŒ«á¢",
+    "releaseNotesOm":  "e-Kashir 2.0.0: Galmee Guyyaa 24h, Qabiinsa SMS Baankiiwwan Hundaa, fi Mirkaneessa Sagalee."
 }

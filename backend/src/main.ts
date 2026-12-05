@@ -132,6 +132,7 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document, {
     customSiteTitle: 'e-ካሸር (e-Kashir) — API Docs',
+    customfavIcon: 'https://e-kashir-download.onrender.com/logo.svg',
   });
 
   const port = process.env.PORT || 4000;
