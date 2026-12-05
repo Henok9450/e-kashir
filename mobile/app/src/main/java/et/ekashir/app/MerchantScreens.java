@@ -158,7 +158,7 @@ public class MerchantScreens {
         hero.setLayoutParams(heroLp);
 
         hero.addView(makeText(ctx, isAm ? "የዛሬ የተጣራ ገቢ" : isOm ? "Galii Qulqulluu Har'aa" : "TODAY'S NET REVENUE", 11, C_MUTED, true));
-        TextView tvNet = makeText(ctx, FinancialLedgerEngine.formatEtb(summary.netRevenueCents), 28, C_ACCENT, true);
+        TextView tvNet = makeText(ctx, FinancialLedgerEngine.formatEtb(summary.netRevenueCents), 28, summary.netRevenueCents < 0 ? C_RED : C_ACCENT, true);
         tvNet.setPadding(0, dp(ctx, 4), 0, dp(ctx, 10));
         hero.addView(tvNet);
 
@@ -234,7 +234,7 @@ public class MerchantScreens {
         ccLp.setMargins(0, dp(ctx, 6), 0, dp(ctx, 14));
         channelCard.setLayoutParams(ccLp);
 
-        addKeyValueRow(ctx, channelCard, "💵 Cash in Drawer", FinancialLedgerEngine.formatEtb(summary.cashInDrawerCents), C_LIME);
+        addKeyValueRow(ctx, channelCard, "💵 Cash in Drawer", FinancialLedgerEngine.formatEtb(summary.cashInDrawerCents), summary.cashInDrawerCents < 0 ? C_RED : C_LIME);
         addKeyValueRow(ctx, channelCard, "📱 Total Digital", FinancialLedgerEngine.formatEtb(summary.digitalTotalCents), C_ACCENT);
 
         if (summary.providerTotalsCents.isEmpty()) {
@@ -946,7 +946,7 @@ public class MerchantScreens {
         card.addView(makeText(ctx, title, 12, C_LIME, true));
         addKeyValueRow(ctx, card, "Gross Sales (" + s.creditCount + ")", FinancialLedgerEngine.formatEtb(s.grossSalesCents), C_TEXT);
         addKeyValueRow(ctx, card, "Expenses Out (" + s.debitCount + ")", FinancialLedgerEngine.formatEtb(s.expensesOutCents), C_RED);
-        addKeyValueRow(ctx, card, "Net Revenue", FinancialLedgerEngine.formatEtb(s.netRevenueCents), C_ACCENT);
+        addKeyValueRow(ctx, card, "Net Revenue", FinancialLedgerEngine.formatEtb(s.netRevenueCents), s.netRevenueCents < 0 ? C_RED : C_ACCENT);
         container.addView(card);
     }
 
