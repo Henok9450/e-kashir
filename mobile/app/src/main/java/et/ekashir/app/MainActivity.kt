@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
         handleIncomingSharedSms(intent)
 
         setContent {
-            e-KashirTheme {
+            e-CashierTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     val navController = rememberNavController()
 

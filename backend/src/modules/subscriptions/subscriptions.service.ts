@@ -207,7 +207,7 @@ export class SubscriptionsService {
       subscription: sub,
       paymentInstructions: {
         provider: 'TELEBIRR',
-        shortcodeOrPhone: '0911000000 / e-Kashir Pay',
+        shortcodeOrPhone: '0911000000 / e-Cashier Pay',
         amountDueCents: plan.priceCents,
         amountDueFormatted: `ETB ${(plan.priceCents / 100).toFixed(2)}`,
         referenceFormat: 'Use your transaction reference after paying with Telebirr',
@@ -474,8 +474,8 @@ export class SubscriptionsService {
       status: order.status,
       expiresAt: order.expiresAt,
       officialPaymentInstructions: {
-        telebirrMerchantNumber: '0911000000 / e-Kashir Pay',
-        cbeAccountNumber: '1000012345678 (e-Kashir Financial Systems)',
+        telebirrMerchantNumber: '0911000000 / e-Cashier Pay',
+        cbeAccountNumber: '1000012345678 (e-Cashier Financial Systems)',
         referenceNote: `Include ${order.orderReference} in remark`,
         telegramBotLink: `https://t.me/${botUsername}`,
         telegramSubmissionInstructions: `Open @${botUsername} on Telegram and send your payment confirmation screenshot.`,

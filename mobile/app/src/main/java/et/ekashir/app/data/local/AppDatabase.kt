@@ -32,7 +32,7 @@ abstract class AppDatabase : RoomDatabase() {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
-                    "e-Kashir_offline.db"
+                    "e-Cashier_offline.db"
                 ).build()
                 INSTANCE = instance
                 instance

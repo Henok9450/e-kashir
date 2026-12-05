@@ -53,7 +53,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * e-Kashir — Premium Ethiopian Taxi & Ride Financial Reconciliation Platform
+ * e-Cashier — Premium Ethiopian Taxi & Ride Financial Reconciliation Platform
  * Redesigned with a sophisticated modern FinTech design system.
  */
 public class MainActivity extends Activity implements SmsReceiver.SmsListener, SyncManager.SyncListener {
@@ -325,7 +325,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
             transitionToState(AppState.AUTHENTICATED);
             startDurationTimer();
             refreshSubscriptionStatusSilently();
-            android.content.SharedPreferences sp = getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE);
+            android.content.SharedPreferences sp = getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
             if (!savedRoutes.isEmpty()) {
                 if (!sp.getBoolean("routes_cloud_backfilled", false)) {
                     saveRoutesForCurrentUser();
@@ -684,7 +684,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     private void loadDailyExpenses() {
         savedDailyExpenses.clear();
         String key = getExpensesPrefsKey();
-        SharedPreferences sp = getSharedPreferences("e-KashirPrefs", MODE_PRIVATE);
+        SharedPreferences sp = getSharedPreferences("e-CashierPrefs", MODE_PRIVATE);
         String jsonStr = sp.getString(key, null);
         if (jsonStr == null && !TextUtils.isEmpty(userPhone)) {
             String legacyKey = "daily_expenses_" + userPhone;
@@ -739,7 +739,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
                 arr.put(o);
             }
         } catch (Exception ignored) {}
-        getSharedPreferences("e-KashirPrefs", MODE_PRIVATE)
+        getSharedPreferences("e-CashierPrefs", MODE_PRIVATE)
                 .edit()
                 .putString(key, arr.toString())
                 .commit();
@@ -971,7 +971,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     private void checkSmsPermissions() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (checkSelfPermission(Manifest.permission.RECEIVE_SMS) != PackageManager.PERMISSION_GRANTED) {
-                SharedPreferences sp = getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE);
+                SharedPreferences sp = getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
                 boolean disclosureAccepted = sp.getBoolean("sms_disclosure_accepted", false);
                 if (disclosureAccepted) {
                     requestPermissions(new String[]{Manifest.permission.RECEIVE_SMS}, 101);
@@ -1134,7 +1134,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
             @Override
             public void onClick(View v) {
                 dialog.dismiss();
-                getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE)
+                getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE)
                         .edit()
                         .putBoolean("sms_disclosure_accepted", true)
                         .apply();
@@ -1153,7 +1153,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     }
 
     private void loadUserSession() {
-        SharedPreferences sp = getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE);
+        SharedPreferences sp = getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
         userLanguage = sp.getString("userLanguage", "AM");
         isUserRegistered = sp.getBoolean("isUserRegistered", false);
         userPhoneVerified = sp.getBoolean("userPhoneVerified", false);
@@ -1183,7 +1183,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     }
 
     private void saveUserSession() {
-        SharedPreferences sp = getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE);
+        SharedPreferences sp = getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
         SharedPreferences.Editor ed = sp.edit();
         ed.putBoolean("isUserRegistered", isUserRegistered);
         ed.putBoolean("userPhoneVerified", userPhoneVerified);
@@ -1491,7 +1491,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     }
 
     private void updateHeaderSubtitle() {
-        SharedPreferences sp = getSharedPreferences("e-KashirPrefs", MODE_PRIVATE);
+        SharedPreferences sp = getSharedPreferences("e-CashierPrefs", MODE_PRIVATE);
         String shopName = sp.getString("shopName", "");
         String role = sp.getString("merchantRole", "OWNER");
         if (!TextUtils.isEmpty(shopName)) {
@@ -1504,7 +1504,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
 
     private void updateProfilePillText() {
         if (btnHeaderProfile == null) return;
-        SharedPreferences sp = getSharedPreferences("e-KashirPrefs", MODE_PRIVATE);
+        SharedPreferences sp = getSharedPreferences("e-CashierPrefs", MODE_PRIVATE);
         String shopName = sp.getString("shopName", "");
         String role = sp.getString("merchantRole", "OWNER");
         if (TextUtils.isEmpty(userFullName) && TextUtils.isEmpty(shopName)) {
@@ -6805,7 +6805,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         addSpacer(dp(16));
 
         // 7. SHARE HANDOVER REPORT BUTTON
-        final String finalSummary = (isAm ? "የe-ካሸር የሂሳብ ማስታረቂያ መግለጫ\n" : isOm ? "Ibsa Wal-qixxeessaa e-ካሸር\n" : "e-Kashir Reconciliation Statement\n") +
+        final String finalSummary = (isAm ? "የe-ካሸር የሂሳብ ማስታረቂያ መግለጫ\n" : isOm ? "Ibsa Wal-qixxeessaa e-ካሸር\n" : "e-Cashier Reconciliation Statement\n") +
                 (isAm ? "የቀን ክልል: " : isOm ? "Hanga Guyyaa: " : "Date Range: ") + dateSub + "\n" +
                 (isAm ? "መስመር: " : isOm ? "Daandii: " : "Route: ") + ("ALL".equals(reportSelectedRoute) ? t("rep_all_routes") : reportSelectedRoute) + "\n" +
                 (isAm ? "ሹፌር: " : isOm ? "Konkolachisaa: " : "Driver: ") + userFullName + " (" + userVehiclePlate + ")\n" +
@@ -6828,7 +6828,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
             public void onClick(View v) {
                 Intent share = new Intent(Intent.ACTION_SEND);
                 share.setType("text/plain");
-                share.putExtra(Intent.EXTRA_SUBJECT, "e-Kashir Settlement Statement");
+                share.putExtra(Intent.EXTRA_SUBJECT, "e-Cashier Settlement Statement");
                 share.putExtra(Intent.EXTRA_TEXT, finalSummary);
                 startActivity(Intent.createChooser(share, "Share Settlement Report"));
             }
@@ -8414,7 +8414,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
             case OFFLINE_DEMO:
                 buildUi();
                 showTab(0);
-                Toast.makeText(this, "📱 Exploring e-Kashir Demo (Offline Mode)", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "📱 Exploring e-Cashier Demo (Offline Mode)", Toast.LENGTH_LONG).show();
                 break;
             case AUTHENTICATED:
                 loadRoutesForCurrentUser();
@@ -8488,7 +8488,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
                         public void onClick(View view) {
                             d.dismiss();
                             userLanguage = code;
-                            getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE)
+                            getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE)
                                     .edit()
                                     .putString("userLanguage", code)
                                     .apply();
@@ -9197,7 +9197,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         card.addView(tvTitle);
 
         TextView tvSub = new TextView(this);
-        tvSub.setText(isAm ? "የማረጋገጫ ኮድ (OTP) በ @e-KashirOfficialBot ይላካል።" : isOm ? "Koodiin OTP karaa @e-KashirOfficialBot ergama." : "OTP is sent via @e-KashirOfficialBot.");
+        tvSub.setText(isAm ? "የማረጋገጫ ኮድ (OTP) በ @e-CashierOfficialBot ይላካል።" : isOm ? "Koodiin OTP karaa @e-CashierOfficialBot ergama." : "OTP is sent via @e-CashierOfficialBot.");
         tvSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         tvSub.setTextColor(Color.parseColor(COLOR_TEXT_MUTED));
         tvSub.setPadding(0, dp(4), 0, dp(18));
@@ -9257,7 +9257,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
                                         }
 
                                         pendingAuthPhone = normPhone;
-                                        String botDeepLink = json.optString("botDeepLink", "https://t.me/e-KashirOfficialBot");
+                                        String botDeepLink = json.optString("botDeepLink", "https://t.me/e-CashierOfficialBot");
 
                                         try {
                                             Intent tgIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(botDeepLink));
@@ -9376,10 +9376,10 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
             @Override
             public void onClick(View v) {
                 try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e-KashirOfficialBot"));
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e-CashierOfficialBot"));
                     startActivity(intent);
                 } catch (Exception e) {
-                    Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e-KashirOfficialBot"));
+                    Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e-CashierOfficialBot"));
                     startActivity(browserIntent);
                 }
             }
@@ -9694,7 +9694,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
                                             activeTripPayments.clear();
 
                                             saveUserSession();
-                                            Toast.makeText(MainActivity.this, "🎉 Welcome to e-Kashir! 7-day free trial activated.", Toast.LENGTH_LONG).show();
+                                            Toast.makeText(MainActivity.this, "🎉 Welcome to e-Cashier! 7-day free trial activated.", Toast.LENGTH_LONG).show();
                                             SyncManager.getInstance().triggerSync(MainActivity.this);
                                             transitionToState(AppState.AUTHENTICATED);
                                         } else {
@@ -10175,7 +10175,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         card.addView(tvTitle);
 
         TextView tvSub = new TextView(this);
-        tvSub.setText("Sent via @e-KashirOfficialBot to " + SupabaseClient.getInstance().formatPhoneDisplay(normalizedPhone) + ".");
+        tvSub.setText("Sent via @e-CashierOfficialBot to " + SupabaseClient.getInstance().formatPhoneDisplay(normalizedPhone) + ".");
         tvSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         tvSub.setTextColor(Color.parseColor(COLOR_TEXT_MUTED));
         tvSub.setPadding(0, dp(4), 0, dp(14));
@@ -10195,10 +10195,10 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
             @Override
             public void onClick(View v) {
                 try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e-KashirOfficialBot"));
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e-CashierOfficialBot"));
                     startActivity(intent);
                 } catch (Exception e) {
-                    Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e-KashirOfficialBot"));
+                    Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e-CashierOfficialBot"));
                     startActivity(browserIntent);
                 }
             }
@@ -10443,7 +10443,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         card.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView tvTitle = new TextView(this);
-        tvTitle.setText("💎 e-Kashir Subscriptions");
+        tvTitle.setText("💎 e-Cashier Subscriptions");
         tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         tvTitle.setTypeface(null, Typeface.BOLD);
         tvTitle.setTextColor(Color.WHITE);
@@ -10662,14 +10662,14 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
                         payDetails.setPadding(dp(14), dp(12), dp(14), dp(12));
 
                         TextView tvMerch = new TextView(MainActivity.this);
-                        tvMerch.setText("📱 Telebirr: 0911000000 / e-Kashir Pay");
+                        tvMerch.setText("📱 Telebirr: 0911000000 / e-Cashier Pay");
                         tvMerch.setTextColor(Color.parseColor(COLOR_NEON_LIME));
                         tvMerch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
                         tvMerch.setTypeface(null, Typeface.BOLD);
                         payDetails.addView(tvMerch);
 
                         TextView tvCbe = new TextView(MainActivity.this);
-                        tvCbe.setText("🏦 CBE Bank: 1000012345678 (e-Kashir)");
+                        tvCbe.setText("🏦 CBE Bank: 1000012345678 (e-Cashier)");
                         tvCbe.setTextColor(Color.WHITE);
                         tvCbe.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
                         tvCbe.setPadding(0, dp(4), 0, 0);
@@ -10712,10 +10712,10 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
                             @Override
                             public void onClick(View v) {
                                 try {
-                                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e-KashirOfficialBot"));
+                                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e-CashierOfficialBot"));
                                     startActivity(intent);
                                 } catch (Exception e) {
-                                    Toast.makeText(MainActivity.this, "Please open @e-KashirOfficialBot on Telegram", Toast.LENGTH_LONG).show();
+                                    Toast.makeText(MainActivity.this, "Please open @e-CashierOfficialBot on Telegram", Toast.LENGTH_LONG).show();
                                 }
                             }
                         });

@@ -30,7 +30,7 @@ export default function Header() {
           <BrandLogo size={32} />
           <div className="hidden sm:block text-left">
             <div className="text-xs font-semibold text-slate-800">Owner / Admin</div>
-            <div className="text-[11px] text-slate-500">e-ካሸር · e-Kashir</div>
+            <div className="text-[11px] text-slate-500">e-ካሸር · e-Cashier</div>
           </div>
         </div>
       </div>

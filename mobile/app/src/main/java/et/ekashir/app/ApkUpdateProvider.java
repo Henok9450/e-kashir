@@ -20,7 +20,7 @@ public class ApkUpdateProvider extends ContentProvider {
     public static final String AUTHORITY = "et.ekashir.app.updateprovider";
 
     public static Uri getApkUri() {
-        return Uri.parse("content://" + AUTHORITY + "/e-Kashir-update.apk");
+        return Uri.parse("content://" + AUTHORITY + "/e-Cashier-update.apk");
     }
 
     @Override
@@ -31,7 +31,7 @@ public class ApkUpdateProvider extends ContentProvider {
     private File getTargetFile() {
         if (getContext() == null) return null;
         File dir = new File(getContext().getFilesDir(), "updates");
-        return new File(dir, "e-Kashir-update.apk");
+        return new File(dir, "e-Cashier-update.apk");
     }
 
     @Override
@@ -56,7 +56,7 @@ public class ApkUpdateProvider extends ContentProvider {
         Object[] row = new Object[cols.length];
         for (int i = 0; i < cols.length; i++) {
             if (OpenableColumns.DISPLAY_NAME.equals(cols[i])) {
-                row[i] = "e-Kashir-update.apk";
+                row[i] = "e-Cashier-update.apk";
             } else if (OpenableColumns.SIZE.equals(cols[i])) {
                 row[i] = (file != null && file.exists()) ? file.length() : 0L;
             }

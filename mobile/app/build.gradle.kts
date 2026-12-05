@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "et.e-Kashir.app"
+    namespace = "et.e-Cashier.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "et.e-Kashir.app"
+        applicationId = "et.e-Cashier.app"
         minSdk = 24
         targetSdk = 36
         versionCode = 2
@@ -16,10 +16,10 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("../e-Kashir-release.keystore")
-            storePassword = "e-Kashir2026"
-            keyAlias = "e-Kashir"
-            keyPassword = "e-Kashir2026"
+            storeFile = file("../e-Cashier-release.keystore")
+            storePassword = "e-Cashier2026"
+            keyAlias = "e-Cashier"
+            keyPassword = "e-Cashier2026"
         }
     }
 

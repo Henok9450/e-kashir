@@ -21,7 +21,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Dynamic, provider-agnostic SMS Parsing Engine for e-Kashir.
+ * Dynamic, provider-agnostic SMS Parsing Engine for e-Cashier.
  *
  * - Rule-driven via JSON Rule Registry cached in SQLite (seeded from assets/sms_rules_default.json).
  * - Zero hardcoded bank enums: supports any bank, MFI, or mobile wallet via registry rules,
@@ -253,7 +253,7 @@ public class DynamicSmsParserEngine {
             return new ProcessResult(ResultType.IGNORED, "", "", 0, 0, 0, -1, "", "", "");
         }
         Context appCtx = context.getApplicationContext();
-        SharedPreferences sp = appCtx.getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE);
+        SharedPreferences sp = appCtx.getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
         boolean isUserRegistered = sp.getBoolean("isUserRegistered", false);
         boolean userPhoneVerified = sp.getBoolean("userPhoneVerified", false);
         String userPhone = sp.getString("userPhone", "");

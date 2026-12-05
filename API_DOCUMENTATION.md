@@ -1,4 +1,4 @@
-# e-Kashir REST API Documentation
+# e-Cashier REST API Documentation
 
 Base URL: `http://localhost:4000/api/v1`
 Interactive Swagger Documentation: `http://localhost:4000/api/docs`

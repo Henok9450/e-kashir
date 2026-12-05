@@ -1,4 +1,4 @@
-# e-Kashir Changelog
+# e-Cashier Changelog
 
 All notable changes to this project are documented here.
 

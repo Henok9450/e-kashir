@@ -24,12 +24,12 @@ import java.security.MessageDigest;
 
 /**
  * Handles automatic update detection and background APK download from the
- * official e-Kashir distribution page (https://e-Kashir-download.onrender.com),
+ * official e-Cashier distribution page (https://e-kashir-download.onrender.com),
  * with built-in support for Google Play Store distribution in the future.
  */
 public class AppUpdateManager {
 
-    public static final String VERSION_CHECK_URL = "https://e-Kashir-download.onrender.com/version.json";
+    public static final String VERSION_CHECK_URL = "https://e-kashir-download.onrender.com/version.json";
     // Flip to true (or distribute via Google Play) to route updates to Play Store.
     public static final boolean FORCE_PLAY_STORE_CHANNEL = false;
 
@@ -93,7 +93,7 @@ public class AppUpdateManager {
                     final UpdateInfo info = new UpdateInfo();
                     info.versionCode = remoteCode;
                     info.versionName = json.optString("versionName", "1.0");
-                    info.apkUrl = json.optString("apkUrl", "https://e-Kashir-download.onrender.com/e-Kashir.apk");
+                    info.apkUrl = json.optString("apkUrl", "https://e-kashir-download.onrender.com/e-Kashir.apk");
                     info.sha256 = json.optString("sha256", "");
                     info.mandatory = json.optBoolean("mandatory", false);
                     info.notesEn = json.optString("releaseNotesEn", "");
@@ -114,8 +114,8 @@ public class AppUpdateManager {
                     // Direct APK channel: download in background and verify SHA-256
                     File dir = new File(appCtx.getFilesDir(), "updates");
                     if (!dir.exists()) dir.mkdirs();
-                    File outFile = new File(dir, "e-Kashir-update.apk");
-                    File tmpFile = new File(dir, "e-Kashir-update.apk.tmp");
+                    File outFile = new File(dir, "e-Cashier-update.apk");
+                    File tmpFile = new File(dir, "e-Cashier-update.apk.tmp");
 
                     // Reuse already-downloaded verified APK if present
                     if (outFile.exists() && verifySha256(outFile, info.sha256)) {

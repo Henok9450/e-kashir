@@ -56,7 +56,7 @@ export class SyncController {
 
   @Get('sms-rules')
   @ApiOperation({
-    summary: 'Fetch dynamic SMS parsing rules registry for e-Kashir mobile app',
+    summary: 'Fetch dynamic SMS parsing rules registry for e-Cashier mobile app',
   })
   async getSmsRules() {
     return this.syncService.getSmsRules();

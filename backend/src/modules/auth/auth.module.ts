@@ -11,7 +11,7 @@ import { TelegramModule } from '../telegram/telegram.module';
   imports: [
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.register({
-      secret: process.env.JWT_SECRET || 'e-Kashir-secret-key-et-2026',
+      secret: process.env.JWT_SECRET || 'e-Cashier-secret-key-et-2026',
       signOptions: { expiresIn: '7d' },
     }),
     forwardRef(() => TelegramModule),

@@ -1,8 +1,8 @@
 {
-  "name": "e-Kashir-backend",
+  "name": "e-Cashier-backend",
   "version": "1.0.0",
-  "description": "e-Kashir Ethiopian SME Automated Payment Verification, Voice-Alert & Daily Ledger API",
-  "author": "e-Kashir Autonomous Team",
+  "description": "e-Cashier Ethiopian SME Automated Payment Verification, Voice-Alert & Daily Ledger API",
+  "author": "e-Cashier Autonomous Team",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {

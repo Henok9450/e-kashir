@@ -95,7 +95,7 @@ export class FleetsService {
 
     if (!driver) {
       throw new NotFoundException(
-        `Driver with phone ${dto.phoneNumber} not found in e-Kashir`,
+        `Driver with phone ${dto.phoneNumber} not found in e-Cashier`,
       );
     }
 

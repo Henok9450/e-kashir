@@ -30,9 +30,9 @@ export interface TelegramOutboundMessage {
 export class TelegramService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(TelegramService.name);
   private readonly botToken = process.env.TELEGRAM_BOT_TOKEN || '';
-  private readonly botUsername = process.env.TELEGRAM_BOT_USERNAME || 'e-KashirOfficialBot';
+  private readonly botUsername = process.env.TELEGRAM_BOT_USERNAME || 'e-CashierOfficialBot';
   private readonly webhookSecret = (
-    process.env.TELEGRAM_WEBHOOK_SECRET || 'e-Kashir-telegram-secret-2026'
+    process.env.TELEGRAM_WEBHOOK_SECRET || 'e-Cashier-telegram-secret-2026'
   )
     .replace(/[^a-zA-Z0-9_-]/g, '_')
     .slice(0, 256);
@@ -379,7 +379,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       // Default fallback
       await this.sendMessage(
         chatId,
-        `🤖 <b>e-Kashir Assistant</b>\n\n` +
+        `🤖 <b>e-Cashier Assistant</b>\n\n` +
           `I didn't recognize that command. Here are the available commands:\n\n` +
           `• /verify – Start or complete phone verification\n` +
           `• /account – View your driver profile and vehicle\n` +
@@ -411,7 +411,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
           chatId,
           `⚠️ <b>Invalid or Expired Link</b>\n\n` +
             `This verification link has expired or has already been used.\n\n` +
-            `Please return to the e-Kashir Android app and tap <b>Send Verification Code</b> to get a fresh link.`,
+            `Please return to the e-Cashier Android app and tap <b>Send Verification Code</b> to get a fresh link.`,
         );
         return;
       }
@@ -419,7 +419,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       // Prompt user to securely share contact
       await this.sendMessage(
         chatId,
-        `👋 <b>Welcome to e-Kashir Official Bot, ${fromUser.first_name || 'Driver'}!</b>\n\n` +
+        `👋 <b>Welcome to e-Cashier Official Bot, ${fromUser.first_name || 'Driver'}!</b>\n\n` +
           `We have received your verification request for phone: <code>${linkingRecord.phoneNumber}</code>.\n\n` +
           `To securely verify that you own this Telegram account and deliver your 6-digit OTP code, tap the button below 👇`,
         {
@@ -427,7 +427,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
             keyboard: [
               [
                 {
-                  text: '📱 Share Phone Contact with e-Kashir',
+                  text: '📱 Share Phone Contact with e-Cashier',
                   request_contact: true,
                 },
               ],
@@ -449,7 +449,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
     if (existingLink && existingLink.user) {
       await this.sendMessage(
         chatId,
-        `👋 <b>Welcome back to e-Kashir, ${existingLink.user.fullName}!</b>\n\n` +
+        `👋 <b>Welcome back to e-Cashier, ${existingLink.user.fullName}!</b>\n\n` +
           `Your Telegram account is linked to driver phone: <code>${existingLink.phoneNumber}</code>.\n\n` +
           `Available commands:\n` +
           `• /account – View driver & vehicle details\n` +
@@ -460,9 +460,9 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
     } else {
       await this.sendMessage(
         chatId,
-        `👋 <b>Welcome to the Official e-Kashir Telegram Bot!</b>\n\n` +
-          `e-Kashir is the financial reconciliation and trip ledger system for Ethiopian taxi and transport operators.\n\n` +
-          `To link your driver account or verify your mobile number, open the <b>e-Kashir Android App</b>, enter your phone number, and select <b>Verify with Telegram</b>.\n\n` +
+        `👋 <b>Welcome to the Official e-Cashier Telegram Bot!</b>\n\n` +
+          `e-Cashier is the financial reconciliation and trip ledger system for Ethiopian taxi and transport operators.\n\n` +
+          `To link your driver account or verify your mobile number, open the <b>e-Cashier Android App</b>, enter your phone number, and select <b>Verify with Telegram</b>.\n\n` +
           `Or type /verify to begin.`,
       );
     }
@@ -475,13 +475,13 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
     await this.sendMessage(
       chatId,
       `🔐 <b>Phone Verification</b>\n\n` +
-        `Tap the button below to share your phone contact. We will match it with your pending e-Kashir registration and send your 6-digit verification code.`,
+        `Tap the button below to share your phone contact. We will match it with your pending e-Cashier registration and send your 6-digit verification code.`,
       {
         replyMarkup: {
           keyboard: [
             [
               {
-                text: '📱 Share Phone Contact with e-Kashir',
+                text: '📱 Share Phone Contact with e-Cashier',
                 request_contact: true,
               },
             ],
@@ -557,7 +557,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
         chatId,
         `⚠️ <b>Account Link Conflict</b>\n\n` +
           `This Telegram account is already linked to phone: <code>${existingLink.phoneNumber}</code>.\n` +
-          `e-Kashir policy permits one Telegram account per driver. Please unlink the previous number first or contact support.`,
+          `e-Cashier policy permits one Telegram account per driver. Please unlink the previous number first or contact support.`,
       );
       return;
     }
@@ -606,12 +606,12 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
     // 7. Deliver OTP in user's Telegram chat
     await this.sendMessage(
       chatId,
-      `🔐 <b>e-Kashir Security Verification</b>\n\n` +
+      `🔐 <b>e-Cashier Security Verification</b>\n\n` +
         `Your 6-digit verification code is:\n\n` +
         `👉 <b><code>${codeToDeliver}</code></b> 👈\n\n` +
         `⏱ Valid for <b>5 minutes</b>.\n` +
-        `Return to the e-Kashir Android app and enter this code to complete your verification.\n\n` +
-        `⚠️ <i>Never share this code with anyone. e-Kashir administrators will never ask for your code.</i>`,
+        `Return to the e-Cashier Android app and enter this code to complete your verification.\n\n` +
+        `⚠️ <i>Never share this code with anyone. e-Cashier administrators will never ask for your code.</i>`,
       {
         replyMarkup: { remove_keyboard: true },
       },
@@ -662,8 +662,8 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       await this.sendMessage(
         chatId,
         `⚠️ <b>No Linked Driver Account</b>\n\n` +
-          `Your Telegram account is not yet linked to an active e-Kashir driver account.\n\n` +
-          `Please register or log in using the e-Kashir Android application.`,
+          `Your Telegram account is not yet linked to an active e-Cashier driver account.\n\n` +
+          `Please register or log in using the e-Cashier Android application.`,
       );
       return;
     }
@@ -690,7 +690,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
 
     await this.sendMessage(
       chatId,
-      `👤 <b>e-Kashir Driver Profile</b>\n\n` +
+      `👤 <b>e-Cashier Driver Profile</b>\n\n` +
         `• <b>Driver Name:</b> ${u.fullName}\n` +
         `• <b>Phone Number:</b> <code>${u.phoneNumber}</code>\n` +
         `• <b>Driver Type:</b> ${u.driverType || 'Taxi Driver'}\n` +
@@ -712,7 +712,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
     if (!resolvedUserId) {
       await this.sendMessage(
         chatId,
-        `⚠️ <b>Account Not Linked</b>\n\nPlease link your e-Kashir account first.`,
+        `⚠️ <b>Account Not Linked</b>\n\nPlease link your e-Cashier account first.`,
       );
       return;
     }
@@ -733,9 +733,9 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
     if (!sub) {
       await this.sendMessage(
         chatId,
-        `💎 <b>e-Kashir Subscription</b>\n\n` +
+        `💎 <b>e-Cashier Subscription</b>\n\n` +
           `You currently do not have an active subscription.\n\n` +
-          `Please open the e-Kashir Android app to select a plan, or use /payment to check your orders.`,
+          `Please open the e-Cashier Android app to select a plan, or use /payment to check your orders.`,
       );
       return;
     }
@@ -757,7 +757,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
         `• <b>Days Remaining:</b> ${daysLeft} days\n` +
         `• <b>Valid Until:</b> ${expiryStr}\n` +
         `• <b>Price:</b> ETB ${(sub.plan.priceCents / 100).toFixed(2)}\n\n` +
-        `To renew or upgrade your plan, open the e-Kashir app or use /payment.`,
+        `To renew or upgrade your plan, open the e-Cashier app or use /payment.`,
     );
   }
 
@@ -773,7 +773,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
     if (!resolvedUserId) {
       await this.sendMessage(
         chatId,
-        `⚠️ <b>Account Not Linked</b>\n\nPlease link your e-Kashir account before checking payments.`,
+        `⚠️ <b>Account Not Linked</b>\n\nPlease link your e-Cashier account before checking payments.`,
       );
       return;
     }
@@ -793,7 +793,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
         chatId,
         `💳 <b>Payment Orders</b>\n\n` +
           `You do not have any pending payment orders.\n\n` +
-          `To subscribe to <b>Monthly Pro (ETB 300.00)</b> or <b>Annual VIP (ETB 3,000.00)</b>, open the e-Kashir app, select <b>Subscription & Billing</b>, and choose your plan.`,
+          `To subscribe to <b>Monthly Pro (ETB 300.00)</b> or <b>Annual VIP (ETB 3,000.00)</b>, open the e-Cashier app, select <b>Subscription & Billing</b>, and choose your plan.`,
       );
       return;
     }
@@ -841,7 +841,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       await this.sendMessage(
         chatId,
         `⚠️ <b>Account Not Linked</b>\n\n` +
-          `Please link your e-Kashir driver account before submitting payment receipts.\n` +
+          `Please link your e-Cashier driver account before submitting payment receipts.\n` +
           `Type /verify or register in the app.`,
       );
       return;
@@ -875,7 +875,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
         chatId,
         `⚠️ <b>No Order Awaiting Payment</b>\n\n` +
           `We received your image, but you do not have any pending payment order awaiting receipt submission.\n\n` +
-          `Please create a payment order in the e-Kashir Android app first or type /payment.`,
+          `Please create a payment order in the e-Cashier Android app first or type /payment.`,
       );
       return;
     }
@@ -1005,7 +1005,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
   async handleHelpCommand(chatId: string) {
     await this.sendMessage(
       chatId,
-      `📖 <b>e-Kashir Official Bot Help</b>\n\n` +
+      `📖 <b>e-Cashier Official Bot Help</b>\n\n` +
         `<b>Available Commands:</b>\n` +
         `• /verify – Verify phone number and receive 6-digit OTP\n` +
         `• /account – View linked driver profile and vehicle details\n` +
@@ -1014,7 +1014,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
         `• /status – Check manual payment approval status\n` +
         `• /support – Contact customer assistance\n\n` +
         `<b>How to Subscribe:</b>\n` +
-        `1. In e-Kashir app, select Monthly Pro or Annual VIP\n` +
+        `1. In e-Cashier app, select Monthly Pro or Annual VIP\n` +
         `2. Transfer payment via Telebirr or CBE Bank\n` +
         `3. Take a screenshot of the confirmation\n` +
         `4. Send the screenshot to this bot\n` +
@@ -1028,11 +1028,11 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
   async handleSupportCommand(chatId: string) {
     await this.sendMessage(
       chatId,
-      `📞 <b>e-Kashir Customer Support</b>\n\n` +
+      `📞 <b>e-Cashier Customer Support</b>\n\n` +
         `If you need assistance with payment verification, vehicle setup, or account issues:\n\n` +
         `• <b>Phone:</b> +251 911 000 000\n` +
-        `• <b>Email:</b> support@e-Kashir.et\n` +
-        `• <b>Telegram Support:</b> @e-KashirSupport\n` +
+        `• <b>Email:</b> support@e-Cashier.et\n` +
+        `• <b>Telegram Support:</b> @e-CashierSupport\n` +
         `• <b>Working Hours:</b> Mon - Sat, 8:00 AM - 8:00 PM (EAT)`,
     );
   }
@@ -1060,7 +1060,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
           `Your payment for order <code>${orderReference}</code> (${planName}) has been verified by our administrator.\n\n` +
           `✅ <b>Subscription Status:</b> ACTIVE\n` +
           `📅 <b>Valid Until:</b> ${expiryStr}\n\n` +
-          `Open e-Kashir to enjoy unlimited trip reconciliation and cloud sync. Thank you for your business!`,
+          `Open e-Cashier to enjoy unlimited trip reconciliation and cloud sync. Thank you for your business!`,
       );
     }
   }

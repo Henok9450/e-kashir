@@ -1,7 +1,7 @@
-# e-Kashir System Architecture
+# e-Cashier System Architecture
 
 ## 1. System Overview
-e-Kashir is designed with a multi-tier, offline-first fintech architecture:
+e-Cashier is designed with a multi-tier, offline-first fintech architecture:
 
 ```
 [Android Mobile App (Kotlin + Compose + Room)]

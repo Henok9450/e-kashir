@@ -20,7 +20,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * e-Kashir Offline-First Synchronization Engine
+ * e-Cashier Offline-First Synchronization Engine
  * Connects the Android SQLite database with the central cloud database
  * via the NestJS REST API.
  *
@@ -211,7 +211,7 @@ public class SyncManager {
 
                     SupabaseClient.ApiResponse pullResp = client.pullCloudHistory(context);
                     if (pullResp.isSuccess && pullResp.body != null) {
-                        String userPhone = context.getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE).getString("userPhone", "");
+                        String userPhone = context.getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE).getString("userPhone", "");
                         JSONObject pullData = new JSONObject(pullResp.body);
                         SimpleDateFormat isoSdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US);
                         isoSdf.setTimeZone(TimeZone.getTimeZone("UTC"));
@@ -337,7 +337,7 @@ public class SyncManager {
                         if (expArr != null && expArr.length() > 0) {
                             String normPhone = LocalDatabaseHelper.normalizePhoneKey(userPhone);
                             String expKey = "daily_expenses_" + (normPhone.isEmpty() ? "default" : normPhone);
-                            android.content.SharedPreferences sp = context.getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE);
+                            android.content.SharedPreferences sp = context.getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
                             JSONArray localExp = new JSONArray();
                             java.util.HashSet<String> seenIds = new java.util.HashSet<>();
                             try {
@@ -388,7 +388,7 @@ public class SyncManager {
                         JSONObject profObj = pullData.optJSONObject("profile");
                         JSONArray vehArr = pullData.optJSONArray("vehicles");
                         if (profObj != null || (vehArr != null && vehArr.length() > 0)) {
-                            android.content.SharedPreferences sp = context.getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE);
+                            android.content.SharedPreferences sp = context.getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
                             android.content.SharedPreferences.Editor ed = sp.edit();
                             if (profObj != null) {
                                 JSONObject dp = profObj.optJSONObject("driverProfile");

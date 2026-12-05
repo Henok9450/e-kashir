@@ -1,4 +1,4 @@
-# e-Kashir Database Design
+# e-Cashier Database Design
 
 ## 1. Relational Entity-Relationship Diagram
 

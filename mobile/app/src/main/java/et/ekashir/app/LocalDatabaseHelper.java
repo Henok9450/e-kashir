@@ -17,7 +17,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * e-Kashir Local SQLite Database Manager (Version 4)
+ * e-Cashier Local SQLite Database Manager (Version 4)
  *
  * Guarantees:
  * 1. Safe migrations: NEVER drops tables or erases historical records
@@ -31,7 +31,7 @@ import java.util.Set;
  */
 public class LocalDatabaseHelper extends SQLiteOpenHelper {
 
-    private static final String DATABASE_NAME = "e-Kashir_local.db";
+    private static final String DATABASE_NAME = "e-Cashier_local.db";
     private static final int DATABASE_VERSION = 6;
 
     private static LocalDatabaseHelper sInstance;
@@ -281,7 +281,7 @@ public class LocalDatabaseHelper extends SQLiteOpenHelper {
         }
 
         if (oldVersion < 6) {
-            // Safe e-Kashir Merchant Ledger upgrade: never drop tables or lose history
+            // Safe e-Cashier Merchant Ledger upgrade: never drop tables or lose history
             safeAddColumn(db, "payments", "direction", "TEXT DEFAULT 'CREDIT'");
             safeAddColumn(db, "payments", "fee_cents", "INTEGER DEFAULT 0");
             safeAddColumn(db, "payments", "vat_cents", "INTEGER DEFAULT 0");
@@ -1511,7 +1511,7 @@ public class LocalDatabaseHelper extends SQLiteOpenHelper {
     }
 
     // =========================================================================
-    // E-KASHIR MERCHANT LEDGER, SMS RULES & SHIFT METHODS
+    // e-Cashier MERCHANT LEDGER, SMS RULES & SHIFT METHODS
     // =========================================================================
 
     public static class MerchantTransactionItem {

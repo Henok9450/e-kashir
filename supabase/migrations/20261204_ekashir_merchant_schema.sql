@@ -1,5 +1,5 @@
 -- ==============================================================================
--- e-ካሸር (e-Kashir) ISOLATED MERCHANT SUPABASE SCHEMA & ROW LEVEL SECURITY (RLS)
+-- e-ካሸር (e-Cashier) ISOLATED MERCHANT SUPABASE SCHEMA & ROW LEVEL SECURITY (RLS)
 -- Migration: 20261204_ekashir_merchant_schema.sql
 --
 -- Uses dedicated `ekashir` schema so merchant data is strictly isolated from

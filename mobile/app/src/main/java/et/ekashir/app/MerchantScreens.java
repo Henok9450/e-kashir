@@ -34,7 +34,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Modular Merchant UI Screens for e-ካሸር (e-Kashir).
+ * Modular Merchant UI Screens for e-ካሸር (e-Cashier).
  * Provides:
  * - Tab 0: Always-On Daily Register Overview (Net Revenue, Gross Sales, Expenses, Cash vs Digital by Provider)
  * - Tab 1: Activity / Ledger (Date range, Provider, Credit/Debit filters, Search)
@@ -465,8 +465,8 @@ public class MerchantScreens {
                                      final String userPhone, final String lang, final Callbacks cb) {
         container.removeAllViews();
         LocalDatabaseHelper db = LocalDatabaseHelper.getInstance(ctx);
-        SharedPreferences sp = ctx.getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE);
-        final String shopName = sp.getString("shopName", "e-Kashir Business");
+        SharedPreferences sp = ctx.getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
+        final String shopName = sp.getString("shopName", "e-Cashier Business");
 
         final FinancialLedgerEngine.DateRange today = FinancialLedgerEngine.getDayRange(System.currentTimeMillis());
         final FinancialLedgerEngine.DateRange week = FinancialLedgerEngine.getLastNDaysRange(System.currentTimeMillis(), 7);
@@ -509,7 +509,7 @@ public class MerchantScreens {
             @Override
             public void onClick(View v) {
                 StringBuilder sb = new StringBuilder();
-                sb.append("e-ካሸር (e-Kashir) Daily Closing Summary\n");
+                sb.append("e-ካሸር (e-Cashier) Daily Closing Summary\n");
                 sb.append("Business: ").append(shopName).append("\n");
                 sb.append("Date: ").append(today.label).append("\n");
                 sb.append("----------------------------------\n");
@@ -522,7 +522,7 @@ public class MerchantScreens {
                 }
                 Intent share = new Intent(Intent.ACTION_SEND);
                 share.setType("text/plain");
-                share.putExtra(Intent.EXTRA_SUBJECT, "e-Kashir Daily Closing - " + today.label);
+                share.putExtra(Intent.EXTRA_SUBJECT, "e-Cashier Daily Closing - " + today.label);
                 share.putExtra(Intent.EXTRA_TEXT, sb.toString());
                 ctx.startActivity(Intent.createChooser(share, "Share Daily Summary"));
             }
@@ -536,7 +536,7 @@ public class MerchantScreens {
     public static void renderSettingsAndRules(final Context ctx, LinearLayout container,
                                               final String userPhone, final String lang, final Callbacks cb) {
         container.removeAllViews();
-        final SharedPreferences sp = ctx.getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE);
+        final SharedPreferences sp = ctx.getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
 
         container.addView(makeText(ctx, "BUSINESS PROFILE & SETTINGS", 14, C_TEXT, true));
 
@@ -846,7 +846,7 @@ public class MerchantScreens {
     public static void showShiftDialog(final Context ctx, final String userPhone, String lang, final Callbacks cb) {
         final LocalDatabaseHelper db = LocalDatabaseHelper.getInstance(ctx);
         final LocalDatabaseHelper.ShiftRecord active = db.getActiveShift(userPhone);
-        SharedPreferences sp = ctx.getSharedPreferences("e-KashirPrefs", Context.MODE_PRIVATE);
+        SharedPreferences sp = ctx.getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
         final String userName = sp.getString("userFullName", "Cashier");
 
         final EditText etCash = new EditText(ctx);

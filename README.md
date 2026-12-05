@@ -1,8 +1,8 @@
-# e-ካሸር (e-Kashir) — Automated Payment Verification, Voice-Alert & Daily Ledger for Ethiopian SMEs
+# e-ካሸር (e-Cashier) — Automated Payment Verification, Voice-Alert & Daily Ledger for Ethiopian SMEs
 
 > **"Every sale. Every payment. Every birr accounted for."**
 
-**e-ካሸር (e-Kashir / e-Cashier)** is an automated payment verification, instant voice-confirmation, and always-on daily ledger platform engineered specifically for Ethiopian SMEs — retail shops, mini-markets, barbershops, salons, cafes, pharmacies, and service businesses — that accept payments across any Ethiopian bank or mobile money platform.
+**e-ካሸር (e-Cashier / e-Cashier)** is an automated payment verification, instant voice-confirmation, and always-on daily ledger platform engineered specifically for Ethiopian SMEs — retail shops, mini-markets, barbershops, salons, cafes, pharmacies, and service businesses — that accept payments across any Ethiopian bank or mobile money platform.
 
 ---
 

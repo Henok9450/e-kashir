@@ -26,7 +26,7 @@ export default function Sidebar() {
         <BrandLogo size={40} />
         <div>
           <h1 className="font-bold text-lg leading-tight tracking-tight text-white">e-ካሸር</h1>
-          <p className="text-xs text-teal-400 font-medium">e-Kashir · Merchant Admin</p>
+          <p className="text-xs text-teal-400 font-medium">e-Cashier · Merchant Admin</p>
         </div>
       </div>
 

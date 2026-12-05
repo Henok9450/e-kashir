@@ -32,8 +32,8 @@ export default function AdminLoginCard({ onSuccess, subtitle }: AdminLoginCardPr
         throw new Error(`Account role is "${res?.user?.role || 'UNKNOWN'}". An ADMIN account is required.`);
       }
 
-      localStorage.setItem('e-Kashir_token', res.accessToken);
-      localStorage.setItem('e-Kashir_admin_user', JSON.stringify(res.user));
+      localStorage.setItem('e-Cashier_token', res.accessToken);
+      localStorage.setItem('e-Cashier_admin_user', JSON.stringify(res.user));
       setPin('');
       onSuccess(res.accessToken, res.user);
     } catch (err: any) {
@@ -52,7 +52,7 @@ export default function AdminLoginCard({ onSuccess, subtitle }: AdminLoginCardPr
         <div>
           <h2 className="text-xl font-bold text-slate-900">Admin Sign In</h2>
           <p className="text-xs text-slate-500">
-            {subtitle || 'Sign in with an ADMIN phone & 6-digit PIN to access the e-Kashir Admin Portal.'}
+            {subtitle || 'Sign in with an ADMIN phone & 6-digit PIN to access the e-Cashier Admin Portal.'}
           </p>
         </div>
       </div>

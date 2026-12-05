@@ -1,8 +1,8 @@
-# e-Kashir Production Deployment Guide
+# e-Cashier Production Deployment Guide
 
 ## 1. Local & Development Environment
 All services are running live locally:
-- **PostgreSQL 16**: `localhost:5432` (`postgres:postgres`, DB: `e-Kashir`)
+- **PostgreSQL 16**: `localhost:5432` (`postgres:postgres`, DB: `e-Cashier`)
 - **Backend NestJS API**: `http://localhost:4000/api/v1` (Swagger: `http://localhost:4000/api/docs`)
 - **Web Portal Next.js**: `http://localhost:3000`
 - **Android APK**: `mobile/e-Kashir-release-signed.apk`
@@ -37,24 +37,24 @@ docker-compose exec backend npx prisma db push
    - `DATABASE_URL`: `postgresql://...`
    - `JWT_SECRET`: 64-character random key
    - `PORT`: `4000`
-   - `CORS_ORIGIN`: `https://admin.e-Kashir.et`
+   - `CORS_ORIGIN`: `https://admin.e-Cashier.et`
 3. Deploy the Next.js web portal from `docker/Dockerfile.web` with:
-   - `NEXT_PUBLIC_API_URL`: `https://api.e-Kashir.et/api/v1`
+   - `NEXT_PUBLIC_API_URL`: `https://api.e-Cashier.et/api/v1`
 
 ### Option B: VPS (Ubuntu 22.04 / 24.04 with PM2 & Nginx)
 1. Install Node.js 22, PostgreSQL 16, Nginx, and Certbot.
 2. Build backend: `cd backend && npm ci && npm run build`.
-3. Start backend daemon with PM2: `pm2 start dist/src/main.js --name e-Kashir-api`.
-4. Build and start web frontend: `cd web && npm ci && npm run build && pm2 start npm --name e-Kashir-web -- start`.
-5. Configure Nginx reverse proxy with SSL for `api.e-Kashir.et` and `app.e-Kashir.et`.
+3. Start backend daemon with PM2: `pm2 start dist/src/main.js --name e-Cashier-api`.
+4. Build and start web frontend: `cd web && npm ci && npm run build && pm2 start npm --name e-Cashier-web -- start`.
+5. Configure Nginx reverse proxy with SSL for `api.e-Cashier.et` and `app.e-Cashier.et`.
 
 ---
 
 ## 4. Google Play Store Readiness Checklist for Android
-- [x] Application ID: `et.e-Kashir.app`
+- [x] Application ID: `et.e-Cashier.app`
 - [x] `targetSdkVersion`: 34 (Android 14)
 - [x] `minSdkVersion`: 24 (Covers 98%+ of Ethiopian Android devices)
-- [x] Signed with production RSA-2048 keystore (`e-Kashir-release.keystore`)
+- [x] Signed with production RSA-2048 keystore (`e-Cashier-release.keystore`)
 - [x] Verified with APK Signature Scheme v1, v2, v3
 - [x] No forbidden `READ_SMS` or `READ_CALL_LOG` permissions
 - [x] Uses standard Android `ACTION_SEND` Intent for SMS share

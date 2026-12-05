@@ -8,7 +8,7 @@ $sdk = "C:\Users\Administrator\tools\android-sdk"
 $buildTools = "$sdk\build-tools\34.0.0"
 $platform = "$sdk\platforms\android-36"
 
-Write-Host "=== e-Kashir (e-ካሸር) Autonomous Android APK Release Build ===" -ForegroundColor Cyan
+Write-Host "=== e-Cashier (e-ካሸር) Autonomous Android APK Release Build ===" -ForegroundColor Cyan
 
 $buildDir = "C:\Users\Administrator\e-Kashir\mobile\build_out"
 if (Test-Path $buildDir) { Remove-Item $buildDir -Recurse -Force }
@@ -61,12 +61,12 @@ if (Test-Path $alignedApk) { Remove-Item $alignedApk -Force }
 Write-Host "6. Signing APK with apksigner..."
 $keystore = "C:\Users\Administrator\e-Kashir\mobile\ekashir-release.keystore"
 if (-not (Test-Path $keystore)) {
-    & "$jdkBin\keytool.exe" -genkeypair -v -keystore $keystore -alias e-Kashir -keyalg RSA -keysize 2048 -validity 10000 -storepass "e-Kashir2026" -keypass "e-Kashir2026" -dname "CN=e-Kashir, OU=Finance, O=Ethiopian Transport, L=Addis Ababa, C=ET"
+    & "$jdkBin\keytool.exe" -genkeypair -v -keystore $keystore -alias e-Cashier -keyalg RSA -keysize 2048 -validity 10000 -storepass "e-Cashier2026" -keypass "e-Cashier2026" -dname "CN=e-Cashier, OU=Finance, O=Ethiopian Transport, L=Addis Ababa, C=ET"
 }
 
 $signedApk = "C:\Users\Administrator\e-Kashir\mobile\ekashir-release-signed.apk"
 Copy-Item $alignedApk -Destination $signedApk -Force
-& "$buildTools\apksigner.bat" sign --ks $keystore --ks-pass pass:e-Kashir2026 --key-pass pass:e-Kashir2026 --out $signedApk $alignedApk
+& "$buildTools\apksigner.bat" sign --ks $keystore --ks-pass pass:e-Cashier2026 --key-pass pass:e-Cashier2026 --out $signedApk $alignedApk
 
 Write-Host "7. Verifying APK signature..."
 & "$buildTools\apksigner.bat" verify -v $signedApk

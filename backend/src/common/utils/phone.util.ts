@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 
 /**
- * e-Kashir Ethiopian Phone Number Utility
+ * e-Cashier Ethiopian Phone Number Utility
  *
  * Normalizes all Ethiopian phone variations into canonical E.164 format:
  * +2519XXXXXXXX or +2517XXXXXXXX

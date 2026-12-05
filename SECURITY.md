@@ -1,11 +1,11 @@
-# e-Kashir Security & Privacy Architecture
+# e-Cashier Security & Privacy Architecture
 
 ## 1. Regulatory Compliance
-e-Kashir complies with **Ethiopia's Personal Data Protection Proclamation No. 1321/2024**:
+e-Cashier complies with **Ethiopia's Personal Data Protection Proclamation No. 1321/2024**:
 - **Data Minimization**: Only transportation and transaction evidence strictly necessary for reconciliation is processed.
-- **No SMS Inbox Harvesting**: e-Kashir does **NOT** request the broad `android.permission.READ_SMS` permission. It uses Android's sanctioned `ACTION_SEND` Share Intent and explicit manual clipboard paste, ensuring full Google Play policy compliance.
-- **Zero Financial Credential Collection**: e-Kashir **NEVER** requests, stores, or handles Telebirr wallet PINs, mobile banking passwords, OTPs, or credit card CVVs.
-- **Non-Custodial**: e-Kashir never holds, moves, or transfers passenger funds. It is an independent accounting and reconciliation platform.
+- **No SMS Inbox Harvesting**: e-Cashier does **NOT** request the broad `android.permission.READ_SMS` permission. It uses Android's sanctioned `ACTION_SEND` Share Intent and explicit manual clipboard paste, ensuring full Google Play policy compliance.
+- **Zero Financial Credential Collection**: e-Cashier **NEVER** requests, stores, or handles Telebirr wallet PINs, mobile banking passwords, OTPs, or credit card CVVs.
+- **Non-Custodial**: e-Cashier never holds, moves, or transfers passenger funds. It is an independent accounting and reconciliation platform.
 
 ## 2. Authentication & Authorization
 - **Password Security**: Passwords hashed using Bcrypt with 10 salt rounds.

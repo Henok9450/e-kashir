@@ -37,7 +37,7 @@ fun HomeScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text("e-Kashir", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.White)
+                        Text("e-Cashier", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.White)
                         Text("Bole City Taxi • 03-A44556", fontSize = 12.sp, color = BrandTeal)
                     }
                 },

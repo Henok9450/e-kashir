@@ -211,7 +211,7 @@ export class AppController {
     </div>
 
     <div class="footer">
-      e-Kashir v2.0 • Addis Ababa, Ethiopia • Node.js & NestJS Microservice
+      e-Cashier v2.0 • Addis Ababa, Ethiopia • Node.js & NestJS Microservice
     </div>
   </div>
 </body>
@@ -223,11 +223,11 @@ export class AppController {
   getHealth() {
     return {
       status: 'ok',
-      service: 'e-Kashir Cloud Backend',
+      service: 'e-Cashier Cloud Backend',
       version: '2.0.0',
       timestamp: new Date().toISOString(),
       database: 'connected',
-      telegramBot: '@e-KashirOfficialBot',
+      telegramBot: '@e-CashierOfficialBot',
       apiDocs: '/api/docs',
     };
   }

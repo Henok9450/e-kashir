@@ -3,8 +3,8 @@ import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 
 export const metadata = {
-  title: 'e-ካሸር (e-Kashir) — Merchant & Owner Portal',
-  description: 'e-ካሸር (e-Kashir) Automated Payment Verification, Voice Alerts & Daily Ledger Portal',
+  title: 'e-ካሸር (e-Cashier) — Merchant & Owner Portal',
+  description: 'e-ካሸር (e-Cashier) Automated Payment Verification, Voice Alerts & Daily Ledger Portal',
 };
 
 export default function RootLayout({

@@ -116,9 +116,9 @@ async function bootstrap() {
   app.enableShutdownHooks();
 
   const config = new DocumentBuilder()
-    .setTitle('e-ካሸር (e-Kashir) API')
+    .setTitle('e-ካሸር (e-Cashier) API')
     .setDescription(
-      'e-ካሸር (e-Kashir) — Ethiopian SME Automated Payment Verification, Voice Alerts & Daily Ledger REST API',
+      'e-ካሸር (e-Cashier) — Ethiopian SME Automated Payment Verification, Voice Alerts & Daily Ledger REST API',
     )
     .setVersion('1.0')
     .addBearerAuth()
@@ -131,13 +131,13 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document, {
-    customSiteTitle: 'e-ካሸር (e-Kashir) — API Docs',
+    customSiteTitle: 'e-ካሸር (e-Cashier) — API Docs',
     customfavIcon: 'https://e-kashir-download.onrender.com/logo.svg',
   });
 
   const port = process.env.PORT || 4000;
   await app.listen(port, '0.0.0.0');
-  console.log(`🚀 e-Kashir Backend running on http://localhost:${port}`);
+  console.log(`🚀 e-Cashier Backend running on http://localhost:${port}`);
   console.log(`📚 Swagger documentation at http://localhost:${port}/api/docs`);
 }
 

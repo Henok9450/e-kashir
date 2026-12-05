@@ -12,7 +12,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * e-Kashir Financial Ledger Engine
+ * e-Cashier Financial Ledger Engine
  * Core financial calculation and auditing framework.
  *
  * Guarantees:

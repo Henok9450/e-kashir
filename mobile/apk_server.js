@@ -21,7 +21,7 @@ function requestHandler(req, res) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>e-Kashir APK Download</title>
+    <title>e-Cashier APK Download</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0A1728; color: #FFFFFF; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 16px; box-sizing: border-box; }
         .card { background: #10243A; border: 1px solid #1E3A5F; border-radius: 20px; padding: 28px 22px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
@@ -38,7 +38,7 @@ function requestHandler(req, res) {
 <body>
     <div class="card">
         <div class="logo">RL</div>
-        <h1>e-Kashir APK Download</h1>
+        <h1>e-Cashier APK Download</h1>
         <p class="sub">Ethiopian Taxi Financial Reconciliation Platform</p>
         <div class="badge">VERSION 1.0.0 (RELEASE SIGNED • ${sizeKb} KB)</div>
         <a class="btn" href="/e-Kashir-release-signed.apk">⬇️ Download & Install APK</a>

@@ -191,7 +191,7 @@ export class ReportsService {
     const report = await this.getReconciliationReport(driverId, 'daily', customDate, routeId);
 
     const lines: string[] = [];
-    lines.push('e-Kashir Ethiopian Driver Daily Reconciliation Report');
+    lines.push('e-Cashier Ethiopian Driver Daily Reconciliation Report');
     lines.push(`Period,${report.period}`);
     lines.push(`Date,${report.startDate.slice(0, 10)}`);
     lines.push('');

@@ -1,10 +1,10 @@
 {
     "versionCode":  16,
     "versionName":  "2.0.0",
-    "apkUrl":  "https://e-Kashir-download.onrender.com/e-Kashir.apk",
-    "sha256":  "55D327170CECE7D4D08EABA044EAF5539B2242D1A8468033D7F1373F85C8583D",
+    "apkUrl":  "https://e-kashir-download.onrender.com/e-Kashir.apk",
+    "sha256":  "942231BECFBDD52035E2655B9CDAD66D31BA10117F1AB2320B62548E38BB5A80",
     "mandatory":  false,
-    "releaseNotesEn":  "e-Kashir 2.0.0: Always-On Daily Register, Dynamic Multi-Bank SMS Rule Engine, Voice Confirmation, and Merchant P\u0026L Reports.",
-    "releaseNotesAm":  "e-áŠ«áˆ¸áˆ­ 2.0.0: á‹¨24 áˆ°á‹“á‰µ á‹•áˆˆá‰³á‹Š áˆ˜á‹áŒˆá‰¥á£ á‹¨áˆáˆ‰áˆ á‰£áŠ•áŠ®á‰½ áŠ¥áŠ“ áˆžá‰£á‹­áˆ áŒˆáŠ•á‹˜á‰¥ SMS áŠ á‹á‰¶-áˆá‹áŒˆá‰£á£ áŠ¥áŠ“ á‹¨á‹µáˆáŒ½ áˆ›áˆ¨áŒ‹áŒˆáŒ«á¢",
-    "releaseNotesOm":  "e-Kashir 2.0.0: Galmee Guyyaa 24h, Qabiinsa SMS Baankiiwwan Hundaa, fi Mirkaneessa Sagalee."
+    "releaseNotesEn":  "e-Cashier 2.0.0: Always-On Daily Register, Dynamic Multi-Bank SMS Rule Engine, Voice Confirmation, and Merchant P\u0026L Reports.",
+    "releaseNotesAm":  "e-Ã¡Å Â«Ã¡Ë†Â¸Ã¡Ë†Â­ 2.0.0: Ã¡â€¹Â¨24 Ã¡Ë†Â°Ã¡â€¹â€œÃ¡â€°Âµ Ã¡â€¹â€¢Ã¡Ë†Ë†Ã¡â€°Â³Ã¡â€¹Å  Ã¡Ë†ËœÃ¡â€¹ÂÃ¡Å’Ë†Ã¡â€°Â¥Ã¡ÂÂ£ Ã¡â€¹Â¨Ã¡Ë†ÂÃ¡Ë†â€°Ã¡Ë†Â Ã¡â€°Â£Ã¡Å â€¢Ã¡Å Â®Ã¡â€°Â½ Ã¡Å Â¥Ã¡Å â€œ Ã¡Ë†Å¾Ã¡â€°Â£Ã¡â€¹Â­Ã¡Ë†Â Ã¡Å’Ë†Ã¡Å â€¢Ã¡â€¹ËœÃ¡â€°Â¥ SMS Ã¡Å Â Ã¡â€¹ÂÃ¡â€°Â¶-Ã¡Ë†ÂÃ¡â€¹ÂÃ¡Å’Ë†Ã¡â€°Â£Ã¡ÂÂ£ Ã¡Å Â¥Ã¡Å â€œ Ã¡â€¹Â¨Ã¡â€¹ÂµÃ¡Ë†ÂÃ¡Å’Â½ Ã¡Ë†â€ºÃ¡Ë†Â¨Ã¡Å’â€¹Ã¡Å’Ë†Ã¡Å’Â«Ã¡ÂÂ¢",
+    "releaseNotesOm":  "e-Cashier 2.0.0: Galmee Guyyaa 24h, Qabiinsa SMS Baankiiwwan Hundaa, fi Mirkaneessa Sagalee."
 }
