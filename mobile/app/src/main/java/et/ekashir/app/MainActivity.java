@@ -505,13 +505,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
             if (LocalDatabaseHelper.getInstance(this).getPendingSyncCount() > 0) {
                 SyncManager.getInstance().triggerSync(this);
             }
-            if (currentTab == 0) {
-                renderHomeScreen();
-            } else if (currentTab == 1) {
-                renderActiveTripScreen();
-            } else if (currentTab == 4) {
-                renderReportsScreen();
-            }
+            showTab(currentTab);
         }
     }
 
@@ -539,13 +533,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
                     loadRoutesForCurrentUser();
                     refreshTodayLedgerTotals();
                     updateHeaderSubtitle();
-                    if (currentTab == 0) {
-                        renderHomeScreen();
-                    } else if (currentTab == 2) {
-                        renderStartTripScreen();
-                    } else if (currentTab == 3) {
-                        renderMyRoutesScreen();
-                    }
+                    showTab(currentTab);
                 }
             }
         });
@@ -1404,7 +1392,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         btnHeaderProfile.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showProfileDialog();
+                showTab(4);
             }
         });
         headerLayout.addView(btnHeaderProfile);
@@ -1742,6 +1730,8 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     // TAB 0: DASHBOARD / OVERVIEW (REVOLUT/WISE-INSPIRED)
     // ----------------------------------------------------
     private void renderHomeScreen() {
+        MerchantScreens.renderOverview(this, contentContainer, userPhone, userLanguage, createMerchantCallbacks());
+        if (true) return;
         contentContainer.removeAllViews();
         refreshTodayLedgerTotals();
 
@@ -3140,6 +3130,8 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     // TAB 1: ACTIVE TRIP SCREEN — PRIORITY UI/UX
     // ----------------------------------------------------
     private void renderActiveTripScreen() {
+        MerchantScreens.renderActivity(this, contentContainer, userPhone, userLanguage, merchantActivityFilter, createMerchantCallbacks());
+        if (true) return;
         contentContainer.removeAllViews();
         if (!hasActiveTrip) {
             renderNoActiveTripScreen();
@@ -4199,6 +4191,8 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     // TAB 2: START A TRIP SCREEN (ROUTE SELECTION)
     // ----------------------------------------------------
     private void renderStartTripScreen() {
+        MerchantScreens.renderQuickEntry(this, contentContainer, userPhone, userLanguage, createMerchantCallbacks());
+        if (true) return;
         contentContainer.removeAllViews();
 
         TextView tvHeader = new TextView(this);
@@ -4700,6 +4694,8 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     // TAB 3: MY ROUTES SCREEN (ROUTE PRESET MANAGEMENT)
     // ----------------------------------------------------
     private void renderMyRoutesScreen() {
+        MerchantScreens.renderReports(this, contentContainer, userPhone, userLanguage, createMerchantCallbacks());
+        if (true) return;
         contentContainer.removeAllViews();
 
         LinearLayout topHeader = new LinearLayout(this);
@@ -5974,6 +5970,8 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     // TAB 4: EASY & CLEAR REPORT COMPONENT WITH FILTERING
     // ----------------------------------------------------
     private void renderReportsScreen() {
+        MerchantScreens.renderReports(this, contentContainer, userPhone, userLanguage, createMerchantCallbacks());
+        if (true) return;
         contentContainer.removeAllViews();
 
         // 1. Title & Header
