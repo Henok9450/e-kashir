@@ -30,7 +30,7 @@ export interface TelegramOutboundMessage {
 export class TelegramService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(TelegramService.name);
   private readonly botToken = process.env.TELEGRAM_BOT_TOKEN || '';
-  private readonly botUsername = process.env.TELEGRAM_BOT_USERNAME || 'e-CashierOfficialBot';
+  private readonly botUsername = process.env.TELEGRAM_BOT_USERNAME || 'e_CashierOfficialBot';
   private readonly webhookSecret = (
     process.env.TELEGRAM_WEBHOOK_SECRET || 'e-Cashier-telegram-secret-2026'
   )

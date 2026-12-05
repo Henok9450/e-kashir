@@ -9197,7 +9197,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         card.addView(tvTitle);
 
         TextView tvSub = new TextView(this);
-        tvSub.setText(isAm ? "የማረጋገጫ ኮድ (OTP) በ @e-CashierOfficialBot ይላካል።" : isOm ? "Koodiin OTP karaa @e-CashierOfficialBot ergama." : "OTP is sent via @e-CashierOfficialBot.");
+        tvSub.setText(isAm ? "የማረጋገጫ ኮድ (OTP) በ @e_CashierOfficialBot ይላካል።" : isOm ? "Koodiin OTP karaa @e_CashierOfficialBot ergama." : "OTP is sent via @e_CashierOfficialBot.");
         tvSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         tvSub.setTextColor(Color.parseColor(COLOR_TEXT_MUTED));
         tvSub.setPadding(0, dp(4), 0, dp(18));
@@ -9257,7 +9257,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
                                         }
 
                                         pendingAuthPhone = normPhone;
-                                        String botDeepLink = json.optString("botDeepLink", "https://t.me/e-CashierOfficialBot");
+                                        String botDeepLink = json.optString("botDeepLink", "https://t.me/e_CashierOfficialBot");
 
                                         try {
                                             Intent tgIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(botDeepLink));
@@ -9376,10 +9376,10 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
             @Override
             public void onClick(View v) {
                 try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e-CashierOfficialBot"));
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e_CashierOfficialBot"));
                     startActivity(intent);
                 } catch (Exception e) {
-                    Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e-CashierOfficialBot"));
+                    Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e_CashierOfficialBot"));
                     startActivity(browserIntent);
                 }
             }
@@ -10175,7 +10175,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         card.addView(tvTitle);
 
         TextView tvSub = new TextView(this);
-        tvSub.setText("Sent via @e-CashierOfficialBot to " + SupabaseClient.getInstance().formatPhoneDisplay(normalizedPhone) + ".");
+        tvSub.setText("Sent via @e_CashierOfficialBot to " + SupabaseClient.getInstance().formatPhoneDisplay(normalizedPhone) + ".");
         tvSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         tvSub.setTextColor(Color.parseColor(COLOR_TEXT_MUTED));
         tvSub.setPadding(0, dp(4), 0, dp(14));
@@ -10195,10 +10195,10 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
             @Override
             public void onClick(View v) {
                 try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e-CashierOfficialBot"));
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e_CashierOfficialBot"));
                     startActivity(intent);
                 } catch (Exception e) {
-                    Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e-CashierOfficialBot"));
+                    Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e_CashierOfficialBot"));
                     startActivity(browserIntent);
                 }
             }
@@ -10712,10 +10712,10 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
                             @Override
                             public void onClick(View v) {
                                 try {
-                                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e-CashierOfficialBot"));
+                                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/e_CashierOfficialBot"));
                                     startActivity(intent);
                                 } catch (Exception e) {
-                                    Toast.makeText(MainActivity.this, "Please open @e-CashierOfficialBot on Telegram", Toast.LENGTH_LONG).show();
+                                    Toast.makeText(MainActivity.this, "Please open @e_CashierOfficialBot on Telegram", Toast.LENGTH_LONG).show();
                                 }
                             }
                         });

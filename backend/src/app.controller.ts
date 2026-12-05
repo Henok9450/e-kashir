@@ -227,7 +227,7 @@ export class AppController {
       version: '2.0.0',
       timestamp: new Date().toISOString(),
       database: 'connected',
-      telegramBot: '@e-CashierOfficialBot',
+      telegramBot: '@e_CashierOfficialBot',
       apiDocs: '/api/docs',
     };
   }
