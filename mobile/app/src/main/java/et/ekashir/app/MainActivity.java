@@ -9540,14 +9540,14 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         card.addView(etModel);
         addSpacerInside(card, dp(12));
 
-        card.addView(createDarkFieldLabel(isAm ? "የትራንስፖርት አይነት" : isOm ? "GOSA GEEJJIBAA" : "TRANSPORT OPERATOR TYPE"));
-        final String[] driverTypes = {"TAXI_DRIVER", "MINIBUS_DRIVER", "BAJAJ_DRIVER", "BUS_DRIVER"};
+        card.addView(createDarkFieldLabel(isAm ? "የስራ ሚና (Role)" : isOm ? "GAHEE HOJII (ROLE)" : "ACCOUNT ROLE"));
+        final String[] driverTypes = {"OWNER", "CASHIER"};
         final String[] driverTypeLabels = isAm
-                ? new String[]{"ሚኒባስ ታክሲ", "መደበኛ ታክሲ", "ባጃጅ", "የከተማ አውቶቡስ"}
+                ? new String[]{"ባለንብረት (Owner)", "ካሸር (Cashier)"}
                 : isOm
-                ? new String[]{"Taaksii Minibasii", "Taaksii Idilee", "Baajaajii", "Baasii Magaalaa"}
-                : new String[]{"Minibus Taxi", "Standard Taxi", "Bajaj 3-Wheeler", "City Bus"};
-        final String[] selectedDriverType = new String[]{"TAXI_DRIVER"};
+                ? new String[]{"Abbaa Qabeenyaa (Owner)", "Kaasharii (Cashier)"}
+                : new String[]{"Owner / Manager", "Cashier / Staff"};
+        final String[] selectedDriverType = new String[]{"OWNER"};
 
         LinearLayout dtRow = new LinearLayout(this);
         dtRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -9682,6 +9682,11 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
                                             userVehiclePlate = plate;
                                             if (!TextUtils.isEmpty(model)) userVehicleModel = model;
                                             userDriverType = selectedDriverType[0];
+                                            getSharedPreferences("e-CashierPrefs", MODE_PRIVATE).edit()
+                                                    .putString("shopName", plate)
+                                                    .putString("businessCategory", TextUtils.isEmpty(model) ? "Retail / Mini-Market" : model)
+                                                    .putString("merchantRole", selectedDriverType[0])
+                                                    .apply();
                                             userSubscriptionPlan = "Free 7-Day Trial";
                                             userSubscriptionStatus = "TRIAL";
                                             userSubscriptionDaysLeft = 7;

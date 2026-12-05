@@ -248,23 +248,50 @@ export class AuthService {
         include: { driverProfile: true },
       });
 
-      // Optionally register initial vehicle
+      // Optionally register initial shop/vehicle label without failing on duplicate names
       if (dto.vehicleRegistrationNumber) {
-        await tx.vehicle.create({
-          data: {
-            registrationNumber: dto.vehicleRegistrationNumber.trim(),
-            make: 'Toyota',
-            model: 'HiAce / Minibus',
-            ownerId: user.id,
+        const cleanReg = dto.vehicleRegistrationNumber.trim();
+        const existingVeh = await tx.vehicle.findUnique({
+          where: { registrationNumber: cleanReg },
+        });
+        if (!existingVeh) {
+          await tx.vehicle.create({
+            data: {
+              registrationNumber: cleanReg,
+              make: 'SME',
+              model: 'Merchant Shop',
+              ownerId: user.id,
+            },
+          });
+        }
+      }
+
+      // 3. Assign Initial Subscription Plan (auto-seed free-trial if DB is fresh)
+      const planId = dto.selectedPlanId || 'free-trial';
+      let plan = await tx.subscriptionPlan.findUnique({
+        where: { id: planId },
+      });
+      if (!plan) {
+        plan = await tx.subscriptionPlan.upsert({
+          where: { id: 'free-trial' },
+          update: {},
+          create: {
+            id: 'free-trial',
+            name: '7-Day Free Trial',
+            description: 'Full access to e-Cashier SME payment verification, voice alerts, and daily ledger.',
+            durationDays: 7,
+            priceCents: 0,
+            currency: 'ETB',
+            features: JSON.stringify([
+              'Multi-Bank & Mobile Money SMS Auto-Capture',
+              'Instant Voice Confirmation (AM / OM / EN)',
+              'Always-On 24/7 Daily Register & P&L Reports',
+            ]),
+            isActive: true,
+            isTrial: true,
           },
         });
       }
-
-      // 3. Assign Initial Subscription Plan
-      const planId = dto.selectedPlanId || 'free-trial';
-      const plan = await tx.subscriptionPlan.findUnique({
-        where: { id: planId },
-      });
 
       const now = new Date();
       const durationDays = plan ? plan.durationDays : 7;
