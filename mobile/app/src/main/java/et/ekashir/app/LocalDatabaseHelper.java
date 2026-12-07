@@ -347,6 +347,38 @@ public class LocalDatabaseHelper extends SQLiteOpenHelper {
         return exists;
     }
 
+    /**
+     * Composite deduplication: checks (reference, direction, amount_cents) across base and suffixed rows.
+     * Allows separate bank fee / VAT SMS messages that share the main transaction's reference ID
+     * to be recorded instead of silently dropped as duplicates.
+     */
+    public boolean isCompositeTransactionProcessed(String reference, String direction, long amountCents) {
+        if (reference == null || reference.trim().isEmpty()) return false;
+        String baseRef = reference.trim();
+        String dir = direction != null ? direction.trim() : "CREDIT";
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.rawQuery(
+                "SELECT 1 FROM payments WHERE (reference = ? OR reference LIKE ?) AND COALESCE(direction, 'CREDIT') = ? AND amount_cents = ? LIMIT 1",
+                new String[]{ baseRef, baseRef + "-%", dir, String.valueOf(amountCents) }
+        );
+        boolean exists = (cursor != null && cursor.moveToFirst());
+        if (cursor != null) cursor.close();
+        return exists;
+    }
+
+    public String resolveUniqueReference(String baseReference) {
+        if (baseReference == null || baseReference.trim().isEmpty()) return "";
+        String clean = baseReference.trim();
+        if (!isReferenceProcessed(clean)) return clean;
+        String feeRef = clean + "-FEE";
+        if (!isReferenceProcessed(feeRef)) return feeRef;
+        for (int i = 2; i <= 10; i++) {
+            String candidate = clean + "-" + i;
+            if (!isReferenceProcessed(candidate)) return candidate;
+        }
+        return clean + "-" + (System.currentTimeMillis() % 10000);
+    }
+
     public long insertPayment(String userPhone, String id, String tripId, String routeName, String provider,
                               long amountCents, String reference, long timestampMs,
                               long eventTimestampMs, String timeStr, String payerName,

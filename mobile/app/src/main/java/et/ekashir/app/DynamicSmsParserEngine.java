@@ -317,11 +317,17 @@ public class DynamicSmsParserEngine {
         }
 
         LocalDatabaseHelper db = LocalDatabaseHelper.getInstance(appCtx);
-        if (!TextUtils.isEmpty(parsed.reference) && db.isReferenceProcessed(parsed.reference)) {
+        if (!TextUtils.isEmpty(parsed.reference)
+                && db.isCompositeTransactionProcessed(parsed.reference, parsed.direction, parsed.amountCents)) {
             return new ProcessResult(ResultType.DUPLICATE_TRANSACTION, parsed.provider, parsed.direction,
                     parsed.amountCents, parsed.feeCents, parsed.vatCents, parsed.balanceAfterCents,
                     parsed.counterparty, parsed.reference, parsed.matchedRuleId);
         }
+
+        String effectiveRef = !TextUtils.isEmpty(parsed.reference)
+                ? db.resolveUniqueReference(parsed.reference)
+                : "";
+        boolean isSecondarySameRef = !TextUtils.isEmpty(parsed.reference) && !effectiveRef.equals(parsed.reference);
 
         Date eventDate = FinancialLedgerEngine.extractEventDate(rawText);
         long eventTs = eventDate != null ? eventDate.getTime() : timestampMillis;
@@ -330,6 +336,13 @@ public class DynamicSmsParserEngine {
         LocalDatabaseHelper.ShiftRecord activeShift = db.getActiveShift(userPhone);
         String shiftId = activeShift != null ? activeShift.shiftId : ("REG-" + getAddisDateStr(eventTs));
         String category = "DEBIT".equals(parsed.direction) ? inferExpenseCategory(rawText) : "Sales";
+        String party = parsed.counterparty;
+        if (isSecondarySameRef && "DEBIT".equals(parsed.direction)) {
+            category = "Bank Fee";
+            if (TextUtils.isEmpty(party) || "Recipient".equalsIgnoreCase(party)) {
+                party = parsed.provider + " Service Charge";
+            }
+        }
         String txnId = "TXN-" + System.currentTimeMillis() + "-" + (int) (Math.random() * 9000 + 1000);
 
         db.insertMerchantTransaction(
@@ -341,11 +354,11 @@ public class DynamicSmsParserEngine {
                 parsed.feeCents,
                 parsed.vatCents,
                 parsed.balanceAfterCents,
-                parsed.reference,
+                effectiveRef,
                 timestampMillis,
                 eventTs,
                 timeStr,
-                parsed.counterparty,
+                party,
                 "",
                 category,
                 shiftId,
