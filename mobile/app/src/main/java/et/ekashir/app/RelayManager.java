@@ -47,6 +47,18 @@ public class RelayManager {
         public long eventTimestampMs;
     }
 
+    public static class ShopCashier {
+        public String id;
+        public String userId;
+        public String fullName;
+        public String phoneNumber;
+        public boolean isActive;
+    }
+
+    public interface CashiersCallback {
+        void onResult(boolean ok, java.util.List<ShopCashier> cashiers, String message);
+    }
+
     private static final String PREF = "e-CashierPrefs";
     private static final String KEY_RELAY_ENABLED = "shop_relay_enabled";
     private static final String KEY_ALLOWED_PROVIDERS = "shop_relay_allowed_providers";
@@ -370,6 +382,20 @@ public class RelayManager {
 
         try {
             JSONObject json = new JSONObject(resp.body);
+            if (json.optBoolean("removed", false)) {
+                setPairedShopName(appCtx, "");
+                synchronized (this) {
+                    unclaimedList.clear();
+                    expectingAmountCents = 0L;
+                    expectingExpiresAtMs = 0L;
+                }
+                if (listener != null) {
+                    MAIN.post(new Runnable() {
+                        @Override public void run() { listener.onUnclaimedUpdated(); }
+                    });
+                }
+                return;
+            }
 
             // Sync shared Unclaimed Shop Payments queue
             JSONArray unclaimedArr = json.optJSONArray("unclaimed");
@@ -452,5 +478,63 @@ public class RelayManager {
                 sp.edit().putLong(KEY_LAST_RELAY_MS, maxUpdatedMs).apply();
             }
         } catch (Exception ignored) {}
+    }
+
+    public void fetchCashiersAsync(final Context ctx, final CashiersCallback cb) {
+        final Context appCtx = ctx.getApplicationContext();
+        EXECUTOR.execute(new Runnable() {
+            @Override public void run() {
+                deliverCashiersResponse(SupabaseClient.getInstance().fetchShopCashiers(appCtx), cb);
+            }
+        });
+    }
+
+    public void updateCashierAsync(final Context ctx, final String memberId, final String fullName,
+                                   final Boolean isActive, final CashiersCallback cb) {
+        final Context appCtx = ctx.getApplicationContext();
+        EXECUTOR.execute(new Runnable() {
+            @Override public void run() {
+                deliverCashiersResponse(SupabaseClient.getInstance().updateShopCashier(appCtx, memberId, fullName, isActive), cb);
+            }
+        });
+    }
+
+    public void removeCashierAsync(final Context ctx, final String memberId, final CashiersCallback cb) {
+        final Context appCtx = ctx.getApplicationContext();
+        EXECUTOR.execute(new Runnable() {
+            @Override public void run() {
+                deliverCashiersResponse(SupabaseClient.getInstance().removeShopCashier(appCtx, memberId), cb);
+            }
+        });
+    }
+
+    private void deliverCashiersResponse(SupabaseClient.ApiResponse res, final CashiersCallback cb) {
+        final java.util.List<ShopCashier> list = new java.util.ArrayList<>();
+        if (res.isSuccess && !TextUtils.isEmpty(res.body)) {
+            try {
+                JSONObject obj = new JSONObject(res.body);
+                JSONArray arr = obj.optJSONArray("cashiers");
+                if (arr != null) {
+                    for (int i = 0; i < arr.length(); i++) {
+                        JSONObject c = arr.getJSONObject(i);
+                        ShopCashier sc = new ShopCashier();
+                        sc.id = c.optString("id", "");
+                        sc.userId = c.optString("userId", "");
+                        sc.fullName = c.optString("fullName", "Cashier");
+                        sc.phoneNumber = c.optString("phoneNumber", "");
+                        sc.isActive = c.optBoolean("isActive", true);
+                        if (!TextUtils.isEmpty(sc.id)) list.add(sc);
+                    }
+                }
+                if (cb != null) MAIN.post(new Runnable() {
+                    @Override public void run() { cb.onResult(true, list, ""); }
+                });
+                return;
+            } catch (Exception ignored) {}
+        }
+        final String err = res.errorMessage != null ? res.errorMessage : "Could not load cashiers";
+        if (cb != null) MAIN.post(new Runnable() {
+            @Override public void run() { cb.onResult(false, list, err); }
+        });
     }
 }

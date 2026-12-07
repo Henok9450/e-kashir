@@ -964,6 +964,44 @@ public class MerchantScreens {
                 }
             });
             relayCard.addView(btnSaveProviders);
+
+            // Joined Cashiers Management Section
+            LinearLayout cashiersHeader = new LinearLayout(ctx);
+            cashiersHeader.setOrientation(LinearLayout.HORIZONTAL);
+            cashiersHeader.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams chp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            chp.setMargins(0, dp(ctx, 16), 0, dp(ctx, 8));
+            cashiersHeader.setLayoutParams(chp);
+            TextView tvCashiersTitle = makeText(ctx, "Joined Cashiers", 14, C_TEXT, true);
+            tvCashiersTitle.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            cashiersHeader.addView(tvCashiersTitle);
+
+            final Button btnRefreshCashiers = makeBtn(ctx, "Refresh", C_SURFACE, C_ACCENT);
+            btnRefreshCashiers.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            btnRefreshCashiers.setPadding(dp(ctx, 12), dp(ctx, 5), dp(ctx, 12), dp(ctx, 5));
+            cashiersHeader.addView(btnRefreshCashiers);
+            relayCard.addView(cashiersHeader);
+
+            final LinearLayout cashiersContainer = new LinearLayout(ctx);
+            cashiersContainer.setOrientation(LinearLayout.VERTICAL);
+            relayCard.addView(cashiersContainer);
+
+            final Runnable loadCashiers = new Runnable() {
+                @Override public void run() {
+                    cashiersContainer.removeAllViews();
+                    cashiersContainer.addView(makeText(ctx, "Loading cashiers...", 12, C_MUTED, false));
+                    rm.fetchCashiersAsync(ctx, new RelayManager.CashiersCallback() {
+                        @Override public void onResult(boolean ok, java.util.List<RelayManager.ShopCashier> cashiers, String message) {
+                            renderOwnerCashierRows(ctx, rm, cashiersContainer, cashiers, ok, message);
+                        }
+                    });
+                }
+            };
+            btnRefreshCashiers.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { loadCashiers.run(); }
+            });
+            loadCashiers.run();
         } else {
             String paired = rm.getPairedShopName(ctx);
             final TextView tvPaired = makeText(ctx,
@@ -1489,6 +1527,153 @@ public class MerchantScreens {
             }
         });
         return card;
+    }
+
+    private static void renderOwnerCashierRows(final Context ctx, final RelayManager rm,
+                                               final LinearLayout container,
+                                               java.util.List<RelayManager.ShopCashier> cashiers,
+                                               boolean ok, String message) {
+        container.removeAllViews();
+        if (!ok) {
+            container.addView(makeText(ctx, message != null && !message.isEmpty() ? message : "Could not load cashiers", 12, C_RED, false));
+            return;
+        }
+        if (cashiers == null || cashiers.isEmpty()) {
+            container.addView(makeText(ctx, "No cashiers have joined yet. Share your 6-digit Shop Code above.", 12, C_MUTED, false));
+            return;
+        }
+        for (final RelayManager.ShopCashier c : cashiers) {
+            LinearLayout row = new LinearLayout(ctx);
+            row.setOrientation(LinearLayout.VERTICAL);
+            row.setBackground(roundedBg(ctx, C_SURFACE, 10, C_BORDER, 1));
+            row.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.setMargins(0, 0, 0, dp(ctx, 8));
+            row.setLayoutParams(rlp);
+
+            LinearLayout top = new LinearLayout(ctx);
+            top.setOrientation(LinearLayout.HORIZONTAL);
+            top.setGravity(Gravity.CENTER_VERTICAL);
+
+            LinearLayout info = new LinearLayout(ctx);
+            info.setOrientation(LinearLayout.VERTICAL);
+            info.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            info.addView(makeText(ctx, c.fullName, 13, C_TEXT, true));
+            if (!TextUtils.isEmpty(c.phoneNumber)) {
+                info.addView(makeText(ctx, c.phoneNumber, 11, C_MUTED, false));
+            }
+            top.addView(info);
+
+            TextView badge = makeText(ctx, c.isActive ? "● ACTIVE" : "⏸ PAUSED", 11, c.isActive ? C_ACCENT : C_AMBER, true);
+            top.addView(badge);
+            row.addView(top);
+
+            LinearLayout actions = new LinearLayout(ctx);
+            actions.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            alp.setMargins(0, dp(ctx, 8), 0, 0);
+            actions.setLayoutParams(alp);
+
+            Button btnRename = makeBtn(ctx, "Rename", C_CARD, C_TEXT);
+            btnRename.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            btnRename.setPadding(dp(ctx, 10), dp(ctx, 6), dp(ctx, 10), dp(ctx, 6));
+            LinearLayout.LayoutParams b1p = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            b1p.setMargins(0, 0, dp(ctx, 6), 0);
+            btnRename.setLayoutParams(b1p);
+            btnRename.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    final BrandedModal m = createBrandedModal(ctx, "CASHIER", C_ACCENT, "Rename Cashier", c.phoneNumber);
+                    final EditText etName = new EditText(ctx);
+                    etName.setText(c.fullName);
+                    etName.setHint("e.g. Counter 1 - Sara");
+                    etName.setHintTextColor(Color.parseColor(C_MUTED));
+                    etName.setTextColor(Color.parseColor(C_TEXT));
+                    etName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+                    etName.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
+                    etName.setBackground(roundedBg(ctx, C_SURFACE, 8, C_BORDER, 1));
+                    m.body.addView(etName);
+
+                    Button btnSave = makeBtn(ctx, "Save Name", C_ACCENT, C_PRIMARY);
+                    btnSave.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    btnSave.setOnClickListener(new View.OnClickListener() {
+                        @Override public void onClick(View v2) {
+                            String newName = etName.getText().toString().trim();
+                            if (newName.isEmpty()) return;
+                            m.dialog.dismiss();
+                            rm.updateCashierAsync(ctx, c.id, newName, null, new RelayManager.CashiersCallback() {
+                                @Override public void onResult(boolean ok2, java.util.List<RelayManager.ShopCashier> list2, String msg2) {
+                                    renderOwnerCashierRows(ctx, rm, container, list2, ok2, msg2);
+                                }
+                            });
+                        }
+                    });
+                    m.actions.addView(btnSave);
+                    m.dialog.show();
+                }
+            });
+            actions.addView(btnRename);
+
+            Button btnPause = makeBtn(ctx,
+                c.isActive ? "Pause" : "Resume",
+                c.isActive ? "#3A2E0E" : "#0E3A2F",
+                c.isActive ? C_AMBER : C_ACCENT);
+            btnPause.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            btnPause.setPadding(dp(ctx, 10), dp(ctx, 6), dp(ctx, 10), dp(ctx, 6));
+            LinearLayout.LayoutParams b2p = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            b2p.setMargins(0, 0, dp(ctx, 6), 0);
+            btnPause.setLayoutParams(b2p);
+            btnPause.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    rm.updateCashierAsync(ctx, c.id, null, !c.isActive, new RelayManager.CashiersCallback() {
+                        @Override public void onResult(boolean ok2, java.util.List<RelayManager.ShopCashier> list2, String msg2) {
+                            Toast.makeText(ctx, c.isActive ? "Cashier paused" : "Cashier resumed", Toast.LENGTH_SHORT).show();
+                            renderOwnerCashierRows(ctx, rm, container, list2, ok2, msg2);
+                        }
+                    });
+                }
+            });
+            actions.addView(btnPause);
+
+            Button btnRemove = makeBtn(ctx, "Remove", "#3B1822", C_RED);
+            btnRemove.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            btnRemove.setPadding(dp(ctx, 10), dp(ctx, 6), dp(ctx, 10), dp(ctx, 6));
+            btnRemove.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            btnRemove.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    final BrandedModal m = createBrandedModal(ctx, "REMOVE", C_RED, "Remove Cashier?",
+                        c.fullName + " will stop receiving live shop payment relays.");
+                    Button btnConfirm = makeBtn(ctx, "Yes, Remove Cashier", "#3B1822", C_RED);
+                    LinearLayout.LayoutParams rcp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    rcp.setMargins(0, 0, 0, dp(ctx, 8));
+                    btnConfirm.setLayoutParams(rcp);
+                    btnConfirm.setOnClickListener(new View.OnClickListener() {
+                        @Override public void onClick(View v2) {
+                            m.dialog.dismiss();
+                            rm.removeCashierAsync(ctx, c.id, new RelayManager.CashiersCallback() {
+                                @Override public void onResult(boolean ok2, java.util.List<RelayManager.ShopCashier> list2, String msg2) {
+                                    Toast.makeText(ctx, "Cashier removed", Toast.LENGTH_SHORT).show();
+                                    renderOwnerCashierRows(ctx, rm, container, list2, ok2, msg2);
+                                }
+                            });
+                        }
+                    });
+                    Button btnCancel = makeBtn(ctx, "Cancel", C_CARD, C_TEXT);
+                    btnCancel.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    btnCancel.setOnClickListener(new View.OnClickListener() {
+                        @Override public void onClick(View v2) { m.dialog.dismiss(); }
+                    });
+                    m.actions.addView(btnConfirm);
+                    m.actions.addView(btnCancel);
+                    m.dialog.show();
+                }
+            });
+            actions.addView(btnRemove);
+
+            row.addView(actions);
+            container.addView(row);
+        }
     }
 
     private static void showTransactionDetailsDialog(Context ctx, LocalDatabaseHelper.MerchantTransactionItem item) {

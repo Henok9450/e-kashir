@@ -43,10 +43,12 @@ export class RelayService implements OnModuleInit {
           phone_number VARCHAR(30) NOT NULL,
           full_name VARCHAR(120) NOT NULL,
           role VARCHAR(20) NOT NULL,
+          is_active BOOLEAN DEFAULT true NOT NULL,
           created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
           CONSTRAINT uq_relay_member UNIQUE (shop_id, user_id)
         );
       `);
+      await this.prisma.$executeRawUnsafe(`ALTER TABLE ekashir.relay_members ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT true NOT NULL;`);
       await this.prisma.$executeRawUnsafe(`
         CREATE TABLE IF NOT EXISTS ekashir.relay_events (
           id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -130,9 +132,9 @@ export class RelayService implements OnModuleInit {
 
     const shop = shops[0];
     await this.prisma.$executeRawUnsafe(
-      `INSERT INTO ekashir.relay_members (shop_id, user_id, phone_number, full_name, role)
-       VALUES ($1::uuid, $2, $3, $4, 'CASHIER')
-       ON CONFLICT (shop_id, user_id) DO UPDATE SET full_name = EXCLUDED.full_name, phone_number = EXCLUDED.phone_number`,
+      `INSERT INTO ekashir.relay_members (shop_id, user_id, phone_number, full_name, role, is_active)
+       VALUES ($1::uuid, $2, $3, $4, 'CASHIER', true)
+       ON CONFLICT (shop_id, user_id) DO UPDATE SET full_name = EXCLUDED.full_name, phone_number = EXCLUDED.phone_number, is_active = true`,
       shop.id,
       userId,
       phoneNumber || '',
@@ -303,19 +305,111 @@ export class RelayService implements OnModuleInit {
     return { ok: true };
   }
 
+  async listCashiers(ownerUserId: string) {
+    const owned = await this.prisma.$queryRawUnsafe<Array<{ id: string }>>(
+      `SELECT id::text FROM ekashir.relay_shops WHERE owner_user_id = $1 LIMIT 1`,
+      ownerUserId,
+    );
+    if (owned.length === 0) {
+      return { cashiers: [] };
+    }
+    const rows = await this.prisma.$queryRawUnsafe<Array<any>>(
+      `SELECT id::text, user_id AS "userId", full_name AS "fullName", phone_number AS "phoneNumber",
+              is_active AS "isActive", EXTRACT(EPOCH FROM created_at)::bigint * 1000 AS "createdAtMs"
+       FROM ekashir.relay_members
+       WHERE shop_id = $1::uuid
+       ORDER BY created_at ASC`,
+      owned[0].id,
+    );
+    return {
+      cashiers: rows.map((r) => ({
+        id: r.id,
+        userId: r.userId,
+        fullName: r.fullName || 'Cashier',
+        phoneNumber: r.phoneNumber || '',
+        isActive: Boolean(r.isActive),
+        createdAtMs: Number(r.createdAtMs) || 0,
+      })),
+    };
+  }
+
+  async updateCashier(ownerUserId: string, memberId: string, fullName?: string, isActive?: boolean) {
+    if (!memberId) throw new BadRequestException('Missing memberId');
+    const owned = await this.prisma.$queryRawUnsafe<Array<{ id: string }>>(
+      `SELECT id::text FROM ekashir.relay_shops WHERE owner_user_id = $1 LIMIT 1`,
+      ownerUserId,
+    );
+    if (owned.length === 0) throw new BadRequestException('Shop not found');
+    const shopId = owned[0].id;
+
+    if (typeof fullName === 'string' && fullName.trim().length > 0) {
+      await this.prisma.$executeRawUnsafe(
+        `UPDATE ekashir.relay_members SET full_name = $1 WHERE id = $2::uuid AND shop_id = $3::uuid`,
+        fullName.trim().slice(0, 120),
+        memberId,
+        shopId,
+      );
+    }
+    if (typeof isActive === 'boolean') {
+      await this.prisma.$executeRawUnsafe(
+        `UPDATE ekashir.relay_members SET is_active = $1 WHERE id = $2::uuid AND shop_id = $3::uuid`,
+        isActive,
+        memberId,
+        shopId,
+      );
+      if (!isActive) {
+        await this.prisma.$executeRawUnsafe(
+          `UPDATE ekashir.relay_intents SET status = 'EXPIRED'
+           WHERE shop_id = $1::uuid AND status = 'OPEN'
+             AND cashier_user_id = (SELECT user_id FROM ekashir.relay_members WHERE id = $2::uuid LIMIT 1)`,
+          shopId,
+          memberId,
+        );
+      }
+    }
+    return this.listCashiers(ownerUserId);
+  }
+
+  async removeCashier(ownerUserId: string, memberId: string) {
+    if (!memberId) throw new BadRequestException('Missing memberId');
+    const owned = await this.prisma.$queryRawUnsafe<Array<{ id: string }>>(
+      `SELECT id::text FROM ekashir.relay_shops WHERE owner_user_id = $1 LIMIT 1`,
+      ownerUserId,
+    );
+    if (owned.length === 0) throw new BadRequestException('Shop not found');
+    const shopId = owned[0].id;
+
+    const deleted = await this.prisma.$queryRawUnsafe<Array<{ user_id: string }>>(
+      `DELETE FROM ekashir.relay_members WHERE id = $1::uuid AND shop_id = $2::uuid RETURNING user_id`,
+      memberId,
+      shopId,
+    );
+    if (deleted.length > 0) {
+      await this.prisma.$executeRawUnsafe(
+        `UPDATE ekashir.relay_intents SET status = 'EXPIRED' WHERE shop_id = $1::uuid AND cashier_user_id = $2 AND status = 'OPEN'`,
+        shopId,
+        deleted[0].user_id,
+      );
+    }
+    return this.listCashiers(ownerUserId);
+  }
+
   async createExpectIntent(userId: string, fullName: string, amountCents: number) {
     if (!amountCents || amountCents <= 0) {
       throw new BadRequestException('Amount must be greater than zero.');
     }
-    const member = await this.prisma.$queryRawUnsafe<Array<{ shop_id: string; full_name: string }>>(
-      `SELECT shop_id::text, full_name FROM ekashir.relay_members WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`,
+    const member = await this.prisma.$queryRawUnsafe<Array<{ shop_id: string; full_name: string; is_active: boolean }>>(
+      `SELECT shop_id::text, full_name, is_active FROM ekashir.relay_members WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`,
       userId,
     );
     if (member.length === 0) {
       throw new BadRequestException('Join a shop first using the 6-digit Shop Code.');
     }
+    if (!member[0].is_active) {
+      throw new BadRequestException('Your cashier access is paused by the shop owner.');
+    }
     const shopId = member[0].shop_id;
-    const cashierName = fullName || member[0].full_name || 'Cashier';
+    const cashierName = member[0].full_name || fullName || 'Cashier';
     const nowMs = Date.now();
     const expiresAtMs = nowMs + 5 * 60 * 1000;
 
@@ -343,15 +437,18 @@ export class RelayService implements OnModuleInit {
     if (!eventId) {
       throw new BadRequestException('Missing eventId');
     }
-    const member = await this.prisma.$queryRawUnsafe<Array<{ shop_id: string; full_name: string }>>(
-      `SELECT shop_id::text, full_name FROM ekashir.relay_members WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`,
+    const member = await this.prisma.$queryRawUnsafe<Array<{ shop_id: string; full_name: string; is_active: boolean }>>(
+      `SELECT shop_id::text, full_name, is_active FROM ekashir.relay_members WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`,
       userId,
     );
     if (member.length === 0) {
       throw new BadRequestException('Not paired with a shop.');
     }
+    if (!member[0].is_active) {
+      throw new BadRequestException('Your cashier access is paused by the shop owner.');
+    }
     const shopId = member[0].shop_id;
-    const cashierName = fullName || member[0].full_name || 'Cashier';
+    const cashierName = member[0].full_name || fullName || 'Cashier';
     const nowMs = Date.now();
 
     const updated = await this.prisma.$queryRawUnsafe<Array<any>>(
@@ -396,12 +493,15 @@ export class RelayService implements OnModuleInit {
   }
 
   async getPendingEventsForMember(userId: string, sinceMs: number) {
-    const member = await this.prisma.$queryRawUnsafe<Array<{ shop_id: string }>>(
-      `SELECT shop_id::text FROM ekashir.relay_members WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`,
+    const member = await this.prisma.$queryRawUnsafe<Array<{ shop_id: string; is_active: boolean }>>(
+      `SELECT shop_id::text, is_active FROM ekashir.relay_members WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`,
       userId,
     );
     if (member.length === 0) {
-      return { events: [], unclaimed: [], serverTimeMs: Date.now() };
+      return { events: [], unclaimed: [], removed: true, serverTimeMs: Date.now() };
+    }
+    if (!member[0].is_active) {
+      return { events: [], unclaimed: [], paused: true, serverTimeMs: Date.now() };
     }
     const shopId = member[0].shop_id;
     const rows = await this.prisma.$queryRawUnsafe<Array<any>>(

@@ -77,4 +77,28 @@ export class RelayController {
   ) {
     return this.relayService.claimRelayEvent(userId, fullName, body?.eventId);
   }
+
+  @Get('cashiers')
+  @ApiOperation({ summary: 'Owner lists all cashiers joined to their shop' })
+  async listCashiers(@CurrentUser('id') ownerUserId: string) {
+    return this.relayService.listCashiers(ownerUserId);
+  }
+
+  @Post('cashiers/update')
+  @ApiOperation({ summary: 'Owner renames or pauses/resumes a joined cashier' })
+  async updateCashier(
+    @CurrentUser('id') ownerUserId: string,
+    @Body() body: { memberId: string; fullName?: string; isActive?: boolean },
+  ) {
+    return this.relayService.updateCashier(ownerUserId, body?.memberId, body?.fullName, body?.isActive);
+  }
+
+  @Post('cashiers/remove')
+  @ApiOperation({ summary: 'Owner removes a cashier from their shop' })
+  async removeCashier(
+    @CurrentUser('id') ownerUserId: string,
+    @Body() body: { memberId: string },
+  ) {
+    return this.relayService.removeCashier(ownerUserId, body?.memberId);
+  }
 }

@@ -835,6 +835,42 @@ public class SupabaseClient {
         }
     }
 
+    public ApiResponse fetchShopCashiers(Context context) {
+        if (!ensureAuthenticated(context)) return new ApiResponse(401, null, false, "Unauthorized");
+        try {
+            URL url = new URL(getBaseUrl(context) + "/relay/cashiers");
+            return executeHttp(url, "GET", null, getAccessToken(context));
+        } catch (Exception e) {
+            return new ApiResponse(0, null, false, e.getMessage());
+        }
+    }
+
+    public ApiResponse updateShopCashier(Context context, String memberId, String fullName, Boolean isActive) {
+        if (!ensureAuthenticated(context)) return new ApiResponse(401, null, false, "Unauthorized");
+        try {
+            JSONObject body = new JSONObject();
+            body.put("memberId", memberId);
+            if (fullName != null) body.put("fullName", fullName);
+            if (isActive != null) body.put("isActive", isActive);
+            URL url = new URL(getBaseUrl(context) + "/relay/cashiers/update");
+            return executeHttp(url, "POST", body.toString(), getAccessToken(context));
+        } catch (Exception e) {
+            return new ApiResponse(0, null, false, e.getMessage());
+        }
+    }
+
+    public ApiResponse removeShopCashier(Context context, String memberId) {
+        if (!ensureAuthenticated(context)) return new ApiResponse(401, null, false, "Unauthorized");
+        try {
+            JSONObject body = new JSONObject();
+            body.put("memberId", memberId);
+            URL url = new URL(getBaseUrl(context) + "/relay/cashiers/remove");
+            return executeHttp(url, "POST", body.toString(), getAccessToken(context));
+        } catch (Exception e) {
+            return new ApiResponse(0, null, false, e.getMessage());
+        }
+    }
+
     public ApiResponse pullCloudHistory(Context context) {
         if (!ensureAuthenticated(context)) {
             return new ApiResponse(401, null, false, "Unauthorized: Authentication required");
