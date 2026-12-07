@@ -252,14 +252,14 @@ public class MerchantScreens {
         }
         container.addView(channelCard);
 
-        // 5. Recent Live Transactions
+        // 5. Recent Live Transactions (Separated into Credits & Debits)
         LinearLayout recHdr = new LinearLayout(ctx);
         recHdr.setOrientation(LinearLayout.HORIZONTAL);
         recHdr.setGravity(Gravity.CENTER_VERTICAL);
-        TextView tvRec = makeText(ctx, isAm ? "የቅርብ ግብይቶች" : "RECENT TRANSACTIONS", 11, C_MUTED, true);
+        TextView tvRec = makeText(ctx, isAm ? "የቅርብ ግብይቶች (ዛሬ)" : isOm ? "SOCHII HAR'AA" : "RECENT TRANSACTIONS (TODAY)", 11, C_MUTED, true);
         tvRec.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         recHdr.addView(tvRec);
-        TextView tvViewAll = makeText(ctx, "See All →", 12, C_LIME, true);
+        TextView tvViewAll = makeText(ctx, isAm ? "ሁሉንም ይዩ →" : "See All →", 12, C_LIME, true);
         tvViewAll.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -269,22 +269,76 @@ public class MerchantScreens {
         recHdr.addView(tvViewAll);
         container.addView(recHdr);
 
-        List<LocalDatabaseHelper.MerchantTransactionItem> recent = db.getMerchantTransactions(
-                userPhone, today.startMs, today.endMs, "ALL", "ALL", null, 15);
-        if (recent.isEmpty()) {
-            LinearLayout emptyBox = new LinearLayout(ctx);
-            emptyBox.setBackground(roundedBg(ctx, C_SURFACE, 12, C_BORDER, 1));
-            emptyBox.setPadding(dp(ctx, 16), dp(ctx, 18), dp(ctx, 16), dp(ctx, 18));
-            LinearLayout.LayoutParams eLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            eLp.setMargins(0, dp(ctx, 8), 0, 0);
-            emptyBox.setLayoutParams(eLp);
-            emptyBox.addView(makeText(ctx, "No transactions yet today. Incoming bank/mobile money SMS will appear here automatically.", 12, C_MUTED, false));
-            container.addView(emptyBox);
+        List<LocalDatabaseHelper.MerchantTransactionItem> credits = db.getMerchantTransactions(
+                userPhone, today.startMs, today.endMs, "ALL", "CREDIT", null, 5);
+        List<LocalDatabaseHelper.MerchantTransactionItem> debits = db.getMerchantTransactions(
+                userPhone, today.startMs, today.endMs, "ALL", "DEBIT", null, 5);
+
+        renderTransactionGroupSection(
+                ctx, container,
+                isAm ? "ገቢ ክፍያዎች / ሽያጮች" : isOm ? "GALII / GURGURTAA" : "CREDITS / SALES IN",
+                "+ IN", C_ACCENT, "#0D2A24", "#1B5E43",
+                summary.creditCount, summary.grossSalesCents,
+                credits,
+                isAm ? "ዛሬ የተመዘገበ ገቢ የለም" : "No incoming sales or credits today."
+        );
+
+        renderTransactionGroupSection(
+                ctx, container,
+                isAm ? "ወጪዎች / የተላለፉ" : isOm ? "BAASII / DABARSA" : "DEBITS / EXPENSES OUT",
+                "- OUT", C_RED, "#2A151B", "#6E2B37",
+                summary.debitCount, -Math.abs(summary.expensesOutCents),
+                debits,
+                isAm ? "ዛሬ የተመዘገበ ወጪ የለም" : "No expenses or outgoing transfers today."
+        );
+    }
+
+    private static void renderTransactionGroupSection(
+            Context ctx, LinearLayout container,
+            String title, String badgeText, String accentColor, String headerBg, String borderHex,
+            int totalCount, long totalCents,
+            List<LocalDatabaseHelper.MerchantTransactionItem> items, String emptyMsg
+    ) {
+        LinearLayout section = new LinearLayout(ctx);
+        section.setOrientation(LinearLayout.VERTICAL);
+        section.setBackground(roundedBg(ctx, C_SURFACE, 14, borderHex, 1));
+        section.setPadding(dp(ctx, 12), dp(ctx, 12), dp(ctx, 12), dp(ctx, 12));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.setMargins(0, dp(ctx, 8), 0, dp(ctx, 6));
+        section.setLayoutParams(slp);
+
+        // Styled Section Header Bar
+        LinearLayout hdr = new LinearLayout(ctx);
+        hdr.setOrientation(LinearLayout.HORIZONTAL);
+        hdr.setGravity(Gravity.CENTER_VERTICAL);
+        hdr.setBackground(roundedBg(ctx, headerBg, 10, null, 0));
+        hdr.setPadding(dp(ctx, 10), dp(ctx, 8), dp(ctx, 10), dp(ctx, 8));
+
+        TextView tvBadge = makeText(ctx, badgeText, 10, C_PRIMARY, true);
+        tvBadge.setBackground(roundedBg(ctx, accentColor, 6, null, 0));
+        tvBadge.setPadding(dp(ctx, 7), dp(ctx, 2), dp(ctx, 7), dp(ctx, 2));
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bp.setMargins(0, 0, dp(ctx, 8), 0);
+        tvBadge.setLayoutParams(bp);
+        hdr.addView(tvBadge);
+
+        TextView tvTitle = makeText(ctx, title + " (" + totalCount + ")", 11, C_TEXT, true);
+        tvTitle.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        hdr.addView(tvTitle);
+
+        hdr.addView(makeText(ctx, FinancialLedgerEngine.formatEtb(totalCents), 12, accentColor, true));
+        section.addView(hdr);
+
+        if (items.isEmpty()) {
+            TextView tvEmpty = makeText(ctx, emptyMsg, 11, C_MUTED, false);
+            tvEmpty.setPadding(dp(ctx, 4), dp(ctx, 10), dp(ctx, 4), dp(ctx, 4));
+            section.addView(tvEmpty);
         } else {
-            for (LocalDatabaseHelper.MerchantTransactionItem item : recent) {
-                container.addView(buildTransactionCard(ctx, item));
+            for (LocalDatabaseHelper.MerchantTransactionItem item : items) {
+                section.addView(buildTransactionCard(ctx, item));
             }
         }
+        container.addView(section);
     }
 
     // =========================================================================
