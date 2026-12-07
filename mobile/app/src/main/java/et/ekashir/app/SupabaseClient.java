@@ -741,6 +741,76 @@ public class SupabaseClient {
         }
     }
 
+    // =========================================================================
+    // OWNER-TO-CASHIER REAL-TIME RELAY ENDPOINTS
+    // =========================================================================
+
+    public ApiResponse generateShopCode(Context context, String shopName) {
+        if (!ensureAuthenticated(context)) return new ApiResponse(401, null, false, "Unauthorized");
+        try {
+            JSONObject body = new JSONObject();
+            body.put("shopName", shopName != null ? shopName : "e-Cashier Shop");
+            URL url = new URL(getBaseUrl(context) + "/relay/shop-code");
+            return executeHttp(url, "POST", body.toString(), getAccessToken(context));
+        } catch (Exception e) {
+            return new ApiResponse(0, null, false, e.getMessage());
+        }
+    }
+
+    public ApiResponse joinShopByCode(Context context, String shopCode) {
+        if (!ensureAuthenticated(context)) return new ApiResponse(401, null, false, "Unauthorized");
+        try {
+            JSONObject body = new JSONObject();
+            body.put("shopCode", shopCode);
+            URL url = new URL(getBaseUrl(context) + "/relay/join");
+            return executeHttp(url, "POST", body.toString(), getAccessToken(context));
+        } catch (Exception e) {
+            return new ApiResponse(0, null, false, e.getMessage());
+        }
+    }
+
+    public ApiResponse getRelayStatus(Context context) {
+        if (!ensureAuthenticated(context)) return new ApiResponse(401, null, false, "Unauthorized");
+        try {
+            URL url = new URL(getBaseUrl(context) + "/relay/status");
+            return executeHttp(url, "GET", null, getAccessToken(context));
+        } catch (Exception e) {
+            return new ApiResponse(0, null, false, e.getMessage());
+        }
+    }
+
+    public ApiResponse publishRelayPayment(Context context, String jsonPayload) {
+        if (!ensureAuthenticated(context)) return new ApiResponse(401, null, false, "Unauthorized");
+        try {
+            URL url = new URL(getBaseUrl(context) + "/relay/publish");
+            return executeHttp(url, "POST", jsonPayload, getAccessToken(context));
+        } catch (Exception e) {
+            return new ApiResponse(0, null, false, e.getMessage());
+        }
+    }
+
+    public ApiResponse retractRelayPayment(Context context, String reference) {
+        if (!ensureAuthenticated(context)) return new ApiResponse(401, null, false, "Unauthorized");
+        try {
+            JSONObject body = new JSONObject();
+            body.put("reference", reference);
+            URL url = new URL(getBaseUrl(context) + "/relay/retract");
+            return executeHttp(url, "POST", body.toString(), getAccessToken(context));
+        } catch (Exception e) {
+            return new ApiResponse(0, null, false, e.getMessage());
+        }
+    }
+
+    public ApiResponse fetchPendingRelayEvents(Context context, long sinceMs) {
+        if (!ensureAuthenticated(context)) return new ApiResponse(401, null, false, "Unauthorized");
+        try {
+            URL url = new URL(getBaseUrl(context) + "/relay/pending?sinceMs=" + sinceMs);
+            return executeHttp(url, "GET", null, getAccessToken(context));
+        } catch (Exception e) {
+            return new ApiResponse(0, null, false, e.getMessage());
+        }
+    }
+
     public ApiResponse pullCloudHistory(Context context) {
         if (!ensureAuthenticated(context)) {
             return new ApiResponse(401, null, false, "Unauthorized: Authentication required");

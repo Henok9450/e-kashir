@@ -338,6 +338,15 @@ public class DynamicSmsParserEngine {
                     true,
                     userLanguage
             );
+
+            RelayManager.getInstance().maybeRelayCreditAsync(
+                    appCtx,
+                    parsed.provider,
+                    parsed.amountCents,
+                    parsed.counterparty,
+                    parsed.reference,
+                    eventTs
+            );
         }
 
         return parsed;

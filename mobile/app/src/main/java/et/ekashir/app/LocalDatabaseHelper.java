@@ -1819,6 +1819,13 @@ public class LocalDatabaseHelper extends SQLiteOpenHelper {
         db.update("shifts", cv, "shift_id = ? AND user_phone = ?", new String[]{shiftId, normalizedPhone});
     }
 
+    public void deleteTransactionByReference(String userPhone, String reference) {
+        if (reference == null || reference.trim().isEmpty()) return;
+        String normalizedPhone = normalizePhoneKey(userPhone);
+        SQLiteDatabase db = getWritableDatabase();
+        db.delete("payments", "user_phone = ? AND reference = ?", new String[]{normalizedPhone, reference.trim()});
+    }
+
     public ShiftRecord getActiveShift(String userPhone) {
         String normalizedPhone = normalizePhoneKey(userPhone);
         SQLiteDatabase db = getReadableDatabase();

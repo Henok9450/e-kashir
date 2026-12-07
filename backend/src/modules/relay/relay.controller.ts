@@ -1,0 +1,60 @@
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { RelayService } from './relay.service';
+
+@ApiTags('relay')
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
+@Controller('relay')
+export class RelayController {
+  constructor(private readonly relayService: RelayService) {}
+
+  @Post('shop-code')
+  @ApiOperation({ summary: 'Owner generates or fetches 6-digit Shop Pairing Code' })
+  async getOrCreateShopCode(
+    @CurrentUser('id') userId: string,
+    @Body() body: { shopName?: string },
+  ) {
+    return this.relayService.getOrCreateShopCode(userId, body?.shopName);
+  }
+
+  @Post('join')
+  @ApiOperation({ summary: 'Cashier joins Owner shop using 6-digit Shop Code' })
+  async joinShop(
+    @CurrentUser('id') userId: string,
+    @CurrentUser('phoneNumber') phoneNumber: string,
+    @CurrentUser('fullName') fullName: string,
+    @Body() body: { shopCode: string },
+  ) {
+    return this.relayService.joinShopByCode(userId, phoneNumber, fullName, body?.shopCode);
+  }
+
+  @Get('status')
+  @ApiOperation({ summary: 'Get Owner/Cashier shop pairing status' })
+  async getStatus(@CurrentUser('id') userId: string) {
+    return this.relayService.getRelayStatus(userId);
+  }
+
+  @Post('publish')
+  @ApiOperation({ summary: 'Owner device relays sanitized CREDIT confirmation to shop cashiers' })
+  async publish(@CurrentUser('id') userId: string, @Body() body: any) {
+    return this.relayService.publishPayment(userId, body);
+  }
+
+  @Post('retract')
+  @ApiOperation({ summary: 'Owner marks a relayed transaction as Personal and retracts it from Cashier feed' })
+  async retract(@CurrentUser('id') userId: string, @Body() body: { reference: string }) {
+    return this.relayService.retractPayment(userId, body?.reference);
+  }
+
+  @Get('pending')
+  @ApiOperation({ summary: 'Cashier device polls for new or retracted payment confirmations' })
+  async getPending(
+    @CurrentUser('id') userId: string,
+    @Query('sinceMs') sinceMs?: string,
+  ) {
+    return this.relayService.getPendingEventsForMember(userId, Number(sinceMs) || 0);
+  }
+}

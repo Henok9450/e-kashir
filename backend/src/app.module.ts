@@ -14,6 +14,7 @@ import { SyncModule } from './modules/sync/sync.module';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
 import { TelegramModule } from './modules/telegram/telegram.module';
 import { VoiceModule } from './modules/voice/voice.module';
+import { RelayModule } from './modules/relay/relay.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { VoiceModule } from './modules/voice/voice.module';
     ReportsModule,
     SyncModule,
     VoiceModule,
+    RelayModule,
   ],
   controllers: [AppController],
 })

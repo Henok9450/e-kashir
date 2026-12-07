@@ -150,6 +150,76 @@ public class MerchantScreens {
         shiftBar.addView(btnShift);
         container.addView(shiftBar);
 
+        // 1b. Owner-to-Cashier Real-Time Relay Status / Toggle Bar
+        final SharedPreferences relayPrefs = ctx.getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
+        final String relayRole = relayPrefs.getString("merchantRole", "OWNER");
+        final RelayManager relayMgr = RelayManager.getInstance();
+        if ("OWNER".equalsIgnoreCase(relayRole)) {
+            LinearLayout relayBar = new LinearLayout(ctx);
+            relayBar.setOrientation(LinearLayout.HORIZONTAL);
+            relayBar.setGravity(Gravity.CENTER_VERTICAL);
+            relayBar.setBackground(roundedBg(ctx, C_CARD, 14, C_BORDER, 1));
+            relayBar.setPadding(dp(ctx, 14), dp(ctx, 10), dp(ctx, 14), dp(ctx, 10));
+            LinearLayout.LayoutParams rbp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rbp.setMargins(0, 0, 0, dp(ctx, 10));
+            relayBar.setLayoutParams(rbp);
+
+            boolean relayOn = relayMgr.isShopRelayEnabled(ctx);
+            String ownerCode = relayMgr.getOwnerShopCode(ctx);
+
+            LinearLayout relayInfo = new LinearLayout(ctx);
+            relayInfo.setOrientation(LinearLayout.VERTICAL);
+            relayInfo.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView tvRelayTitle = makeText(ctx,
+                relayOn ? "● Shop Relay: ON" : "⏸ Shop Relay: PAUSED",
+                13, relayOn ? C_ACCENT : C_AMBER, true);
+            String subTxt = ownerCode.isEmpty()
+                ? "Pair a Cashier in Settings to relay payments live"
+                : "Shop Code: " + ownerCode + (relayOn ? " · Live to Cashiers" : " · Paused (private)");
+            TextView tvRelaySub = makeText(ctx, subTxt, 11, C_MUTED, false);
+            relayInfo.addView(tvRelayTitle);
+            relayInfo.addView(tvRelaySub);
+            relayBar.addView(relayInfo);
+
+            Button btnToggleRelay = makeBtn(ctx,
+                relayOn ? "Pause" : "Resume",
+                relayOn ? "#3B1822" : "#0E3A2F",
+                relayOn ? C_RED : C_ACCENT);
+            btnToggleRelay.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            btnToggleRelay.setPadding(dp(ctx, 14), dp(ctx, 6), dp(ctx, 14), dp(ctx, 6));
+            btnToggleRelay.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    boolean next = !relayMgr.isShopRelayEnabled(ctx);
+                    relayMgr.setShopRelayEnabled(ctx, next);
+                    Toast.makeText(ctx,
+                        next ? "Shop Relay resumed — payments will relay to Cashiers" : "Shop Relay paused — payments stay private",
+                        Toast.LENGTH_SHORT).show();
+                    cb.onRefreshUi();
+                }
+            });
+            relayBar.addView(btnToggleRelay);
+            container.addView(relayBar);
+        } else {
+            String pairedShop = relayMgr.getPairedShopName(ctx);
+            if (!pairedShop.isEmpty()) {
+                LinearLayout relayBar = new LinearLayout(ctx);
+                relayBar.setOrientation(LinearLayout.HORIZONTAL);
+                relayBar.setGravity(Gravity.CENTER_VERTICAL);
+                relayBar.setBackground(roundedBg(ctx, C_CARD, 14, C_BORDER, 1));
+                relayBar.setPadding(dp(ctx, 14), dp(ctx, 10), dp(ctx, 14), dp(ctx, 10));
+                LinearLayout.LayoutParams rbp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                rbp.setMargins(0, 0, 0, dp(ctx, 10));
+                relayBar.setLayoutParams(rbp);
+                TextView tvLive = makeText(ctx,
+                    "● Live Relay Active · " + pairedShop,
+                    12, C_ACCENT, true);
+                relayBar.addView(tvLive);
+                container.addView(relayBar);
+            }
+        }
+
         // 2. Hero Net Revenue Card
         LinearLayout hero = new LinearLayout(ctx);
         hero.setOrientation(LinearLayout.VERTICAL);
@@ -658,6 +728,179 @@ public class MerchantScreens {
         });
         profCard.addView(btnSaveProfile);
         container.addView(profCard);
+
+        // Shop Relay & Cashier Pairing Card
+        final SharedPreferences spRelay = ctx.getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
+        final String currentRole = spRelay.getString("merchantRole", "OWNER");
+        final RelayManager rm = RelayManager.getInstance();
+        LinearLayout relayCard = new LinearLayout(ctx);
+        relayCard.setOrientation(LinearLayout.VERTICAL);
+        relayCard.setBackground(roundedBg(ctx, C_CARD, 14, C_BORDER, 1));
+        relayCard.setPadding(dp(ctx, 16), dp(ctx, 16), dp(ctx, 16), dp(ctx, 16));
+        LinearLayout.LayoutParams rcp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rcp.setMargins(0, 0, 0, dp(ctx, 14));
+        relayCard.setLayoutParams(rcp);
+
+        relayCard.addView(makeText(ctx, "Shop Relay & Cashier Pairing", 16, C_TEXT, true));
+        TextView tvRelayDesc = makeText(ctx,
+            "OWNER".equalsIgnoreCase(currentRole)
+                ? "Share your 6-digit Shop Code with Cashiers so incoming shop payments appear live on their phone (without your balance or personal SMS)."
+                : "Enter the Owner's 6-digit Shop Code to receive verified shop payment confirmations in real time.",
+            12, C_MUTED, false);
+        LinearLayout.LayoutParams rdp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rdp.setMargins(0, dp(ctx, 4), 0, dp(ctx, 12));
+        tvRelayDesc.setLayoutParams(rdp);
+        relayCard.addView(tvRelayDesc);
+
+        if ("OWNER".equalsIgnoreCase(currentRole)) {
+            String savedCode = rm.getOwnerShopCode(ctx);
+            final TextView tvShopCode = makeText(ctx,
+                savedCode.isEmpty() ? "Shop Code: Not generated yet" : "Shop Code: " + savedCode,
+                16, C_ACCENT, true);
+            LinearLayout.LayoutParams scp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            scp.setMargins(0, 0, 0, dp(ctx, 10));
+            tvShopCode.setLayoutParams(scp);
+            relayCard.addView(tvShopCode);
+
+            final Button btnGenCode = makeBtn(ctx,
+                savedCode.isEmpty() ? "Generate 6-Digit Shop Code" : "Refresh / View Shop Code",
+                C_ACCENT, C_PRIMARY);
+            LinearLayout.LayoutParams gbp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            gbp.setMargins(0, 0, 0, dp(ctx, 12));
+            btnGenCode.setLayoutParams(gbp);
+            btnGenCode.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    btnGenCode.setEnabled(false);
+                    btnGenCode.setText("Generating...");
+                    final String shopName = spRelay.getString("shopName", "My Shop");
+                    new Thread(new Runnable() {
+                        @Override public void run() {
+                            final SupabaseClient.ApiResponse res = SupabaseClient.getInstance().generateShopCode(ctx, shopName);
+                            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
+                                @Override public void run() {
+                                    btnGenCode.setEnabled(true);
+                                    btnGenCode.setText("Refresh / View Shop Code");
+                                    if (res.isSuccess && res.body != null) {
+                                        try {
+                                            org.json.JSONObject obj = new org.json.JSONObject(res.body);
+                                            String code = obj.optString("shopCode", "");
+                                            if (!code.isEmpty()) {
+                                                rm.setOwnerShopCode(ctx, code);
+                                                tvShopCode.setText("Shop Code: " + code);
+                                                Toast.makeText(ctx, "Shop Code ready: " + code, Toast.LENGTH_SHORT).show();
+                                                cb.onProfileUpdated();
+                                            }
+                                        } catch (Exception e) {
+                                            Toast.makeText(ctx, "Could not parse Shop Code", Toast.LENGTH_SHORT).show();
+                                        }
+                                    } else {
+                                        Toast.makeText(ctx, res.errorMessage != null ? res.errorMessage : "Failed to generate code", Toast.LENGTH_SHORT).show();
+                                    }
+                                }
+                            });
+                        }
+                    }).start();
+                }
+            });
+            relayCard.addView(btnGenCode);
+
+            relayCard.addView(makeText(ctx, "Allowed Shop Providers (comma-separated, blank = all)", 12, C_TEXT, true));
+            final EditText etProviders = new EditText(ctx);
+            etProviders.setText(rm.getAllowedProvidersCsv(ctx));
+            etProviders.setHint("e.g. TELEBIRR, CBE, CBE_BIRR, BOA");
+            etProviders.setHintTextColor(Color.parseColor(C_MUTED));
+            etProviders.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            etProviders.setTextColor(Color.parseColor(C_TEXT));
+            etProviders.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
+            etProviders.setBackground(roundedBg(ctx, C_SURFACE, 8, C_BORDER, 1));
+            LinearLayout.LayoutParams epp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            epp.setMargins(0, dp(ctx, 6), 0, dp(ctx, 10));
+            etProviders.setLayoutParams(epp);
+            relayCard.addView(etProviders);
+
+            Button btnSaveProviders = makeBtn(ctx, "Save Relay Filter", C_SURFACE, C_ACCENT);
+            btnSaveProviders.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            btnSaveProviders.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    rm.setAllowedProvidersCsv(ctx, etProviders.getText().toString().trim());
+                    Toast.makeText(ctx, "Allowed shop providers saved", Toast.LENGTH_SHORT).show();
+                }
+            });
+            relayCard.addView(btnSaveProviders);
+        } else {
+            String paired = rm.getPairedShopName(ctx);
+            final TextView tvPaired = makeText(ctx,
+                paired.isEmpty() ? "Status: Not paired with an Owner yet" : "● Paired with: " + paired,
+                14, paired.isEmpty() ? C_AMBER : C_ACCENT, true);
+            LinearLayout.LayoutParams ptp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            ptp.setMargins(0, 0, 0, dp(ctx, 10));
+            tvPaired.setLayoutParams(ptp);
+            relayCard.addView(tvPaired);
+
+            final EditText etShopCode = new EditText(ctx);
+            etShopCode.setHint("Enter 6-digit Shop Code");
+            etShopCode.setHintTextColor(Color.parseColor(C_MUTED));
+            etShopCode.setInputType(InputType.TYPE_CLASS_NUMBER);
+            etShopCode.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            etShopCode.setTextColor(Color.parseColor(C_TEXT));
+            etShopCode.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
+            etShopCode.setBackground(roundedBg(ctx, C_SURFACE, 8, C_BORDER, 1));
+            LinearLayout.LayoutParams scp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            scp.setMargins(0, 0, 0, dp(ctx, 10));
+            etShopCode.setLayoutParams(scp);
+            relayCard.addView(etShopCode);
+
+            final Button btnJoinShop = makeBtn(ctx, "Join Shop", C_ACCENT, C_PRIMARY);
+            btnJoinShop.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            btnJoinShop.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    final String code = etShopCode.getText().toString().trim();
+                    if (code.length() < 4) {
+                        Toast.makeText(ctx, "Enter the 6-digit Shop Code", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    btnJoinShop.setEnabled(false);
+                    btnJoinShop.setText("Pairing...");
+                    new Thread(new Runnable() {
+                        @Override public void run() {
+                            final SupabaseClient.ApiResponse res = SupabaseClient.getInstance().joinShopByCode(ctx, code);
+                            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
+                                @Override public void run() {
+                                    btnJoinShop.setEnabled(true);
+                                    btnJoinShop.setText("Join Shop");
+                                    if (res.isSuccess && res.body != null) {
+                                        try {
+                                            org.json.JSONObject obj = new org.json.JSONObject(res.body);
+                                            String shopName = obj.optString("shopName", "Shop");
+                                            rm.setPairedShopName(ctx, shopName);
+                                            tvPaired.setText("● Paired with: " + shopName);
+                                            tvPaired.setTextColor(Color.parseColor(C_ACCENT));
+                                            Toast.makeText(ctx, "Paired with " + shopName + "!", Toast.LENGTH_SHORT).show();
+                                            cb.onProfileUpdated();
+                                        } catch (Exception e) {
+                                            Toast.makeText(ctx, "Paired, but response parse failed", Toast.LENGTH_SHORT).show();
+                                        }
+                                    } else {
+                                        Toast.makeText(ctx, res.errorMessage != null ? res.errorMessage : "Invalid Shop Code", Toast.LENGTH_SHORT).show();
+                                    }
+                                }
+                            });
+                        }
+                    }).start();
+                }
+            });
+            relayCard.addView(btnJoinShop);
+        }
+        container.addView(relayCard);
 
         // Clean SME Auto-Detection Status Card (Zero-Config)
         LinearLayout autoCard = new LinearLayout(ctx);
@@ -1180,6 +1423,34 @@ public class MerchantScreens {
             });
             m.body.addView(btnToggleSms);
             m.body.addView(tvRaw);
+        }
+
+        SharedPreferences sp = ctx.getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
+        String role = sp.getString("merchantRole", "OWNER");
+        if (!isDebit && "OWNER".equalsIgnoreCase(role)) {
+            final String userPhone = sp.getString("userPhone", "");
+            final Button btnPersonal = makeBtn(ctx, "🔒 Mark as Personal (Hide from Shop)", "#3B1822", C_RED);
+            LinearLayout.LayoutParams pbp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            pbp.setMargins(0, 0, 0, dp(ctx, 8));
+            btnPersonal.setLayoutParams(pbp);
+            btnPersonal.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    btnPersonal.setEnabled(false);
+                    btnPersonal.setText("Hiding from Shop...");
+                    RelayManager.getInstance().markAsPersonalAndRetractAsync(
+                        ctx, userPhone, item.counterparty, item.reference,
+                        new Runnable() {
+                            @Override public void run() {
+                                Toast.makeText(ctx, "Marked as personal & hidden from Cashier", Toast.LENGTH_SHORT).show();
+                                m.dialog.dismiss();
+                                if (ctx instanceof Callbacks) {
+                                    ((Callbacks) ctx).onRefreshUi();
+                                }
+                            }
+                        });
+                }
+            });
+            m.actions.addView(btnPersonal);
         }
 
         Button btnClose = makeBtn(ctx, "Close", C_ACCENT, C_PRIMARY);

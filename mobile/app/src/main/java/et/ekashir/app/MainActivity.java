@@ -506,6 +506,24 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
                 SyncManager.getInstance().triggerSync(this);
             }
             showTab(currentTab);
+            RelayManager.getInstance().startCashierPolling(this, new RelayManager.RelayListener() {
+                @Override
+                public void onRelayPaymentArrived(String provider, long amountCents, String counterparty) {
+                    showStyledSmsNotification(
+                            "✅",
+                            provider + " Verified (Owner)",
+                            formatEtb(amountCents) + " • " + counterparty,
+                            COLOR_SUCCESS,
+                            Toast.LENGTH_LONG
+                    );
+                    showTab(currentTab);
+                }
+
+                @Override
+                public void onRelayRetracted(String reference) {
+                    showTab(currentTab);
+                }
+            });
         }
     }
 
@@ -513,6 +531,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     protected void onPause() {
         super.onPause();
         stopDurationTimer();
+        RelayManager.getInstance().stopCashierPolling();
     }
 
     @Override
@@ -521,6 +540,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         SmsReceiver.setListener(null);
         SyncManager.getInstance().setListener(null);
         stopDurationTimer();
+        RelayManager.getInstance().stopCashierPolling();
     }
 
     @Override
