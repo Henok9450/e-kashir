@@ -208,6 +208,42 @@ public class DynamicSmsParserEngine {
         reloadRules(context);
     }
 
+    public static void syncRemoteRulesAsync(final Context context, final boolean force) {
+        final Context appCtx = context.getApplicationContext();
+        final SharedPreferences sp = appCtx.getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        long lastCheck = sp.getLong("remote_sms_rules_last_check_ms", 0L);
+        if (!force && (now - lastCheck) < 30 * 60 * 1000L) {
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    long sinceMs = sp.getLong("remote_sms_rules_since_ms", 0L);
+                    SupabaseClient.ApiResponse res = SupabaseClient.getInstance().fetchGlobalSmsRules(appCtx, sinceMs);
+                    if (res.isSuccess && res.body != null && !res.body.isEmpty()) {
+                        JSONObject json = new JSONObject(res.body);
+                        JSONArray rules = json.optJSONArray("rules");
+                        if (rules != null && rules.length() > 0) {
+                            upsertRemoteRules(appCtx, rules);
+                            long maxUpdated = sinceMs;
+                            for (int i = 0; i < rules.length(); i++) {
+                                JSONObject r = rules.optJSONObject(i);
+                                if (r != null) {
+                                    long u = r.optLong("updated_at_ms", 0L);
+                                    if (u > maxUpdated) maxUpdated = u;
+                                }
+                            }
+                            sp.edit().putLong("remote_sms_rules_since_ms", maxUpdated).apply();
+                        }
+                        sp.edit().putLong("remote_sms_rules_last_check_ms", System.currentTimeMillis()).apply();
+                    }
+                } catch (Exception ignored) {}
+            }
+        }).start();
+    }
+
     /**
      * Stateless dry-run parser: tests a message against active rules (or generic fallback)
      * without writing to SQLite or triggering voice/sync. Ideal for UI rule testing.

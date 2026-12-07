@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { 
   CreditCard,
   LayoutDashboard,
+  MessageSquareCode,
   ShieldCheck,
   Users
 } from 'lucide-react';
@@ -15,6 +16,7 @@ const navItems = [
   { name: 'Merchant Overview', href: '/', icon: LayoutDashboard },
   { name: 'Subscription Approvals', href: '/subscriptions', icon: CreditCard },
   { name: 'Merchants & Cashiers', href: '/drivers', icon: Users },
+  { name: 'SMS Rules & Banks', href: '/sms-rules', icon: MessageSquareCode },
 ];
 
 export default function Sidebar() {

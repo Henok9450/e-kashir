@@ -506,6 +506,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
                 SyncManager.getInstance().triggerSync(this);
             }
             showTab(currentTab);
+            DynamicSmsParserEngine.syncRemoteRulesAsync(this, false);
             RelayManager.getInstance().startCashierPolling(this, new RelayManager.RelayListener() {
                 @Override
                 public void onRelayPaymentArrived(String provider, long amountCents, String counterparty) {

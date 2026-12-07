@@ -871,6 +871,15 @@ public class SupabaseClient {
         }
     }
 
+    public ApiResponse fetchGlobalSmsRules(Context context, long sinceMs) {
+        try {
+            URL url = new URL(getBaseUrl(context) + "/sms-rules?sinceMs=" + sinceMs);
+            return executeHttp(url, "GET", null, null);
+        } catch (Exception e) {
+            return new ApiResponse(0, null, false, e.getMessage());
+        }
+    }
+
     public ApiResponse pullCloudHistory(Context context) {
         if (!ensureAuthenticated(context)) {
             return new ApiResponse(401, null, false, "Unauthorized: Authentication required");
