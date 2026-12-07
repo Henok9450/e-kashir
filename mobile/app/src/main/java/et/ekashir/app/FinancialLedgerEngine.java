@@ -400,16 +400,16 @@ public class FinancialLedgerEngine {
     public static long extractAmountInCents(String text) {
         if (text == null || text.trim().isEmpty()) return 0L;
 
-        // Pattern A: explicitly preceded by ETB/Birr/ብር: e.g. "ETB 200.00" or "Birr 150"
-        Pattern p1 = Pattern.compile("(?i)(?:ETB|Birr|ብር)\\s*([0-9,]+(?:\\.[0-9]{1,2})?)");
+        // Pattern A: explicitly preceded by ETB/Birr/Br/ብር: e.g. "ETB 200.00" or "Br 150"
+        Pattern p1 = Pattern.compile("(?i)(?:ETB|Birr|Br\\.?|ብር)\\s*([0-9,]+(?:\\.[0-9]{1,2})?)");
         Matcher m1 = p1.matcher(text);
         if (m1.find()) {
             long cents = parseDecimalToCents(m1.group(1).replace(",", ""));
             if (cents > 0) return cents;
         }
 
-        // Pattern B: followed by ETB/Birr/ብር: e.g. "200.00 ETB" or "150 ብር"
-        Pattern p2 = Pattern.compile("(?i)([0-9,]+(?:\\.[0-9]{1,2})?)\\s*(?:ETB|Birr|ብር)");
+        // Pattern B: followed by ETB/Birr/Br/ብር: e.g. "200.00 ETB" or "150 ብር"
+        Pattern p2 = Pattern.compile("(?i)([0-9,]+(?:\\.[0-9]{1,2})?)\\s*(?:ETB|Birr|Br\\.?|ብር)");
         Matcher m2 = p2.matcher(text);
         if (m2.find()) {
             long cents = parseDecimalToCents(m2.group(1).replace(",", ""));
