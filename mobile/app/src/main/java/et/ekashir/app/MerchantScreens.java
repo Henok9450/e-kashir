@@ -736,20 +736,24 @@ public class MerchantScreens {
         return et;
     }
 
-    private static Spinner makeDarkSpinner(final Context ctx, String[] items) {
+    private static Spinner makeDarkSpinner(final Context ctx, final String[] items) {
         Spinner sp = new Spinner(ctx);
         sp.setBackground(roundedBg(ctx, C_SURFACE, 10, C_BORDER, 1));
-        sp.setPadding(dp(ctx, 8), dp(ctx, 4), dp(ctx, 8), dp(ctx, 4));
+        sp.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, dp(ctx, 4), 0, dp(ctx, 10));
         sp.setLayoutParams(lp);
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(ctx, android.R.layout.simple_spinner_item, items) {
             @Override
             public View getView(int pos, View convertView, ViewGroup parent) {
-                TextView tv = (TextView) super.getView(pos, convertView, parent);
-                tv.setTextColor(Color.parseColor(C_TEXT));
-                tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-                return tv;
+                LinearLayout row = new LinearLayout(ctx);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                TextView tvLabel = makeText(ctx, items[pos], 13, C_TEXT, false);
+                tvLabel.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                row.addView(tvLabel);
+                row.addView(makeText(ctx, "▾", 14, C_LIME, true));
+                return row;
             }
 
             @Override
@@ -757,6 +761,7 @@ public class MerchantScreens {
                 TextView tv = (TextView) super.getDropDownView(pos, convertView, parent);
                 tv.setBackgroundColor(Color.parseColor(C_SURFACE));
                 tv.setTextColor(Color.parseColor(C_TEXT));
+                tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
                 tv.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12));
                 return tv;
             }
