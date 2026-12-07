@@ -139,7 +139,7 @@ public class DynamicSmsParserEngine {
 
     private static List<SmsRule> cachedRules = null;
 
-    private static final int DEFAULT_RULES_SEED_VERSION = 2;
+    private static final int DEFAULT_RULES_SEED_VERSION = 3;
 
     public static synchronized void ensureRulesSeeded(Context context) {
         LocalDatabaseHelper db = LocalDatabaseHelper.getInstance(context);
@@ -225,9 +225,10 @@ public class DynamicSmsParserEngine {
         }
 
         // Filter balance-only alerts
-        boolean hasCreditOrDebitVerb = lower.contains("received") || lower.contains("credited") || lower.contains("deposited")
-                || lower.contains("transferred") || lower.contains("transfer of") || lower.contains("debited")
-                || lower.contains("debit of") || lower.contains("deducted") || lower.contains("paid") || lower.contains("sent etb")
+        boolean hasCreditOrDebitVerb = lower.contains("received") || lower.contains("credited") || lower.contains("credit transaction")
+                || lower.contains("deposited") || lower.contains("transferred") || lower.contains("transfer of")
+                || lower.contains("debited") || lower.contains("debit transaction") || lower.contains("debit of")
+                || lower.contains("deducted") || lower.contains("paid") || lower.contains("sent etb")
                 || lower.contains("withdrawn") || lower.contains("withdrew")
                 || rawText.contains("ደርሶዎታል") || rawText.contains("ገቢ") || rawText.contains("ልከዋል") || rawText.contains("ተቀንሷል");
         boolean isBalanceOnly = (lower.contains("balance is") || lower.contains("current balance") || rawText.contains("ቀሪ ሂሳብ"))
@@ -408,15 +409,16 @@ public class DynamicSmsParserEngine {
             return new ProcessResult(ResultType.IGNORED, "", "", 0, 0, 0, -1, "", "", "");
         }
 
-        boolean isDebit = lower.contains("debited") || lower.contains("debit of") || lower.contains("debit alert")
-                || lower.contains("transferred") || lower.contains("transfer of") || lower.contains("fund transfer")
-                || lower.contains("sent etb") || lower.contains("sent to") || lower.contains("you paid")
-                || lower.contains("paid etb") || lower.contains("paid to") || lower.contains("deducted")
-                || lower.contains("withdrawn") || lower.contains("withdrew")
+        boolean isDebit = lower.contains("debited") || lower.contains("debit transaction") || lower.contains("debit of")
+                || lower.contains("debit alert") || lower.contains("transferred") || lower.contains("transfer of")
+                || lower.contains("fund transfer") || lower.contains("sent etb") || lower.contains("sent to")
+                || lower.contains("you paid") || lower.contains("paid etb") || lower.contains("paid to")
+                || lower.contains("deducted") || lower.contains("withdrawn") || lower.contains("withdrew")
                 || body.contains("ልከዋል") || body.contains("ተቀንሷል") || body.contains("ከፍለዋል");
 
         boolean isCredit = !isDebit && (lower.contains("received") || lower.contains("credited")
-                || lower.contains("credit of") || lower.contains("credit alert") || lower.contains("deposited")
+                || lower.contains("credit transaction") || lower.contains("credit of")
+                || lower.contains("credit alert") || lower.contains("deposited")
                 || body.contains("ደርሶዎታል") || body.contains("ገቢ ሆኗል") || body.contains("ተቀብለዋል"));
 
         if (!isDebit && !isCredit) {
