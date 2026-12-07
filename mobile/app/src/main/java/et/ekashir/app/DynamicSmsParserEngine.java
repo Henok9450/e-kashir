@@ -139,7 +139,7 @@ public class DynamicSmsParserEngine {
 
     private static List<SmsRule> cachedRules = null;
 
-    private static final int DEFAULT_RULES_SEED_VERSION = 3;
+    private static final int DEFAULT_RULES_SEED_VERSION = 4;
 
     public static synchronized void ensureRulesSeeded(Context context) {
         LocalDatabaseHelper db = LocalDatabaseHelper.getInstance(context);
@@ -520,8 +520,13 @@ public class DynamicSmsParserEngine {
         if (TextUtils.isEmpty(text) || TextUtils.isEmpty(regex)) return "";
         try {
             Matcher m = Pattern.compile(regex, Pattern.UNICODE_CASE).matcher(text);
-            if (m.find() && m.groupCount() >= 1 && m.group(1) != null) {
-                return m.group(1).trim();
+            if (m.find()) {
+                for (int g = 1; g <= m.groupCount(); g++) {
+                    String val = m.group(g);
+                    if (val != null && !val.trim().isEmpty()) {
+                        return val.trim();
+                    }
+                }
             }
         } catch (Exception ignored) {}
         return "";
