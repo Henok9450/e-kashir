@@ -376,8 +376,8 @@ public class FinancialLedgerEngine {
             return m.group(1).trim();
         }
 
-        // Fallback: 8-12 alphanumeric token after Txn/ID
-        Pattern p2 = Pattern.compile("(?i)\\b([A-Z0-9]{8,14})\\b");
+        // Fallback: 8-16 uppercase alphanumeric token containing at least one digit
+        Pattern p2 = Pattern.compile("\\b(?=.*\\d)([A-Z0-9]{8,16})\\b");
         Matcher m2 = p2.matcher(text);
         while (m2.find()) {
             String token = m2.group(1);

@@ -1,12 +1,12 @@
 package et.ekashir.app;
 
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.Editable;
 import android.text.InputType;
@@ -16,11 +16,13 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -549,36 +551,29 @@ public class MerchantScreens {
         pLp.setMargins(0, dp(ctx, 8), 0, dp(ctx, 12));
         profCard.setLayoutParams(pLp);
 
-        final EditText etShop = new EditText(ctx);
-        etShop.setHint("Shop / Business Name");
-        etShop.setText(sp.getString("shopName", ""));
-        etShop.setTextColor(Color.parseColor(C_TEXT));
-        etShop.setHintTextColor(Color.parseColor(C_MUTED));
         profCard.addView(makeText(ctx, "Shop Name", 11, C_MUTED, true));
+        final EditText etShop = makeDarkInput(ctx, "Shop / Business Name", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        etShop.setText(sp.getString("shopName", ""));
         profCard.addView(etShop);
 
         profCard.addView(makeText(ctx, "Business Category", 11, C_MUTED, true));
-        final Spinner spCat = new Spinner(ctx);
         final String[] cats = {"Retail / Mini-Market", "Barbershop / Salon", "Cafe / Restaurant", "Pharmacy / Clinic", "Services / Other"};
-        ArrayAdapter<String> catAdapter = new ArrayAdapter<>(ctx, android.R.layout.simple_spinner_dropdown_item, cats);
-        spCat.setAdapter(catAdapter);
+        final Spinner spCat = makeDarkSpinner(ctx, cats);
         String savedCat = sp.getString("businessCategory", cats[0]);
         for (int i = 0; i < cats.length; i++) if (cats[i].equals(savedCat)) spCat.setSelection(i);
         profCard.addView(spCat);
 
         profCard.addView(makeText(ctx, "Device Role", 11, C_MUTED, true));
-        final Spinner spRole = new Spinner(ctx);
         final String[] roles = {"OWNER", "CASHIER"};
-        spRole.setAdapter(new ArrayAdapter<>(ctx, android.R.layout.simple_spinner_dropdown_item, roles));
+        final Spinner spRole = makeDarkSpinner(ctx, roles);
         String savedRole = sp.getString("merchantRole", "OWNER");
         spRole.setSelection("CASHIER".equals(savedRole) ? 1 : 0);
         profCard.addView(spRole);
 
         profCard.addView(makeText(ctx, "Voice & UI Language", 11, C_MUTED, true));
-        final Spinner spLang = new Spinner(ctx);
         final String[] langLabels = {"Amharic (አማርኛ)", "Afaan Oromo", "English"};
         final String[] langCodes = {"AM", "OM", "EN"};
-        spLang.setAdapter(new ArrayAdapter<>(ctx, android.R.layout.simple_spinner_dropdown_item, langLabels));
+        final Spinner spLang = makeDarkSpinner(ctx, langLabels);
         for (int i = 0; i < langCodes.length; i++) if (langCodes[i].equals(lang)) spLang.setSelection(i);
         profCard.addView(spLang);
 
@@ -643,204 +638,326 @@ public class MerchantScreens {
     }
 
     // =========================================================================
-    // DIALOGS
+    // BRANDED DIALOGS & FORMS
     // =========================================================================
+    private static class BrandedModal {
+        final Dialog dialog;
+        final LinearLayout body;
+        final LinearLayout actions;
+
+        BrandedModal(Dialog dialog, LinearLayout body, LinearLayout actions) {
+            this.dialog = dialog;
+            this.body = body;
+            this.actions = actions;
+        }
+    }
+
+    private static BrandedModal createBrandedModal(Context ctx, String badgeText, String badgeColor, String title, String subtitle) {
+        final Dialog d = new Dialog(ctx);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        if (d.getWindow() != null) {
+            d.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+
+        LinearLayout root = new LinearLayout(ctx);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackground(roundedBg(ctx, C_PRIMARY, 20, C_BORDER, 1));
+        root.setPadding(dp(ctx, 18), dp(ctx, 18), dp(ctx, 18), dp(ctx, 16));
+
+        // Branded Header
+        LinearLayout hdr = new LinearLayout(ctx);
+        hdr.setOrientation(LinearLayout.HORIZONTAL);
+        hdr.setGravity(Gravity.CENTER_VERTICAL);
+        if (!TextUtils.isEmpty(badgeText)) {
+            TextView tvBadge = makeText(ctx, badgeText, 10, C_PRIMARY, true);
+            tvBadge.setBackground(roundedBg(ctx, badgeColor, 8, null, 0));
+            tvBadge.setPadding(dp(ctx, 8), dp(ctx, 3), dp(ctx, 8), dp(ctx, 3));
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            bp.setMargins(0, 0, dp(ctx, 8), 0);
+            tvBadge.setLayoutParams(bp);
+            hdr.addView(tvBadge);
+        }
+        TextView tvTitle = makeText(ctx, title, 16, C_TEXT, true);
+        tvTitle.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        hdr.addView(tvTitle);
+        root.addView(hdr);
+
+        if (!TextUtils.isEmpty(subtitle)) {
+            TextView tvSub = makeText(ctx, subtitle, 11, C_MUTED, false);
+            tvSub.setPadding(0, dp(ctx, 4), 0, 0);
+            root.addView(tvSub);
+        }
+
+        View div = new View(ctx);
+        div.setBackgroundColor(Color.parseColor(C_BORDER));
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 1));
+        dlp.setMargins(0, dp(ctx, 12), 0, dp(ctx, 12));
+        div.setLayoutParams(dlp);
+        root.addView(div);
+
+        ScrollView scroll = new ScrollView(ctx);
+        scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        scroll.setLayoutParams(slp);
+
+        LinearLayout body = new LinearLayout(ctx);
+        body.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(body);
+        root.addView(scroll);
+
+        LinearLayout actions = new LinearLayout(ctx);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setGravity(Gravity.END);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        alp.setMargins(0, dp(ctx, 16), 0, 0);
+        actions.setLayoutParams(alp);
+        root.addView(actions);
+
+        d.setContentView(root);
+        if (d.getWindow() != null) {
+            int w = (int) (ctx.getResources().getDisplayMetrics().widthPixels * 0.92);
+            d.getWindow().setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        return new BrandedModal(d, body, actions);
+    }
+
+    private static EditText makeDarkInput(Context ctx, String hint, int inputType) {
+        EditText et = new EditText(ctx);
+        et.setHint(hint);
+        et.setInputType(inputType);
+        et.setTextColor(Color.parseColor(C_TEXT));
+        et.setHintTextColor(Color.parseColor(C_MUTED));
+        et.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        et.setBackground(roundedBg(ctx, C_SURFACE, 10, C_BORDER, 1));
+        et.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, dp(ctx, 4), 0, dp(ctx, 10));
+        et.setLayoutParams(lp);
+        return et;
+    }
+
+    private static Spinner makeDarkSpinner(final Context ctx, String[] items) {
+        Spinner sp = new Spinner(ctx);
+        sp.setBackground(roundedBg(ctx, C_SURFACE, 10, C_BORDER, 1));
+        sp.setPadding(dp(ctx, 8), dp(ctx, 4), dp(ctx, 8), dp(ctx, 4));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, dp(ctx, 4), 0, dp(ctx, 10));
+        sp.setLayoutParams(lp);
+        ArrayAdapter<String> adapter = new ArrayAdapter<String>(ctx, android.R.layout.simple_spinner_item, items) {
+            @Override
+            public View getView(int pos, View convertView, ViewGroup parent) {
+                TextView tv = (TextView) super.getView(pos, convertView, parent);
+                tv.setTextColor(Color.parseColor(C_TEXT));
+                tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+                return tv;
+            }
+
+            @Override
+            public View getDropDownView(int pos, View convertView, ViewGroup parent) {
+                TextView tv = (TextView) super.getDropDownView(pos, convertView, parent);
+                tv.setBackgroundColor(Color.parseColor(C_SURFACE));
+                tv.setTextColor(Color.parseColor(C_TEXT));
+                tv.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12));
+                return tv;
+            }
+        };
+        sp.setAdapter(adapter);
+        return sp;
+    }
+
+    private static void addModalButtons(final Dialog d, Context ctx, LinearLayout actions,
+                                        String primaryText, String primaryBg, String primaryTextColor,
+                                        View.OnClickListener onPrimary) {
+        Button btnCancel = makeBtn(ctx, "Cancel", C_SURFACE, C_MUTED);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        clp.setMargins(0, 0, dp(ctx, 8), 0);
+        btnCancel.setLayoutParams(clp);
+        btnCancel.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { d.dismiss(); }
+        });
+        actions.addView(btnCancel);
+
+        Button btnSave = makeBtn(ctx, primaryText, primaryBg, primaryTextColor);
+        btnSave.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.3f));
+        btnSave.setOnClickListener(onPrimary);
+        actions.addView(btnSave);
+    }
+
     public static void showCashSaleDialog(final Context ctx, final String userPhone, String lang, final Callbacks cb) {
-        LinearLayout box = new LinearLayout(ctx);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(ctx, 18), dp(ctx, 12), dp(ctx, 18), dp(ctx, 8));
+        final BrandedModal m = createBrandedModal(ctx, "CASH IN", C_ACCENT, "Record Cash Sale", "Adds directly to Cash in Drawer & Today's Sales");
+        m.body.addView(makeText(ctx, "AMOUNT (ETB) *", 11, C_MUTED, true));
+        final EditText etAmt = makeDarkInput(ctx, "e.g. 250", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        m.body.addView(etAmt);
 
-        final EditText etAmt = new EditText(ctx);
-        etAmt.setHint("Amount in ETB (e.g. 250)");
-        etAmt.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        box.addView(etAmt);
+        m.body.addView(makeText(ctx, "CUSTOMER / ITEM NOTE", 11, C_MUTED, true));
+        final EditText etNote = makeDarkInput(ctx, "Optional note (e.g. Haircut, Coffee)", InputType.TYPE_CLASS_TEXT);
+        m.body.addView(etNote);
 
-        final EditText etNote = new EditText(ctx);
-        etNote.setHint("Customer or item note (optional)");
-        box.addView(etNote);
-
-        new AlertDialog.Builder(ctx)
-                .setTitle("Record Cash Sale")
-                .setView(box)
-                .setPositiveButton("Save Sale", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        long cents = FinancialLedgerEngine.parseDecimalToCents(etAmt.getText().toString().trim());
-                        if (cents <= 0) {
-                            Toast.makeText(ctx, "Enter a valid amount", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        long now = System.currentTimeMillis();
-                        String timeStr = new SimpleDateFormat("hh:mm a", Locale.US).format(new Date(now));
-                        String ref = "CASH-" + now;
-                        String note = etNote.getText().toString().trim();
-                        LocalDatabaseHelper db = LocalDatabaseHelper.getInstance(ctx);
-                        LocalDatabaseHelper.ShiftRecord sh = db.getActiveShift(userPhone);
-                        db.insertMerchantTransaction(userPhone, "TXN-" + now, "Cash", "CREDIT",
-                                cents, 0, 0, -1, ref, now, now, timeStr,
-                                note.isEmpty() ? "Walk-in Customer" : note, "", "Cash Sale",
-                                sh != null ? sh.shiftId : "", "", false, "CONFIRMED");
-                        SyncManager.getInstance().triggerSync(ctx);
-                        Toast.makeText(ctx, "Cash sale recorded: " + FinancialLedgerEngine.formatEtb(cents), Toast.LENGTH_SHORT).show();
-                        cb.onRefreshUi();
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+        addModalButtons(m.dialog, ctx, m.actions, "Save Sale", C_ACCENT, C_PRIMARY, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                long cents = FinancialLedgerEngine.parseDecimalToCents(etAmt.getText().toString().trim());
+                if (cents <= 0) {
+                    Toast.makeText(ctx, "Enter a valid amount", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                long now = System.currentTimeMillis();
+                String timeStr = new SimpleDateFormat("hh:mm a", Locale.US).format(new Date(now));
+                String ref = "CASH-" + now;
+                String note = etNote.getText().toString().trim();
+                LocalDatabaseHelper db = LocalDatabaseHelper.getInstance(ctx);
+                LocalDatabaseHelper.ShiftRecord sh = db.getActiveShift(userPhone);
+                db.insertMerchantTransaction(userPhone, "TXN-" + now, "Cash", "CREDIT",
+                        cents, 0, 0, -1, ref, now, now, timeStr,
+                        note.isEmpty() ? "Walk-in Customer" : note, "", "Cash Sale",
+                        sh != null ? sh.shiftId : "", "", false, "CONFIRMED");
+                SyncManager.getInstance().triggerSync(ctx);
+                Toast.makeText(ctx, "Cash sale recorded: " + FinancialLedgerEngine.formatEtb(cents), Toast.LENGTH_SHORT).show();
+                m.dialog.dismiss();
+                cb.onRefreshUi();
+            }
+        });
+        m.dialog.show();
     }
 
     public static void showExpenseDialog(final Context ctx, final String userPhone, String lang, final Callbacks cb) {
-        LinearLayout box = new LinearLayout(ctx);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(ctx, 18), dp(ctx, 12), dp(ctx, 18), dp(ctx, 8));
+        final BrandedModal m = createBrandedModal(ctx, "DEBIT", C_RED, "Record Expense / Payout", "Deducted from Cash in Drawer & Net Revenue");
+        m.body.addView(makeText(ctx, "AMOUNT (ETB) *", 11, C_MUTED, true));
+        final EditText etAmt = makeDarkInput(ctx, "e.g. 500", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        m.body.addView(etAmt);
 
-        final EditText etAmt = new EditText(ctx);
-        etAmt.setHint("Expense Amount in ETB");
-        etAmt.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        box.addView(etAmt);
+        m.body.addView(makeText(ctx, "CATEGORY", 11, C_MUTED, true));
+        final EditText etCat = makeDarkInput(ctx, "e.g. Supplier, Rent, Utilities", InputType.TYPE_CLASS_TEXT);
+        m.body.addView(etCat);
 
-        final EditText etCat = new EditText(ctx);
-        etCat.setHint("Category (e.g. Supplier, Rent, Utilities)");
-        box.addView(etCat);
+        m.body.addView(makeText(ctx, "PAID TO", 11, C_MUTED, true));
+        final EditText etParty = makeDarkInput(ctx, "Supplier or recipient name", InputType.TYPE_CLASS_TEXT);
+        m.body.addView(etParty);
 
-        final EditText etParty = new EditText(ctx);
-        etParty.setHint("Paid to (Supplier / Recipient)");
-        box.addView(etParty);
-
-        new AlertDialog.Builder(ctx)
-                .setTitle("Record Expense / Payout")
-                .setView(box)
-                .setPositiveButton("Save Expense", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        long cents = FinancialLedgerEngine.parseDecimalToCents(etAmt.getText().toString().trim());
-                        if (cents <= 0) {
-                            Toast.makeText(ctx, "Enter a valid amount", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        long now = System.currentTimeMillis();
-                        String timeStr = new SimpleDateFormat("hh:mm a", Locale.US).format(new Date(now));
-                        String cat = etCat.getText().toString().trim();
-                        String party = etParty.getText().toString().trim();
-                        LocalDatabaseHelper db = LocalDatabaseHelper.getInstance(ctx);
-                        LocalDatabaseHelper.ShiftRecord sh = db.getActiveShift(userPhone);
-                        db.insertMerchantTransaction(userPhone, "EXP-" + now, "Cash", "DEBIT",
-                                cents, 0, 0, -1, "EXP-" + now, now, now, timeStr,
-                                party.isEmpty() ? "Supplier / Expense" : party, "",
-                                cat.isEmpty() ? "Expense" : cat,
-                                sh != null ? sh.shiftId : "", "", false, "CONFIRMED");
-                        SyncManager.getInstance().triggerSync(ctx);
-                        Toast.makeText(ctx, "Expense recorded: " + FinancialLedgerEngine.formatEtb(cents), Toast.LENGTH_SHORT).show();
-                        cb.onRefreshUi();
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+        addModalButtons(m.dialog, ctx, m.actions, "Save Expense", C_RED, "#FFFFFF", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                long cents = FinancialLedgerEngine.parseDecimalToCents(etAmt.getText().toString().trim());
+                if (cents <= 0) {
+                    Toast.makeText(ctx, "Enter a valid amount", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                long now = System.currentTimeMillis();
+                String timeStr = new SimpleDateFormat("hh:mm a", Locale.US).format(new Date(now));
+                String cat = etCat.getText().toString().trim();
+                String party = etParty.getText().toString().trim();
+                LocalDatabaseHelper db = LocalDatabaseHelper.getInstance(ctx);
+                LocalDatabaseHelper.ShiftRecord sh = db.getActiveShift(userPhone);
+                db.insertMerchantTransaction(userPhone, "EXP-" + now, "Cash", "DEBIT",
+                        cents, 0, 0, -1, "EXP-" + now, now, now, timeStr,
+                        party.isEmpty() ? "Supplier / Expense" : party, "",
+                        cat.isEmpty() ? "Expense" : cat,
+                        sh != null ? sh.shiftId : "", "", false, "CONFIRMED");
+                SyncManager.getInstance().triggerSync(ctx);
+                Toast.makeText(ctx, "Expense recorded: " + FinancialLedgerEngine.formatEtb(cents), Toast.LENGTH_SHORT).show();
+                m.dialog.dismiss();
+                cb.onRefreshUi();
+            }
+        });
+        m.dialog.show();
     }
 
     public static void showPasteSmsDialog(final Context ctx, String lang, final Callbacks cb) {
-        LinearLayout box = new LinearLayout(ctx);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(ctx, 18), dp(ctx, 12), dp(ctx, 18), dp(ctx, 8));
+        final BrandedModal m = createBrandedModal(ctx, "SMS", C_LIME, "Import Financial SMS", "Supports any bank or mobile wallet via Dynamic Rule Engine");
+        m.body.addView(makeText(ctx, "SENDER ID (OPTIONAL)", 11, C_MUTED, true));
+        final EditText etSender = makeDarkInput(ctx, "e.g. 127, CBE, Awash, Zemen", InputType.TYPE_CLASS_TEXT);
+        m.body.addView(etSender);
 
-        final EditText etSender = new EditText(ctx);
-        etSender.setHint("Sender ID (optional, e.g. 127, CBE, BOA)");
-        box.addView(etSender);
-
-        final EditText etBody = new EditText(ctx);
-        etBody.setHint("Paste bank or mobile money SMS here...");
+        m.body.addView(makeText(ctx, "SMS MESSAGE BODY *", 11, C_MUTED, true));
+        final EditText etBody = makeDarkInput(ctx, "Paste bank or mobile money SMS here...", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         etBody.setMinLines(4);
-        box.addView(etBody);
+        etBody.setGravity(Gravity.TOP | Gravity.START);
+        m.body.addView(etBody);
 
-        new AlertDialog.Builder(ctx)
-                .setTitle("Import Financial SMS")
-                .setView(box)
-                .setPositiveButton("Process SMS", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        String body = etBody.getText().toString().trim();
-                        String sender = etSender.getText().toString().trim();
-                        if (body.isEmpty()) return;
-                        DynamicSmsParserEngine.ProcessResult res = DynamicSmsParserEngine.processSms(
-                                ctx, sender, body, System.currentTimeMillis());
-                        if (res.type == DynamicSmsParserEngine.ResultType.INCOMING_CREDIT
-                                || res.type == DynamicSmsParserEngine.ResultType.OUTGOING_DEBIT) {
-                            Toast.makeText(ctx, res.provider + " " + res.direction + ": "
-                                    + FinancialLedgerEngine.formatEtb(res.amountCents), Toast.LENGTH_LONG).show();
-                            cb.onRefreshUi();
-                        } else if (res.type == DynamicSmsParserEngine.ResultType.DUPLICATE_TRANSACTION) {
-                            Toast.makeText(ctx, "Duplicate reference: " + res.reference, Toast.LENGTH_SHORT).show();
-                        } else {
-                            Toast.makeText(ctx, "Could not recognize financial SMS. Try adding a Custom Rule in Settings.", Toast.LENGTH_LONG).show();
-                        }
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+        addModalButtons(m.dialog, ctx, m.actions, "Process SMS", C_ACCENT, C_PRIMARY, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String body = etBody.getText().toString().trim();
+                String sender = etSender.getText().toString().trim();
+                if (body.isEmpty()) {
+                    Toast.makeText(ctx, "Paste an SMS message first", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                DynamicSmsParserEngine.ProcessResult res = DynamicSmsParserEngine.processSms(
+                        ctx, sender, body, System.currentTimeMillis());
+                if (res.type == DynamicSmsParserEngine.ResultType.INCOMING_CREDIT
+                        || res.type == DynamicSmsParserEngine.ResultType.OUTGOING_DEBIT) {
+                    Toast.makeText(ctx, res.provider + " " + res.direction + ": "
+                            + FinancialLedgerEngine.formatEtb(res.amountCents), Toast.LENGTH_LONG).show();
+                    m.dialog.dismiss();
+                    cb.onRefreshUi();
+                } else if (res.type == DynamicSmsParserEngine.ResultType.DUPLICATE_TRANSACTION) {
+                    Toast.makeText(ctx, "Duplicate reference: " + res.reference, Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(ctx, "Could not recognize financial SMS. Try adding a Custom Rule in Settings.", Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+        m.dialog.show();
     }
 
     public static void showCustomRuleDialog(final Context ctx, final Callbacks cb) {
-        LinearLayout box = new LinearLayout(ctx);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(ctx, 18), dp(ctx, 10), dp(ctx, 18), dp(ctx, 6));
+        final BrandedModal m = createBrandedModal(ctx, "RULE", C_LIME, "Add & Test Custom SMS Rule", "Extend e-Cashier for any new bank or wallet");
+        m.body.addView(makeText(ctx, "PROVIDER NAME *", 11, C_MUTED, true));
+        final EditText etProvider = makeDarkInput(ctx, "e.g. Nib Bank, Enat Bank", InputType.TYPE_CLASS_TEXT);
+        m.body.addView(etProvider);
 
-        final EditText etProvider = new EditText(ctx);
-        etProvider.setHint("Provider Name (e.g. Zemen Bank, Nib)");
-        box.addView(etProvider);
+        m.body.addView(makeText(ctx, "DIRECTION *", 11, C_MUTED, true));
+        final Spinner spDir = makeDarkSpinner(ctx, new String[]{"CREDIT", "DEBIT"});
+        m.body.addView(spDir);
 
-        final Spinner spDir = new Spinner(ctx);
-        spDir.setAdapter(new ArrayAdapter<>(ctx, android.R.layout.simple_spinner_dropdown_item, new String[]{"CREDIT", "DEBIT"}));
-        box.addView(spDir);
+        m.body.addView(makeText(ctx, "SENDER KEYWORD", 11, C_MUTED, true));
+        final EditText etSender = makeDarkInput(ctx, "e.g. NibBank", InputType.TYPE_CLASS_TEXT);
+        m.body.addView(etSender);
 
-        final EditText etSender = new EditText(ctx);
-        etSender.setHint("Sender Keyword (e.g. Zemen)");
-        box.addView(etSender);
+        m.body.addView(makeText(ctx, "BODY KEYWORD *", 11, C_MUTED, true));
+        final EditText etMust = makeDarkInput(ctx, "e.g. credited, transferred", InputType.TYPE_CLASS_TEXT);
+        m.body.addView(etMust);
 
-        final EditText etMust = new EditText(ctx);
-        etMust.setHint("Body Keyword (e.g. credited)");
-        box.addView(etMust);
-
-        final EditText etSample = new EditText(ctx);
-        etSample.setHint("Sample SMS to test (optional)");
+        m.body.addView(makeText(ctx, "SAMPLE SMS TO TEST (OPTIONAL)", 11, C_MUTED, true));
+        final EditText etSample = makeDarkInput(ctx, "Paste a sample SMS to verify extraction...", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         etSample.setMinLines(3);
-        box.addView(etSample);
+        etSample.setGravity(Gravity.TOP | Gravity.START);
+        m.body.addView(etSample);
 
-        new AlertDialog.Builder(ctx)
-                .setTitle("Add & Test Custom SMS Rule")
-                .setView(box)
-                .setPositiveButton("Save Rule", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        String prov = etProvider.getText().toString().trim();
-                        String must = etMust.getText().toString().trim();
-                        if (prov.isEmpty() || must.isEmpty()) {
-                            Toast.makeText(ctx, "Provider name and body keyword are required", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        DynamicSmsParserEngine.SmsRule rule = new DynamicSmsParserEngine.SmsRule();
-                        rule.id = "custom_" + System.currentTimeMillis();
-                        rule.provider = prov;
-                        rule.direction = spDir.getSelectedItem().toString();
-                        rule.priority = 110;
-                        if (!etSender.getText().toString().trim().isEmpty()) {
-                            rule.senderPatterns.add(etSender.getText().toString().trim());
-                        }
-                        rule.bodyMustContain.add(must);
-                        DynamicSmsParserEngine.saveCustomRule(ctx, rule);
+        addModalButtons(m.dialog, ctx, m.actions, "Save Rule", C_ACCENT, C_PRIMARY, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String prov = etProvider.getText().toString().trim();
+                String must = etMust.getText().toString().trim();
+                if (prov.isEmpty() || must.isEmpty()) {
+                    Toast.makeText(ctx, "Provider name and body keyword are required", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                DynamicSmsParserEngine.SmsRule rule = new DynamicSmsParserEngine.SmsRule();
+                rule.id = "custom_" + System.currentTimeMillis();
+                rule.provider = prov;
+                rule.direction = spDir.getSelectedItem().toString();
+                rule.priority = 110;
+                if (!etSender.getText().toString().trim().isEmpty()) {
+                    rule.senderPatterns.add(etSender.getText().toString().trim());
+                }
+                rule.bodyMustContain.add(must);
+                DynamicSmsParserEngine.saveCustomRule(ctx, rule);
 
-                        String sample = etSample.getText().toString().trim();
-                        if (!sample.isEmpty()) {
-                            DynamicSmsParserEngine.ProcessResult testRes = DynamicSmsParserEngine.parseOnly(
-                                    ctx, etSender.getText().toString().trim(), sample, System.currentTimeMillis());
-                            Toast.makeText(ctx, "Saved! Test match: " + testRes.provider + " " + FinancialLedgerEngine.formatEtb(testRes.amountCents), Toast.LENGTH_LONG).show();
-                        } else {
-                            Toast.makeText(ctx, "Custom rule saved for " + prov, Toast.LENGTH_SHORT).show();
-                        }
-                        cb.onRefreshUi();
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+                String sample = etSample.getText().toString().trim();
+                if (!sample.isEmpty()) {
+                    DynamicSmsParserEngine.ProcessResult testRes = DynamicSmsParserEngine.parseOnly(
+                            ctx, etSender.getText().toString().trim(), sample, System.currentTimeMillis());
+                    Toast.makeText(ctx, "Saved! Test match: " + testRes.provider + " " + FinancialLedgerEngine.formatEtb(testRes.amountCents), Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(ctx, "Custom rule saved for " + prov, Toast.LENGTH_SHORT).show();
+                }
+                m.dialog.dismiss();
+                cb.onRefreshUi();
+            }
+        });
+        m.dialog.show();
     }
 
     public static void showShiftDialog(final Context ctx, final String userPhone, String lang, final Callbacks cb) {
@@ -849,36 +966,36 @@ public class MerchantScreens {
         SharedPreferences sp = ctx.getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
         final String userName = sp.getString("userFullName", "Cashier");
 
-        final EditText etCash = new EditText(ctx);
-        etCash.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        etCash.setHint(active == null ? "Opening Cash in Drawer (ETB)" : "Counted Closing Cash (ETB)");
+        String sub = active == null
+                ? "Start a tracked shift for " + userName
+                : "Opened at " + new SimpleDateFormat("hh:mm a", Locale.US).format(new Date(active.openedAtMs));
+        final BrandedModal m = createBrandedModal(ctx, "SHIFT", C_LIME,
+                active == null ? "Open Cashier Shift" : "Close Cashier Shift", sub);
 
-        new AlertDialog.Builder(ctx)
-                .setTitle(active == null ? "Open Cashier Shift" : "Close Cashier Shift")
-                .setMessage(active == null
-                        ? "Start a tracked shift for " + userName + "."
-                        : "Closing shift opened at " + new SimpleDateFormat("hh:mm a", Locale.US).format(new Date(active.openedAtMs)))
-                .setView(etCash)
-                .setPositiveButton(active == null ? "Open Shift" : "Close Shift", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        long cents = FinancialLedgerEngine.parseDecimalToCents(etCash.getText().toString().trim());
-                        if (active == null) {
-                            db.openShift(userPhone, userName, cents);
-                            Toast.makeText(ctx, "Shift opened", Toast.LENGTH_SHORT).show();
-                        } else {
-                            db.closeShift(userPhone, active.shiftId, cents, "");
-                            Toast.makeText(ctx, "Shift closed", Toast.LENGTH_SHORT).show();
-                        }
-                        cb.onRefreshUi();
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+        m.body.addView(makeText(ctx, active == null ? "OPENING CASH IN DRAWER (ETB)" : "COUNTED CLOSING CASH (ETB)", 11, C_MUTED, true));
+        final EditText etCash = makeDarkInput(ctx, "e.g. 1000", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        m.body.addView(etCash);
+
+        addModalButtons(m.dialog, ctx, m.actions, active == null ? "Open Shift" : "Close Shift", C_ACCENT, C_PRIMARY, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                long cents = FinancialLedgerEngine.parseDecimalToCents(etCash.getText().toString().trim());
+                if (active == null) {
+                    db.openShift(userPhone, userName, cents);
+                    Toast.makeText(ctx, "Shift opened", Toast.LENGTH_SHORT).show();
+                } else {
+                    db.closeShift(userPhone, active.shiftId, cents, "");
+                    Toast.makeText(ctx, "Shift closed", Toast.LENGTH_SHORT).show();
+                }
+                m.dialog.dismiss();
+                cb.onRefreshUi();
+            }
+        });
+        m.dialog.show();
     }
 
     // =========================================================================
-    // UI HELPERS
+    // UI HELPERS & TRANSACTION DETAILS MODAL
     // =========================================================================
     private static View buildTransactionCard(final Context ctx, final LocalDatabaseHelper.MerchantTransactionItem item) {
         LinearLayout card = new LinearLayout(ctx);
@@ -907,23 +1024,84 @@ public class MerchantScreens {
         card.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String details = "Provider: " + item.provider
-                        + "\nDirection: " + item.direction
-                        + "\nAmount: " + FinancialLedgerEngine.formatEtb(item.amountCents)
-                        + "\nParty: " + item.counterparty
-                        + "\nReference: " + item.reference
-                        + (item.feeCents > 0 ? "\nFee: " + FinancialLedgerEngine.formatEtb(item.feeCents) : "")
-                        + (item.vatCents > 0 ? "\nVAT: " + FinancialLedgerEngine.formatEtb(item.vatCents) : "")
-                        + (item.balanceAfterCents >= 0 ? "\nBalance After: " + FinancialLedgerEngine.formatEtb(item.balanceAfterCents) : "")
-                        + (TextUtils.isEmpty(item.rawSms) ? "" : "\n\nSMS:\n" + item.rawSms);
-                new AlertDialog.Builder(ctx)
-                        .setTitle("Transaction Details")
-                        .setMessage(details)
-                        .setPositiveButton("Close", null)
-                        .show();
+                showTransactionDetailsDialog(ctx, item);
             }
         });
         return card;
+    }
+
+    private static void showTransactionDetailsDialog(Context ctx, LocalDatabaseHelper.MerchantTransactionItem item) {
+        boolean isDebit = "DEBIT".equalsIgnoreCase(item.direction);
+        String dirBadge = isDebit ? "DEBIT" : "CREDIT";
+        String dirColor = isDebit ? C_RED : C_ACCENT;
+
+        final BrandedModal m = createBrandedModal(ctx, dirBadge, dirColor, item.provider, item.timeStr + " • " + item.status);
+
+        // Hero Amount Card
+        LinearLayout amtBox = new LinearLayout(ctx);
+        amtBox.setOrientation(LinearLayout.VERTICAL);
+        amtBox.setBackground(roundedBg(ctx, C_CARD, 14, C_BORDER, 1));
+        amtBox.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12));
+        LinearLayout.LayoutParams abp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        abp.setMargins(0, 0, 0, dp(ctx, 10));
+        amtBox.setLayoutParams(abp);
+        amtBox.addView(makeText(ctx, isDebit ? "AMOUNT PAID OUT" : "AMOUNT RECEIVED", 10, C_MUTED, true));
+        String heroAmt = isDebit
+                ? FinancialLedgerEngine.formatEtb(-Math.abs(item.amountCents))
+                : FinancialLedgerEngine.formatEtb(item.amountCents);
+        amtBox.addView(makeText(ctx, heroAmt, 24, dirColor, true));
+        m.body.addView(amtBox);
+
+        // Structured Key-Value Details Card
+        LinearLayout infoCard = new LinearLayout(ctx);
+        infoCard.setOrientation(LinearLayout.VERTICAL);
+        infoCard.setBackground(roundedBg(ctx, C_SURFACE, 14, C_BORDER, 1));
+        infoCard.setPadding(dp(ctx, 14), dp(ctx, 10), dp(ctx, 14), dp(ctx, 10));
+        addKeyValueRow(ctx, infoCard, "Counterparty", item.counterparty, C_TEXT);
+        addKeyValueRow(ctx, infoCard, "Reference ID", item.reference, C_LIME);
+        addKeyValueRow(ctx, infoCard, "Category", item.category, C_TEXT);
+        if (item.feeCents > 0) {
+            addKeyValueRow(ctx, infoCard, "Service Fee", FinancialLedgerEngine.formatEtb(item.feeCents), C_AMBER);
+        }
+        if (item.vatCents > 0) {
+            addKeyValueRow(ctx, infoCard, "VAT", FinancialLedgerEngine.formatEtb(item.vatCents), C_AMBER);
+        }
+        if (item.balanceAfterCents >= 0) {
+            addKeyValueRow(ctx, infoCard, "Account Balance After", FinancialLedgerEngine.formatEtb(item.balanceAfterCents), C_ACCENT);
+        }
+        m.body.addView(infoCard);
+
+        // Optional collapsible Source SMS toggle (hidden by default)
+        if (!TextUtils.isEmpty(item.rawSms)) {
+            final TextView tvRaw = makeText(ctx, item.rawSms, 11, C_MUTED, false);
+            tvRaw.setBackground(roundedBg(ctx, C_SURFACE, 10, C_BORDER, 1));
+            tvRaw.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
+            tvRaw.setVisibility(View.GONE);
+
+            final Button btnToggleSms = makeBtn(ctx, "View Source SMS ▾", C_CARD, C_MUTED);
+            btnToggleSms.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            tlp.setMargins(0, dp(ctx, 10), 0, dp(ctx, 4));
+            btnToggleSms.setLayoutParams(tlp);
+            btnToggleSms.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    boolean show = tvRaw.getVisibility() != View.VISIBLE;
+                    tvRaw.setVisibility(show ? View.VISIBLE : View.GONE);
+                    btnToggleSms.setText(show ? "Hide Source SMS ▴" : "View Source SMS ▾");
+                }
+            });
+            m.body.addView(btnToggleSms);
+            m.body.addView(tvRaw);
+        }
+
+        Button btnClose = makeBtn(ctx, "Close", C_ACCENT, C_PRIMARY);
+        btnClose.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        btnClose.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { m.dialog.dismiss(); }
+        });
+        m.actions.addView(btnClose);
+        m.dialog.show();
     }
 
     private static void addKeyValueRow(Context ctx, LinearLayout parent, String label, String val, String valColor) {
