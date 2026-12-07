@@ -717,6 +717,30 @@ public class SupabaseClient {
         }
     }
 
+    public ApiResponse pushSmsRule(Context context, String ruleJsonPayload) {
+        if (!ensureAuthenticated(context)) {
+            return new ApiResponse(401, null, false, "Unauthorized");
+        }
+        try {
+            URL url = new URL(getBaseUrl(context) + "/sync/sms-rules");
+            return executeHttp(url, "POST", ruleJsonPayload, getAccessToken(context));
+        } catch (Exception e) {
+            return new ApiResponse(0, null, false, e.getMessage());
+        }
+    }
+
+    public ApiResponse fetchSmsRules(Context context) {
+        if (!ensureAuthenticated(context)) {
+            return new ApiResponse(401, null, false, "Unauthorized");
+        }
+        try {
+            URL url = new URL(getBaseUrl(context) + "/sync/sms-rules");
+            return executeHttp(url, "GET", null, getAccessToken(context));
+        } catch (Exception e) {
+            return new ApiResponse(0, null, false, e.getMessage());
+        }
+    }
+
     public ApiResponse pullCloudHistory(Context context) {
         if (!ensureAuthenticated(context)) {
             return new ApiResponse(401, null, false, "Unauthorized: Authentication required");

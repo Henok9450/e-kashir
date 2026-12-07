@@ -735,14 +735,67 @@ export class SyncService {
         `SELECT rule_json FROM ekashir.sms_rules WHERE enabled = true ORDER BY priority DESC`,
       );
       return {
-        version: '2026.12.04',
+        version: '2026.12.07',
         rules: rows.map((r) => r.rule_json),
       };
     } catch {
       return {
-        version: '2026.12.04',
+        version: '2026.12.07',
         rules: [],
       };
+    }
+  }
+
+  /**
+   * Stores a sanitized learned SMS parsing rule template (never stores raw SMS or PII).
+   */
+  async upsertSharedSmsRule(rawBody: any) {
+    const provider = String(rawBody?.provider || '').trim();
+    const direction = String(rawBody?.direction || '').toUpperCase().trim();
+    if (!provider || (direction !== 'CREDIT' && direction !== 'DEBIT')) {
+      return { ok: false, reason: 'Invalid rule metadata' };
+    }
+
+    const id = String(rawBody?.id || `learned_${provider.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${direction.toLowerCase()}`).slice(0, 100);
+    const priority = Math.min(79, Math.max(10, Number(rawBody?.priority) || 75));
+
+    // Strictly whitelist only structural rule fields (never raw_sms, amounts, or names)
+    const sanitizedRule = {
+      id,
+      provider,
+      direction,
+      priority,
+      sender_patterns: Array.isArray(rawBody?.sender_patterns) ? rawBody.sender_patterns.slice(0, 5) : [],
+      body_must_contain: Array.isArray(rawBody?.body_must_contain) ? rawBody.body_must_contain.slice(0, 5) : [],
+      body_must_not_contain: Array.isArray(rawBody?.body_must_not_contain) ? rawBody.body_must_not_contain.slice(0, 5) : ['otp'],
+      amount_regex: typeof rawBody?.amount_regex === 'string' ? rawBody.amount_regex : '',
+      reference_regex: typeof rawBody?.reference_regex === 'string' ? rawBody.reference_regex : '',
+      counterparty_regex: typeof rawBody?.counterparty_regex === 'string' ? rawBody.counterparty_regex : '',
+      fee_regex: typeof rawBody?.fee_regex === 'string' ? rawBody.fee_regex : '',
+      vat_regex: typeof rawBody?.vat_regex === 'string' ? rawBody.vat_regex : '',
+      balance_regex: typeof rawBody?.balance_regex === 'string' ? rawBody.balance_regex : '',
+      is_custom: false,
+      enabled: true,
+    };
+
+    try {
+      await this.prisma.$executeRawUnsafe(
+        `INSERT INTO ekashir.sms_rules (id, provider, direction, priority, rule_json, is_custom, enabled, updated_at)
+         VALUES ($1, $2, $3, $4, $5::jsonb, false, true, NOW())
+         ON CONFLICT (id) DO UPDATE SET
+           rule_json = EXCLUDED.rule_json,
+           priority = EXCLUDED.priority,
+           updated_at = NOW()`,
+        id,
+        provider,
+        direction,
+        priority,
+        JSON.stringify(sanitizedRule),
+      );
+      return { ok: true, id };
+    } catch (err: any) {
+      this.logger.warn(`Failed to store shared sms_rule ${id}: ${err?.message}`);
+      return { ok: false };
     }
   }
 }

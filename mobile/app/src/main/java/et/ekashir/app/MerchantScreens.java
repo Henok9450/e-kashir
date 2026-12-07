@@ -659,8 +659,23 @@ public class MerchantScreens {
         profCard.addView(btnSaveProfile);
         container.addView(profCard);
 
-        // Custom SMS Rule Builder Section
-        container.addView(makeText(ctx, "DYNAMIC SMS PARSING RULES", 13, C_TEXT, true));
+        // Clean SME Auto-Detection Status Card (Zero-Config)
+        LinearLayout autoCard = new LinearLayout(ctx);
+        autoCard.setOrientation(LinearLayout.VERTICAL);
+        autoCard.setBackground(roundedBg(ctx, C_SURFACE, 14, "#1B5E43", 1));
+        autoCard.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12));
+        LinearLayout.LayoutParams acLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        acLp.setMargins(0, dp(ctx, 4), 0, dp(ctx, 10));
+        autoCard.setLayoutParams(acLp);
+        autoCard.addView(makeText(ctx, "● Automatic Bank & Wallet Detection Active", 12, C_ACCENT, true));
+        autoCard.addView(makeText(ctx, "Supports all Ethiopian banks & mobile wallets automatically. New bank formats are learned and shared safely without exposing your SMS.", 11, C_MUTED, false));
+        container.addView(autoCard);
+
+        // Collapsed Advanced Section (Hidden from everyday SMEs by default)
+        final LinearLayout advBox = new LinearLayout(ctx);
+        advBox.setOrientation(LinearLayout.VERTICAL);
+        advBox.setVisibility(View.GONE);
+
         Button btnAddRule = makeBtn(ctx, "+ Add & Test Custom SMS Rule", C_CARD, C_LIME);
         LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rLp.setMargins(0, dp(ctx, 8), 0, dp(ctx, 10));
@@ -671,10 +686,10 @@ public class MerchantScreens {
                 showCustomRuleDialog(ctx, cb);
             }
         });
-        container.addView(btnAddRule);
+        advBox.addView(btnAddRule);
 
         List<DynamicSmsParserEngine.SmsRule> rules = DynamicSmsParserEngine.getActiveRules(ctx);
-        container.addView(makeText(ctx, "Active Rules (" + rules.size() + " loaded from JSON Registry + Custom)", 11, C_MUTED, false));
+        advBox.addView(makeText(ctx, "Active Rules (" + rules.size() + " loaded)", 11, C_MUTED, false));
         for (DynamicSmsParserEngine.SmsRule r : rules) {
             LinearLayout row = new LinearLayout(ctx);
             row.setOrientation(LinearLayout.HORIZONTAL);
@@ -687,8 +702,21 @@ public class MerchantScreens {
             tv.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             row.addView(tv);
             row.addView(makeText(ctx, "P" + r.priority, 11, C_MUTED, false));
-            container.addView(row);
+            advBox.addView(row);
         }
+
+        final Button btnAdv = makeBtn(ctx, "Advanced: SMS Rules & Custom Teach ▾", C_CARD, C_MUTED);
+        btnAdv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        btnAdv.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean show = advBox.getVisibility() != View.VISIBLE;
+                advBox.setVisibility(show ? View.VISIBLE : View.GONE);
+                btnAdv.setText(show ? "Hide Advanced SMS Rules ▴" : "Advanced: SMS Rules & Custom Teach ▾");
+            }
+        });
+        container.addView(btnAdv);
+        container.addView(advBox);
     }
 
     // =========================================================================

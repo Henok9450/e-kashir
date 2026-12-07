@@ -107,6 +107,7 @@ public class SyncManager {
         // Fetch batch of pending items from local SQLite queue
         List<LocalDatabaseHelper.SyncQueueItem> pendingItems = db.getPendingSyncQueue(50);
         if (pendingItems.isEmpty()) {
+            pullRemoteSmsRules(context, client);
             notifyStatus(context, null);
             return;
         }
@@ -141,6 +142,12 @@ public class SyncManager {
                     } else if ("PROFILE".equals(item.entityType)) {
                         profileObj = payload;
                         batchQueue.add(item);
+                    } else if ("SMS_RULE".equals(item.entityType)) {
+                        // Share sanitized rule template only (no raw SMS)
+                        SupabaseClient.ApiResponse ruleResp = client.pushSmsRule(context, item.payload);
+                        if (ruleResp.isSuccess) {
+                            db.markSyncQueueItemSuccess(item.id);
+                        }
                     }
                 } catch (Exception ignored) {
                     db.markSyncQueueItemFailed(item.id, "Malformed JSON payload");
@@ -148,6 +155,7 @@ public class SyncManager {
             }
 
             if (batchQueue.isEmpty()) {
+                pullRemoteSmsRules(context, client);
                 notifyStatus(context, null);
                 return;
             }
@@ -188,8 +196,23 @@ public class SyncManager {
             }
         }
 
+        pullRemoteSmsRules(context, client);
+
         int remainingPending = db.getPendingSyncCount();
         notifyStatus(context, remainingPending > 0 ? (remainingPending + " records pending") : null);
+    }
+
+    private void pullRemoteSmsRules(Context context, SupabaseClient client) {
+        try {
+            SupabaseClient.ApiResponse rulesResp = client.fetchSmsRules(context);
+            if (rulesResp.isSuccess && rulesResp.body != null) {
+                JSONObject json = new JSONObject(rulesResp.body);
+                JSONArray rules = json.optJSONArray("rules");
+                if (rules != null && rules.length() > 0) {
+                    DynamicSmsParserEngine.upsertRemoteRules(context, rules);
+                }
+            }
+        } catch (Exception ignored) {}
     }
 
     /**

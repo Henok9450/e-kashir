@@ -318,6 +318,10 @@ public class DynamicSmsParserEngine {
                 "CONFIRMED"
         );
 
+        if ("generic_fallback".equals(parsed.matchedRuleId)) {
+            learnAndQueueSanitizedRule(appCtx, userPhone, sender, rawText, parsed);
+        }
+
         SyncManager.getInstance().triggerSync(appCtx);
 
         if (parsed.type == ResultType.INCOMING_CREDIT) {
@@ -496,6 +500,38 @@ public class DynamicSmsParserEngine {
             return "Staff & Wages";
         }
         return "Transfer Out";
+    }
+
+    private static void learnAndQueueSanitizedRule(Context ctx, String userPhone, String sender, String rawText, ProcessResult parsed) {
+        if (TextUtils.isEmpty(parsed.provider) || "Digital Bank".equalsIgnoreCase(parsed.provider) || "Unknown".equalsIgnoreCase(parsed.provider)) {
+            return;
+        }
+        String slug = parsed.provider.toLowerCase(Locale.US).replaceAll("[^a-z0-9]+", "_");
+        String dirLower = parsed.direction.toLowerCase(Locale.US);
+
+        SmsRule learned = new SmsRule();
+        learned.id = "learned_" + slug + "_" + dirLower;
+        learned.provider = parsed.provider;
+        learned.direction = parsed.direction;
+        learned.priority = 75;
+        learned.isCustom = false;
+        learned.enabled = true;
+
+        if (!TextUtils.isEmpty(sender) && (!sender.trim().matches("^[+\\d\\s-]+$") || sender.trim().length() <= 5)) {
+            learned.senderPatterns.add(sender.trim());
+        }
+        learned.bodyMustContain.add(parsed.provider.toLowerCase(Locale.US));
+        learned.bodyMustContain.add("DEBIT".equals(parsed.direction)
+                ? "debited|debit|transferred|transfer|paid|sent|withdrawn|deducted"
+                : "credited|credit|received|deposited");
+        learned.bodyMustNotContain.add("otp");
+
+        LocalDatabaseHelper db = LocalDatabaseHelper.getInstance(ctx);
+        String ruleJson = learned.toJson().toString();
+        db.saveSmsRule(learned.id, learned.provider, learned.direction, learned.priority, ruleJson, false, true);
+        reloadRules(ctx);
+        // Share ONLY the sanitized structural rule template (never raw SMS or PII)
+        db.enqueueSyncItem(userPhone, "SMS_RULE", learned.id, ruleJson);
     }
 
     private static String getAddisDateStr(long tsMs) {

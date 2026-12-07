@@ -56,9 +56,17 @@ export class SyncController {
 
   @Get('sms-rules')
   @ApiOperation({
-    summary: 'Fetch dynamic SMS parsing rules registry for e-Cashier mobile app',
+    summary: 'Fetch shared dynamic SMS parsing rules registry (rules only, zero SMS data)',
   })
   async getSmsRules() {
     return this.syncService.getSmsRules();
+  }
+
+  @Post('sms-rules')
+  @ApiOperation({
+    summary: 'Share a sanitized learned SMS parsing rule template across devices (no raw SMS or PII)',
+  })
+  async shareSmsRule(@Body() body: any) {
+    return this.syncService.upsertSharedSmsRule(body);
   }
 }
