@@ -9,9 +9,9 @@ import {
 } from 'class-validator';
 
 export enum UserRoleDto {
-  INDIVIDUAL_DRIVER = 'INDIVIDUAL_DRIVER',
+  MERCHANT = 'MERCHANT',
   FLEET_DRIVER = 'FLEET_DRIVER',
-  FLEET_OWNER = 'FLEET_OWNER',
+  SHOP_OWNER = 'SHOP_OWNER',
   ADMIN = 'ADMIN',
 }
 

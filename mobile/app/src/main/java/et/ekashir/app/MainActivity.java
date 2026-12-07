@@ -191,7 +191,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     // Driver Identity
     private String userFullName = "";
     private String userPhone = "";
-    private String userRole = "INDIVIDUAL_DRIVER";
+    private String userRole = "MERCHANT";
     private String userLanguage = "AM";
     private String userVehiclePlate = "";
     private String userVehicleModel = "";
@@ -398,7 +398,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     public void clearUserSessionInMemory() {
         userFullName = "";
         userPhone = "";
-        userRole = "INDIVIDUAL_DRIVER";
+        userRole = "MERCHANT";
         userVehiclePlate = "";
         userVehicleModel = "";
         userLicense = "";
@@ -428,7 +428,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     public void seedOfflineDemoData() {
         userFullName = "Abebe Bikila";
         userPhone = "0911223344";
-        userRole = "INDIVIDUAL_DRIVER";
+        userRole = "MERCHANT";
         userLanguage = "EN";
         userVehiclePlate = "03-A44556";
         userVehicleModel = "Toyota HiAce (Code-3 Minibus)";
@@ -1181,7 +1181,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         if (isUserRegistered && userPhoneVerified) {
             userFullName = sp.getString("userFullName", "Registered Driver");
             userPhone = sp.getString("userPhone", "");
-            userRole = sp.getString("userRole", "INDIVIDUAL_DRIVER");
+            userRole = sp.getString("userRole", "MERCHANT");
             userLanguage = sp.getString("userLanguage", "AM");
             userVehiclePlate = sp.getString("userVehiclePlate", "ET-PLATE");
             userVehicleModel = sp.getString("userVehicleModel", "Minibus");

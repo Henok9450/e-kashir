@@ -32,7 +32,7 @@ async function main() {
       fullName: 'Dawit Kebede',
       email: 'dawit@boletaxi.et',
       passwordHash,
-      role: 'FLEET_OWNER',
+      role: 'SHOP_OWNER',
       preferredLanguage: 'EN',
     },
   });
@@ -62,7 +62,7 @@ async function main() {
       fullName: 'Abebe Bikila',
       email: 'abebe@e-Cashier.et',
       passwordHash,
-      role: 'INDIVIDUAL_DRIVER',
+      role: 'MERCHANT',
       preferredLanguage: 'EN',
       driverProfile: {
         create: {

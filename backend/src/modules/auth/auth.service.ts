@@ -237,7 +237,7 @@ export class AuthService {
           passwordHash: passwordHash,
           pinHash: pinHash,
           failedPinAttempts: 0,
-          role: 'INDIVIDUAL_DRIVER',
+          role: 'MERCHANT',
           driverType: dto.driverType || 'TAXI_DRIVER',
           preferredLanguage: (dto.preferredLanguage as any) || 'EN',
           accountStatus: 'ACTIVE',
