@@ -811,6 +811,30 @@ public class SupabaseClient {
         }
     }
 
+    public ApiResponse expectRelayPayment(Context context, long amountCents) {
+        if (!ensureAuthenticated(context)) return new ApiResponse(401, null, false, "Unauthorized");
+        try {
+            JSONObject body = new JSONObject();
+            body.put("amountCents", amountCents);
+            URL url = new URL(getBaseUrl(context) + "/relay/expect");
+            return executeHttp(url, "POST", body.toString(), getAccessToken(context));
+        } catch (Exception e) {
+            return new ApiResponse(0, null, false, e.getMessage());
+        }
+    }
+
+    public ApiResponse claimRelayPayment(Context context, String eventId) {
+        if (!ensureAuthenticated(context)) return new ApiResponse(401, null, false, "Unauthorized");
+        try {
+            JSONObject body = new JSONObject();
+            body.put("eventId", eventId);
+            URL url = new URL(getBaseUrl(context) + "/relay/claim");
+            return executeHttp(url, "POST", body.toString(), getAccessToken(context));
+        } catch (Exception e) {
+            return new ApiResponse(0, null, false, e.getMessage());
+        }
+    }
+
     public ApiResponse pullCloudHistory(Context context) {
         if (!ensureAuthenticated(context)) {
             return new ApiResponse(401, null, false, "Unauthorized: Authentication required");

@@ -217,6 +217,137 @@ public class MerchantScreens {
                     12, C_ACCENT, true);
                 relayBar.addView(tvLive);
                 container.addView(relayBar);
+
+                // Expecting Payment Bar (Multi-Cashier Smart Auto-Routing)
+                LinearLayout expectCard = new LinearLayout(ctx);
+                expectCard.setOrientation(LinearLayout.VERTICAL);
+                expectCard.setBackground(roundedBg(ctx, C_CARD, 14, C_BORDER, 1));
+                expectCard.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12));
+                LinearLayout.LayoutParams expLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                expLp.setMargins(0, 0, 0, dp(ctx, 10));
+                expectCard.setLayoutParams(expLp);
+
+                long expectingCents = relayMgr.getExpectingAmountCents();
+                if (expectingCents > 0) {
+                    expectCard.addView(makeText(ctx,
+                        "⏳ Expecting " + FinancialLedgerEngine.formatEtb(expectingCents) + " — next matching payment routes directly to you",
+                        12, C_AMBER, true));
+                } else {
+                    expectCard.addView(makeText(ctx, "Expecting Customer Payment (Optional)", 12, C_TEXT, true));
+                }
+
+                LinearLayout expectRow = new LinearLayout(ctx);
+                expectRow.setOrientation(LinearLayout.HORIZONTAL);
+                expectRow.setGravity(Gravity.CENTER_VERTICAL);
+                LinearLayout.LayoutParams erp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                erp.setMargins(0, dp(ctx, 8), 0, 0);
+                expectRow.setLayoutParams(erp);
+
+                final EditText etExpect = new EditText(ctx);
+                etExpect.setHint("Amount (ETB)");
+                etExpect.setHintTextColor(Color.parseColor(C_MUTED));
+                etExpect.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+                etExpect.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+                etExpect.setTextColor(Color.parseColor(C_TEXT));
+                etExpect.setPadding(dp(ctx, 10), dp(ctx, 8), dp(ctx, 10), dp(ctx, 8));
+                etExpect.setBackground(roundedBg(ctx, C_SURFACE, 8, C_BORDER, 1));
+                LinearLayout.LayoutParams etp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                etp.setMargins(0, 0, dp(ctx, 8), 0);
+                etExpect.setLayoutParams(etp);
+                expectRow.addView(etExpect);
+
+                final Button btnExpect = makeBtn(ctx, "Expect", C_ACCENT, C_PRIMARY);
+                btnExpect.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+                btnExpect.setPadding(dp(ctx, 14), dp(ctx, 8), dp(ctx, 14), dp(ctx, 8));
+                btnExpect.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        String raw = etExpect.getText().toString().trim();
+                        double val = 0;
+                        try { val = Double.parseDouble(raw); } catch (Exception ignored) {}
+                        if (val <= 0) {
+                            Toast.makeText(ctx, "Enter amount in ETB", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        long cents = Math.round(val * 100.0);
+                        btnExpect.setEnabled(false);
+                        btnExpect.setText("...");
+                        relayMgr.expectPaymentAsync(ctx, cents, new RelayManager.ActionCallback() {
+                            @Override public void onResult(boolean ok, String message) {
+                                btnExpect.setEnabled(true);
+                                btnExpect.setText("Expect");
+                                Toast.makeText(ctx, message, Toast.LENGTH_SHORT).show();
+                                if (ok) cb.onRefreshUi();
+                            }
+                        });
+                    }
+                });
+                expectRow.addView(btnExpect);
+                expectCard.addView(expectRow);
+                container.addView(expectCard);
+
+                // Shared Unclaimed Shop Payments Queue (1-Tap Atomic Claim)
+                java.util.List<RelayManager.UnclaimedPayment> unclaimed = relayMgr.getUnclaimedPayments();
+                if (!unclaimed.isEmpty()) {
+                    LinearLayout unclaimedCard = new LinearLayout(ctx);
+                    unclaimedCard.setOrientation(LinearLayout.VERTICAL);
+                    unclaimedCard.setBackground(roundedBg(ctx, "#1E293B", 14, C_AMBER, 1));
+                    unclaimedCard.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12));
+                    LinearLayout.LayoutParams ucp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    ucp.setMargins(0, 0, 0, dp(ctx, 10));
+                    unclaimedCard.setLayoutParams(ucp);
+
+                    unclaimedCard.addView(makeText(ctx,
+                        "Unclaimed Shop Payments (" + unclaimed.size() + ")",
+                        13, C_AMBER, true));
+                    unclaimedCard.addView(makeText(ctx,
+                        "Tap Claim on your customer's transfer so it's added to your shift only.",
+                        11, C_MUTED, false));
+
+                    for (final RelayManager.UnclaimedPayment item : unclaimed) {
+                        LinearLayout row = new LinearLayout(ctx);
+                        row.setOrientation(LinearLayout.HORIZONTAL);
+                        row.setGravity(Gravity.CENTER_VERTICAL);
+                        row.setBackground(roundedBg(ctx, C_SURFACE, 10, C_BORDER, 1));
+                        row.setPadding(dp(ctx, 10), dp(ctx, 8), dp(ctx, 10), dp(ctx, 8));
+                        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                        rp.setMargins(0, dp(ctx, 8), 0, 0);
+                        row.setLayoutParams(rp);
+
+                        LinearLayout info = new LinearLayout(ctx);
+                        info.setOrientation(LinearLayout.VERTICAL);
+                        info.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                        info.addView(makeText(ctx,
+                            FinancialLedgerEngine.formatEtb(item.amountCents) + " · " + item.counterparty,
+                            13, C_TEXT, true));
+                        info.addView(makeText(ctx,
+                            item.provider + " · Ref: " + item.reference,
+                            11, C_MUTED, false));
+                        row.addView(info);
+
+                        final Button btnClaim = makeBtn(ctx, "Claim", C_ACCENT, C_PRIMARY);
+                        btnClaim.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+                        btnClaim.setPadding(dp(ctx, 12), dp(ctx, 6), dp(ctx, 12), dp(ctx, 6));
+                        btnClaim.setOnClickListener(new View.OnClickListener() {
+                            @Override public void onClick(View v) {
+                                btnClaim.setEnabled(false);
+                                btnClaim.setText("...");
+                                relayMgr.claimPaymentAsync(ctx, item.id, new RelayManager.ActionCallback() {
+                                    @Override public void onResult(boolean ok, String message) {
+                                        Toast.makeText(ctx, message, Toast.LENGTH_SHORT).show();
+                                        cb.onRefreshUi();
+                                    }
+                                });
+                            }
+                        });
+                        row.addView(btnClaim);
+                        unclaimedCard.addView(row);
+                    }
+                    container.addView(unclaimedCard);
+                }
             }
         }
 

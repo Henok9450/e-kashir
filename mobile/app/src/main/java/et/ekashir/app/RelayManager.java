@@ -31,6 +31,20 @@ public class RelayManager {
     public interface RelayListener {
         void onRelayPaymentArrived(String provider, long amountCents, String counterparty);
         void onRelayRetracted(String reference);
+        void onUnclaimedUpdated();
+    }
+
+    public interface ActionCallback {
+        void onResult(boolean ok, String message);
+    }
+
+    public static class UnclaimedPayment {
+        public String id;
+        public String provider;
+        public long amountCents;
+        public String counterparty;
+        public String reference;
+        public long eventTimestampMs;
     }
 
     private static final String PREF = "e-CashierPrefs";
@@ -48,6 +62,9 @@ public class RelayManager {
     private boolean isPolling = false;
     private RelayListener listener;
     private Runnable pollRunnable;
+    private final java.util.List<UnclaimedPayment> unclaimedList = new java.util.ArrayList<>();
+    private long expectingAmountCents = 0L;
+    private long expectingExpiresAtMs = 0L;
 
     public static synchronized RelayManager getInstance() {
         if (sInstance == null) {
@@ -204,10 +221,147 @@ public class RelayManager {
         }
     }
 
-    private void pollOnce(final Context appCtx) {
+    public synchronized java.util.List<UnclaimedPayment> getUnclaimedPayments() {
+        return new java.util.ArrayList<>(unclaimedList);
+    }
+
+    public synchronized long getExpectingAmountCents() {
+        if (System.currentTimeMillis() > expectingExpiresAtMs) {
+            expectingAmountCents = 0L;
+            expectingExpiresAtMs = 0L;
+        }
+        return expectingAmountCents;
+    }
+
+    public synchronized long getExpectingExpiresAtMs() {
+        return expectingExpiresAtMs;
+    }
+
+    public void expectPaymentAsync(final Context ctx, final long amountCents, final ActionCallback cb) {
+        final Context appCtx = ctx.getApplicationContext();
+        EXECUTOR.execute(new Runnable() {
+            @Override
+            public void run() {
+                final SupabaseClient.ApiResponse res = SupabaseClient.getInstance().expectRelayPayment(appCtx, amountCents);
+                if (res.isSuccess && !TextUtils.isEmpty(res.body)) {
+                    try {
+                        JSONObject obj = new JSONObject(res.body);
+                        synchronized (RelayManager.this) {
+                            expectingAmountCents = amountCents;
+                            expectingExpiresAtMs = obj.optLong("expiresAtMs", System.currentTimeMillis() + 300000L);
+                        }
+                        if (cb != null) MAIN.post(new Runnable() {
+                            @Override public void run() { cb.onResult(true, "Expecting payment"); }
+                        });
+                        return;
+                    } catch (Exception ignored) {}
+                }
+                final String msg = res.errorMessage != null ? res.errorMessage : "Could not register expected payment";
+                if (cb != null) MAIN.post(new Runnable() {
+                    @Override public void run() { cb.onResult(false, msg); }
+                });
+            }
+        });
+    }
+
+    public void claimPaymentAsync(final Context ctx, final String eventId, final ActionCallback cb) {
+        final Context appCtx = ctx.getApplicationContext();
+        EXECUTOR.execute(new Runnable() {
+            @Override
+            public void run() {
+                final SupabaseClient.ApiResponse res = SupabaseClient.getInstance().claimRelayPayment(appCtx, eventId);
+                if (res.isSuccess && !TextUtils.isEmpty(res.body)) {
+                    try {
+                        JSONObject obj = new JSONObject(res.body);
+                        boolean claimed = obj.optBoolean("claimed", false);
+                        if (claimed) {
+                            JSONObject ev = obj.optJSONObject("event");
+                            if (ev != null) {
+                                recordConfirmedRelayPayment(appCtx, ev);
+                            }
+                            synchronized (RelayManager.this) {
+                                for (int i = unclaimedList.size() - 1; i >= 0; i--) {
+                                    if (eventId.equals(unclaimedList.get(i).id)) {
+                                        unclaimedList.remove(i);
+                                    }
+                                }
+                            }
+                            if (cb != null) MAIN.post(new Runnable() {
+                                @Override public void run() { cb.onResult(true, "Payment claimed to your register!"); }
+                            });
+                            return;
+                        } else {
+                            final String msg = obj.optString("message", "Already claimed by another cashier");
+                            synchronized (RelayManager.this) {
+                                for (int i = unclaimedList.size() - 1; i >= 0; i--) {
+                                    if (eventId.equals(unclaimedList.get(i).id)) {
+                                        unclaimedList.remove(i);
+                                    }
+                                }
+                            }
+                            if (cb != null) MAIN.post(new Runnable() {
+                                @Override public void run() { cb.onResult(false, msg); }
+                            });
+                            return;
+                        }
+                    } catch (Exception ignored) {}
+                }
+                final String err = res.errorMessage != null ? res.errorMessage : "Claim failed";
+                if (cb != null) MAIN.post(new Runnable() {
+                    @Override public void run() { cb.onResult(false, err); }
+                });
+            }
+        });
+    }
+
+    private void recordConfirmedRelayPayment(Context appCtx, JSONObject ev) {
         SharedPreferences sp = appCtx.getSharedPreferences(PREF, Context.MODE_PRIVATE);
         String userPhone = sp.getString("userPhone", "");
         String userLang = sp.getString("userLanguage", "AM");
+        if (TextUtils.isEmpty(userPhone)) return;
+
+        LocalDatabaseHelper db = LocalDatabaseHelper.getInstance(appCtx);
+        final String ref = ev.optString("reference", "");
+        if (TextUtils.isEmpty(ref) || db.isReferenceProcessed(ref)) return;
+
+        final String provider = ev.optString("provider", "Digital");
+        final long amountCents = ev.optLong("amountCents", 0L);
+        final String counterparty = ev.optString("counterparty", "Customer");
+        long eventTs = ev.optLong("eventTimestampMs", System.currentTimeMillis());
+        if (amountCents <= 0) return;
+
+        String timeStr = new SimpleDateFormat("hh:mm a", Locale.US).format(new Date(eventTs));
+        LocalDatabaseHelper.ShiftRecord activeShift = db.getActiveShift(userPhone);
+        String shiftId = activeShift != null ? activeShift.shiftId : ("RELAY-" + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(eventTs)));
+        String txnId = "RLY-" + System.currentTimeMillis();
+
+        db.insertMerchantTransaction(
+                userPhone, txnId, provider, "CREDIT",
+                amountCents, 0L, 0L, -1L,
+                ref, System.currentTimeMillis(), eventTs, timeStr,
+                counterparty, "", "Relayed Sale", shiftId,
+                "", true, "CONFIRMED"
+        );
+
+        try {
+            Vibrator v = (Vibrator) appCtx.getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null) v.vibrate(250);
+        } catch (Exception ignored) {}
+
+        VoiceAnnouncementManager.getInstance(appCtx).enqueuePaymentAnnouncement(
+                ref, amountCents, counterparty, provider, true, userLang
+        );
+
+        if (listener != null) {
+            MAIN.post(new Runnable() {
+                @Override public void run() { listener.onRelayPaymentArrived(provider, amountCents, counterparty); }
+            });
+        }
+    }
+
+    private void pollOnce(final Context appCtx) {
+        SharedPreferences sp = appCtx.getSharedPreferences(PREF, Context.MODE_PRIVATE);
+        String userPhone = sp.getString("userPhone", "");
         if (TextUtils.isEmpty(userPhone)) return;
 
         long sinceMs = sp.getLong(KEY_LAST_RELAY_MS, 0L);
@@ -216,6 +370,48 @@ public class RelayManager {
 
         try {
             JSONObject json = new JSONObject(resp.body);
+
+            // Sync shared Unclaimed Shop Payments queue
+            JSONArray unclaimedArr = json.optJSONArray("unclaimed");
+            boolean unclaimedChanged = false;
+            java.util.List<UnclaimedPayment> nextUnclaimed = new java.util.ArrayList<>();
+            if (unclaimedArr != null) {
+                for (int i = 0; i < unclaimedArr.length(); i++) {
+                    JSONObject u = unclaimedArr.getJSONObject(i);
+                    UnclaimedPayment item = new UnclaimedPayment();
+                    item.id = u.optString("id", "");
+                    item.provider = u.optString("provider", "Digital");
+                    item.amountCents = u.optLong("amountCents", 0L);
+                    item.counterparty = u.optString("counterparty", "Customer");
+                    item.reference = u.optString("reference", "");
+                    item.eventTimestampMs = u.optLong("eventTimestampMs", System.currentTimeMillis());
+                    if (!TextUtils.isEmpty(item.id) && item.amountCents > 0) {
+                        nextUnclaimed.add(item);
+                    }
+                }
+            }
+            synchronized (this) {
+                if (nextUnclaimed.size() != unclaimedList.size()) {
+                    unclaimedChanged = true;
+                } else {
+                    for (int i = 0; i < nextUnclaimed.size(); i++) {
+                        if (!nextUnclaimed.get(i).id.equals(unclaimedList.get(i).id)) {
+                            unclaimedChanged = true;
+                            break;
+                        }
+                    }
+                }
+                if (unclaimedChanged) {
+                    unclaimedList.clear();
+                    unclaimedList.addAll(nextUnclaimed);
+                }
+            }
+            if (unclaimedChanged && listener != null) {
+                MAIN.post(new Runnable() {
+                    @Override public void run() { listener.onUnclaimedUpdated(); }
+                });
+            }
+
             JSONArray events = json.optJSONArray("events");
             if (events == null || events.length() == 0) return;
 
@@ -239,40 +435,16 @@ public class RelayManager {
                     continue;
                 }
 
-                if (TextUtils.isEmpty(ref) || db.isReferenceProcessed(ref)) continue;
-
-                final String provider = ev.optString("provider", "Digital");
-                final long amountCents = ev.optLong("amountCents", 0L);
-                final String counterparty = ev.optString("counterparty", "Customer");
-                long eventTs = ev.optLong("eventTimestampMs", System.currentTimeMillis());
-                if (amountCents <= 0) continue;
-
-                String timeStr = new SimpleDateFormat("hh:mm a", Locale.US).format(new Date(eventTs));
-                LocalDatabaseHelper.ShiftRecord activeShift = db.getActiveShift(userPhone);
-                String shiftId = activeShift != null ? activeShift.shiftId : ("RELAY-" + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(eventTs)));
-                String txnId = "RLY-" + System.currentTimeMillis() + "-" + i;
-
-                db.insertMerchantTransaction(
-                        userPhone, txnId, provider, "CREDIT",
-                        amountCents, 0L, 0L, -1L,
-                        ref, System.currentTimeMillis(), eventTs, timeStr,
-                        counterparty, "", "Relayed Sale", shiftId,
-                        "", true, "CONFIRMED"
-                );
-
-                try {
-                    Vibrator v = (Vibrator) appCtx.getSystemService(Context.VIBRATOR_SERVICE);
-                    if (v != null) v.vibrate(250);
-                } catch (Exception ignored) {}
-
-                VoiceAnnouncementManager.getInstance(appCtx).enqueuePaymentAnnouncement(
-                        ref, amountCents, counterparty, provider, true, userLang
-                );
-
-                if (listener != null) {
-                    MAIN.post(new Runnable() {
-                        @Override public void run() { listener.onRelayPaymentArrived(provider, amountCents, counterparty); }
-                    });
+                String claimStatus = ev.optString("claimStatus", "UNCLAIMED");
+                boolean isMine = ev.optBoolean("isMine", false);
+                if ("AUTO_MATCHED".equals(claimStatus) || ("CLAIMED".equals(claimStatus) && isMine)) {
+                    if ("AUTO_MATCHED".equals(claimStatus)) {
+                        synchronized (this) {
+                            expectingAmountCents = 0L;
+                            expectingExpiresAtMs = 0L;
+                        }
+                    }
+                    recordConfirmedRelayPayment(appCtx, ev);
                 }
             }
 

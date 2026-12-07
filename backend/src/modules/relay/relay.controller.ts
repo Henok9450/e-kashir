@@ -50,11 +50,31 @@ export class RelayController {
   }
 
   @Get('pending')
-  @ApiOperation({ summary: 'Cashier device polls for new or retracted payment confirmations' })
+  @ApiOperation({ summary: 'Cashier device polls for new, unclaimed, or retracted payment confirmations' })
   async getPending(
     @CurrentUser('id') userId: string,
     @Query('sinceMs') sinceMs?: string,
   ) {
     return this.relayService.getPendingEventsForMember(userId, Number(sinceMs) || 0);
+  }
+
+  @Post('expect')
+  @ApiOperation({ summary: 'Cashier registers an expected incoming payment amount for auto-routing' })
+  async expectPayment(
+    @CurrentUser('id') userId: string,
+    @CurrentUser('fullName') fullName: string,
+    @Body() body: { amountCents: number },
+  ) {
+    return this.relayService.createExpectIntent(userId, fullName, Number(body?.amountCents) || 0);
+  }
+
+  @Post('claim')
+  @ApiOperation({ summary: 'Cashier atomically claims an unclaimed shop payment' })
+  async claimPayment(
+    @CurrentUser('id') userId: string,
+    @CurrentUser('fullName') fullName: string,
+    @Body() body: { eventId: string },
+  ) {
+    return this.relayService.claimRelayEvent(userId, fullName, body?.eventId);
   }
 }

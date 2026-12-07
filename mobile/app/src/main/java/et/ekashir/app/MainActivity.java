@@ -523,6 +523,13 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
                 public void onRelayRetracted(String reference) {
                     showTab(currentTab);
                 }
+
+                @Override
+                public void onUnclaimedUpdated() {
+                    if (currentTab == 0) {
+                        showTab(0);
+                    }
+                }
             });
         }
     }

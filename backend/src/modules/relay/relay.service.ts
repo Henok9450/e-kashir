@@ -58,7 +58,25 @@ export class RelayService implements OnModuleInit {
           event_timestamp_ms BIGINT NOT NULL,
           retracted BOOLEAN DEFAULT false NOT NULL,
           updated_at_ms BIGINT NOT NULL,
+          claim_status VARCHAR(20) DEFAULT 'UNCLAIMED' NOT NULL,
+          claimed_by_user_id TEXT,
+          claimed_by_name VARCHAR(120),
           CONSTRAINT uq_relay_shop_ref UNIQUE (shop_id, reference_id)
+        );
+      `);
+      await this.prisma.$executeRawUnsafe(`ALTER TABLE ekashir.relay_events ADD COLUMN IF NOT EXISTS claim_status VARCHAR(20) DEFAULT 'UNCLAIMED' NOT NULL;`);
+      await this.prisma.$executeRawUnsafe(`ALTER TABLE ekashir.relay_events ADD COLUMN IF NOT EXISTS claimed_by_user_id TEXT;`);
+      await this.prisma.$executeRawUnsafe(`ALTER TABLE ekashir.relay_events ADD COLUMN IF NOT EXISTS claimed_by_name VARCHAR(120);`);
+      await this.prisma.$executeRawUnsafe(`
+        CREATE TABLE IF NOT EXISTS ekashir.relay_intents (
+          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+          shop_id UUID REFERENCES ekashir.relay_shops(id) ON DELETE CASCADE NOT NULL,
+          cashier_user_id TEXT NOT NULL,
+          cashier_name VARCHAR(120) NOT NULL,
+          amount_cents BIGINT NOT NULL,
+          status VARCHAR(20) DEFAULT 'OPEN' NOT NULL,
+          created_at_ms BIGINT NOT NULL,
+          expires_at_ms BIGINT NOT NULL
         );
       `);
     } catch (err: any) {
@@ -191,10 +209,38 @@ export class RelayService implements OnModuleInit {
       return { ok: false, reason: 'Invalid amount or reference' };
     }
 
+    // Expire stale intents and check for a unique matching OPEN expect-intent
+    await this.prisma.$executeRawUnsafe(
+      `UPDATE ekashir.relay_intents SET status = 'EXPIRED' WHERE shop_id = $1::uuid AND status = 'OPEN' AND expires_at_ms < $2`,
+      shopId,
+      nowMs,
+    );
+    const openIntents = await this.prisma.$queryRawUnsafe<Array<{ id: string; cashier_user_id: string; cashier_name: string }>>(
+      `SELECT id::text, cashier_user_id, cashier_name
+       FROM ekashir.relay_intents
+       WHERE shop_id = $1::uuid AND status = 'OPEN' AND amount_cents = $2
+       ORDER BY created_at_ms DESC`,
+      shopId,
+      amountCents,
+    );
+
+    let claimStatus = 'UNCLAIMED';
+    let claimedByUserId: string | null = null;
+    let claimedByName: string | null = null;
+    if (openIntents.length === 1) {
+      claimStatus = 'AUTO_MATCHED';
+      claimedByUserId = openIntents[0].cashier_user_id;
+      claimedByName = openIntents[0].cashier_name;
+      await this.prisma.$executeRawUnsafe(
+        `UPDATE ekashir.relay_intents SET status = 'MATCHED' WHERE id = $1::uuid`,
+        openIntents[0].id,
+      );
+    }
+
     // Strictly store ONLY sanitized payment info (never balanceAfterCents or rawSms)
     const rows = await this.prisma.$queryRawUnsafe<Array<{ id: string }>>(
-      `INSERT INTO ekashir.relay_events (shop_id, provider, amount_cents, counterparty, reference_id, event_timestamp_ms, retracted, updated_at_ms)
-       VALUES ($1::uuid, $2, $3, $4, $5, $6, false, $7)
+      `INSERT INTO ekashir.relay_events (shop_id, provider, amount_cents, counterparty, reference_id, event_timestamp_ms, retracted, updated_at_ms, claim_status, claimed_by_user_id, claimed_by_name)
+       VALUES ($1::uuid, $2, $3, $4, $5, $6, false, $7, $8, $9, $10)
        ON CONFLICT (shop_id, reference_id) DO NOTHING
        RETURNING id::text`,
       shopId,
@@ -204,6 +250,9 @@ export class RelayService implements OnModuleInit {
       reference,
       eventTimestampMs,
       nowMs,
+      claimStatus,
+      claimedByUserId,
+      claimedByName,
     );
 
     if (rows.length > 0) {
@@ -254,18 +303,111 @@ export class RelayService implements OnModuleInit {
     return { ok: true };
   }
 
+  async createExpectIntent(userId: string, fullName: string, amountCents: number) {
+    if (!amountCents || amountCents <= 0) {
+      throw new BadRequestException('Amount must be greater than zero.');
+    }
+    const member = await this.prisma.$queryRawUnsafe<Array<{ shop_id: string; full_name: string }>>(
+      `SELECT shop_id::text, full_name FROM ekashir.relay_members WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`,
+      userId,
+    );
+    if (member.length === 0) {
+      throw new BadRequestException('Join a shop first using the 6-digit Shop Code.');
+    }
+    const shopId = member[0].shop_id;
+    const cashierName = fullName || member[0].full_name || 'Cashier';
+    const nowMs = Date.now();
+    const expiresAtMs = nowMs + 5 * 60 * 1000;
+
+    // Expire previous OPEN intents from this same cashier so only the active sale is open
+    await this.prisma.$executeRawUnsafe(
+      `UPDATE ekashir.relay_intents SET status = 'EXPIRED' WHERE shop_id = $1::uuid AND cashier_user_id = $2 AND status = 'OPEN'`,
+      shopId,
+      userId,
+    );
+    const inserted = await this.prisma.$queryRawUnsafe<Array<{ id: string }>>(
+      `INSERT INTO ekashir.relay_intents (shop_id, cashier_user_id, cashier_name, amount_cents, status, created_at_ms, expires_at_ms)
+       VALUES ($1::uuid, $2, $3, $4, 'OPEN', $5, $6)
+       RETURNING id::text`,
+      shopId,
+      userId,
+      cashierName,
+      Math.round(amountCents),
+      nowMs,
+      expiresAtMs,
+    );
+    return { ok: true, intentId: inserted[0].id, amountCents: Math.round(amountCents), expiresAtMs };
+  }
+
+  async claimRelayEvent(userId: string, fullName: string, eventId: string) {
+    if (!eventId) {
+      throw new BadRequestException('Missing eventId');
+    }
+    const member = await this.prisma.$queryRawUnsafe<Array<{ shop_id: string; full_name: string }>>(
+      `SELECT shop_id::text, full_name FROM ekashir.relay_members WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`,
+      userId,
+    );
+    if (member.length === 0) {
+      throw new BadRequestException('Not paired with a shop.');
+    }
+    const shopId = member[0].shop_id;
+    const cashierName = fullName || member[0].full_name || 'Cashier';
+    const nowMs = Date.now();
+
+    const updated = await this.prisma.$queryRawUnsafe<Array<any>>(
+      `UPDATE ekashir.relay_events
+       SET claim_status = 'CLAIMED', claimed_by_user_id = $1, claimed_by_name = $2, updated_at_ms = $3
+       WHERE id = $4::uuid AND shop_id = $5::uuid AND claim_status = 'UNCLAIMED' AND retracted = false
+       RETURNING id::text, provider, amount_cents::bigint AS "amountCents", counterparty, reference_id AS reference,
+                 event_timestamp_ms::bigint AS "eventTimestampMs", claim_status AS "claimStatus",
+                 claimed_by_user_id AS "claimedByUserId", claimed_by_name AS "claimedByName", updated_at_ms::bigint AS "updatedAtMs"`,
+      userId,
+      cashierName,
+      nowMs,
+      eventId,
+      shopId,
+    );
+
+    if (updated.length === 0) {
+      const existing = await this.prisma.$queryRawUnsafe<Array<{ claim_status: string; claimed_by_name: string }>>(
+        `SELECT claim_status, claimed_by_name FROM ekashir.relay_events WHERE id = $1::uuid LIMIT 1`,
+        eventId,
+      );
+      const who = existing[0]?.claimed_by_name || 'another cashier';
+      return { claimed: false, message: `Already claimed by ${who}` };
+    }
+
+    const r = updated[0];
+    return {
+      claimed: true,
+      event: {
+        id: r.id,
+        provider: r.provider,
+        amountCents: Number(r.amountCents),
+        counterparty: r.counterparty,
+        reference: r.reference,
+        eventTimestampMs: Number(r.eventTimestampMs),
+        claimStatus: r.claimStatus,
+        claimedByUserId: r.claimedByUserId,
+        claimedByName: r.claimedByName,
+        updatedAtMs: Number(r.updatedAtMs),
+      },
+    };
+  }
+
   async getPendingEventsForMember(userId: string, sinceMs: number) {
     const member = await this.prisma.$queryRawUnsafe<Array<{ shop_id: string }>>(
       `SELECT shop_id::text FROM ekashir.relay_members WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`,
       userId,
     );
     if (member.length === 0) {
-      return { events: [], serverTimeMs: Date.now() };
+      return { events: [], unclaimed: [], serverTimeMs: Date.now() };
     }
     const shopId = member[0].shop_id;
     const rows = await this.prisma.$queryRawUnsafe<Array<any>>(
       `SELECT id::text, provider, amount_cents::bigint AS "amountCents", counterparty, reference_id AS reference,
-              event_timestamp_ms::bigint AS "eventTimestampMs", retracted, updated_at_ms::bigint AS "updatedAtMs"
+              event_timestamp_ms::bigint AS "eventTimestampMs", retracted, updated_at_ms::bigint AS "updatedAtMs",
+              claim_status AS "claimStatus", claimed_by_user_id AS "claimedByUserId", claimed_by_name AS "claimedByName"
        FROM ekashir.relay_events
        WHERE shop_id = $1::uuid AND updated_at_ms > $2
        ORDER BY updated_at_ms ASC
@@ -273,8 +415,28 @@ export class RelayService implements OnModuleInit {
       shopId,
       sinceMs || 0,
     );
+
+    const visibleEvents = rows.filter((r) => {
+      if (r.claimStatus === 'AUTO_MATCHED' && !r.retracted) {
+        return r.claimedByUserId === userId;
+      }
+      return true;
+    });
+
+    const twoHoursAgo = Date.now() - 2 * 60 * 60 * 1000;
+    const unclaimedRows = await this.prisma.$queryRawUnsafe<Array<any>>(
+      `SELECT id::text, provider, amount_cents::bigint AS "amountCents", counterparty, reference_id AS reference,
+              event_timestamp_ms::bigint AS "eventTimestampMs", updated_at_ms::bigint AS "updatedAtMs"
+       FROM ekashir.relay_events
+       WHERE shop_id = $1::uuid AND retracted = false AND claim_status = 'UNCLAIMED' AND event_timestamp_ms > $2
+       ORDER BY event_timestamp_ms DESC
+       LIMIT 20`,
+      shopId,
+      twoHoursAgo,
+    );
+
     return {
-      events: rows.map((r) => ({
+      events: visibleEvents.map((r) => ({
         id: r.id,
         provider: r.provider,
         amountCents: Number(r.amountCents),
@@ -283,6 +445,17 @@ export class RelayService implements OnModuleInit {
         eventTimestampMs: Number(r.eventTimestampMs),
         retracted: Boolean(r.retracted),
         updatedAtMs: Number(r.updatedAtMs),
+        claimStatus: r.claimStatus || 'UNCLAIMED',
+        isMine: r.claimedByUserId === userId,
+        claimedByName: r.claimedByName || '',
+      })),
+      unclaimed: unclaimedRows.map((u) => ({
+        id: u.id,
+        provider: u.provider,
+        amountCents: Number(u.amountCents),
+        counterparty: u.counterparty,
+        reference: u.reference,
+        eventTimestampMs: Number(u.eventTimestampMs),
       })),
       serverTimeMs: Date.now(),
     };
