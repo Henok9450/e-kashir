@@ -1370,10 +1370,41 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
     // PREMIUM FINTECH UI BUILDER
     // ----------------------------------------------------
     private void buildUi() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+            try {
+                getWindow().setStatusBarColor(Color.parseColor(COLOR_PRIMARY));
+                getWindow().setNavigationBarColor(Color.parseColor(COLOR_PRIMARY));
+            } catch (Exception ignored) {}
+        }
+
         rootLayout = new LinearLayout(this);
         rootLayout.setOrientation(LinearLayout.VERTICAL);
-        rootLayout.setBackgroundColor(Color.parseColor(COLOR_BG));
+        rootLayout.setBackgroundColor(Color.parseColor(COLOR_PRIMARY));
         rootLayout.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.KITKAT_WATCH) {
+            rootLayout.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                @Override
+                public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets insets) {
+                    if (android.os.Build.VERSION.SDK_INT >= 30) {
+                        android.graphics.Insets sys = insets.getInsets(
+                                android.view.WindowInsets.Type.systemBars()
+                                        | android.view.WindowInsets.Type.displayCutout()
+                                        | android.view.WindowInsets.Type.ime()
+                        );
+                        v.setPadding(sys.left, sys.top, sys.right, sys.bottom);
+                    } else {
+                        v.setPadding(
+                                insets.getSystemWindowInsetLeft(),
+                                insets.getSystemWindowInsetTop(),
+                                insets.getSystemWindowInsetRight(),
+                                insets.getSystemWindowInsetBottom()
+                        );
+                    }
+                    return insets;
+                }
+            });
+        }
 
         // 1. Sleek Deep Navy Header Bar
         headerLayout = new LinearLayout(this);
@@ -1429,6 +1460,7 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
 
         // 2. Scrollable Main Content Container
         mainScrollView = new ScrollView(this);
+        mainScrollView.setBackgroundColor(Color.parseColor(COLOR_BG));
         mainScrollView.setFillViewport(true);
         LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f);
         mainScrollView.setLayoutParams(scrollParams);
@@ -1503,6 +1535,9 @@ public class MainActivity extends Activity implements SmsReceiver.SmsListener, S
         rootLayout.addView(navContainer);
 
         setContentView(rootLayout);
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.KITKAT_WATCH) {
+            rootLayout.requestApplyInsets();
+        }
         showTab(currentTab);
     }
 
