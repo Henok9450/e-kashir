@@ -732,39 +732,60 @@ public class MerchantScreens {
 
         container.addView(makeText(ctx, "PERIOD REPORTS & SETTLEMENT", 14, C_TEXT, true));
 
-        // Date Filter Preset Chips
-        HorizontalScrollView dateScroll = new HorizontalScrollView(ctx);
-        dateScroll.setHorizontalScrollBarEnabled(false);
+        // Always-Visible 2-Row Date Selector (No hidden horizontal scroll)
+        LinearLayout dateRow = new LinearLayout(ctx);
+        dateRow.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams dslp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         dslp.setMargins(0, dp(ctx, 8), 0, dp(ctx, 8));
-        dateScroll.setLayoutParams(dslp);
+        dateRow.setLayoutParams(dslp);
 
-        LinearLayout dateRow = new LinearLayout(ctx);
-        dateRow.setOrientation(LinearLayout.HORIZONTAL);
-        String[] dateKeys = {"TODAY", "YESTERDAY", "WEEK", "MONTH", "CUSTOM"};
-        String[] dateLabels = {"Today", "Yesterday", "7 Days", "Month", "Custom"};
+        String[] dateKeys = {"TODAY", "YESTERDAY", "WEEK", "MONTH"};
+        String[] dateLabels = {"Today", "Yesterday", "7 Days", "Month"};
         for (int i = 0; i < dateKeys.length; i++) {
             final String dk = dateKeys[i];
-            Button chip = makeChip(ctx, dateLabels[i], dk.equals(reportFilter.datePreset));
-            chip.setPadding(dp(ctx, 11), dp(ctx, 6), dp(ctx, 11), dp(ctx, 6));
-            chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            boolean active = dk.equals(reportFilter.datePreset);
+            Button chip = makeBtn(ctx, dateLabels[i], active ? C_ACCENT : C_SURFACE, active ? C_PRIMARY : C_TEXT);
+            chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            chip.setPadding(dp(ctx, 4), dp(ctx, 8), dp(ctx, 4), dp(ctx, 8));
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            clp.setMargins(0, 0, i < dateKeys.length - 1 ? dp(ctx, 6) : 0, 0);
+            chip.setLayoutParams(clp);
             chip.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     reportFilter.datePreset = dk;
-                    if ("CUSTOM".equals(dk) && reportFilter.customStartMs <= 0L) {
-                        FinancialLedgerEngine.DateRange todayDef = FinancialLedgerEngine.getDayRange(System.currentTimeMillis());
-                        reportFilter.customStartMs = todayDef.startMs;
-                        reportFilter.customEndMs = todayDef.endMs;
-                    }
                     cb.onRefreshUi();
                 }
             });
             dateRow.addView(chip);
         }
-        dateScroll.addView(dateRow);
-        container.addView(dateScroll);
+        container.addView(dateRow);
+
+        boolean isCustom = "CUSTOM".equals(reportFilter.datePreset);
+        Button btnCustomRange = makeBtn(ctx,
+                isCustom ? "📅 Custom Date Range (Selected)" : "📅 Custom Date Range",
+                isCustom ? C_ACCENT : C_CARD,
+                isCustom ? C_PRIMARY : C_TEXT);
+        btnCustomRange.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        btnCustomRange.setPadding(dp(ctx, 12), dp(ctx, 9), dp(ctx, 12), dp(ctx, 9));
+        LinearLayout.LayoutParams cblp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cblp.setMargins(0, 0, 0, dp(ctx, 8));
+        btnCustomRange.setLayoutParams(cblp);
+        btnCustomRange.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                reportFilter.datePreset = "CUSTOM";
+                if (reportFilter.customStartMs <= 0L) {
+                    FinancialLedgerEngine.DateRange todayDef = FinancialLedgerEngine.getDayRange(System.currentTimeMillis());
+                    reportFilter.customStartMs = todayDef.startMs;
+                    reportFilter.customEndMs = todayDef.endMs;
+                }
+                cb.onRefreshUi();
+            }
+        });
+        container.addView(btnCustomRange);
 
         // Custom From / To Date Picker Row
         if ("CUSTOM".equals(reportFilter.datePreset)) {
