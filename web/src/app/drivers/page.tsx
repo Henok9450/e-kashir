@@ -199,7 +199,7 @@ export default function RegisteredDriversPage() {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search name, phone, plate, @telegram..."
+            placeholder="Search name, phone, shop, @telegram..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
@@ -232,7 +232,7 @@ export default function RegisteredDriversPage() {
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-slate-400 text-sm">
                     <Users className="w-5 h-5 mx-auto mb-2 text-slate-300" />
-                    No drivers match your filter.
+                    No merchants or cashiers match your filter.
                   </td>
                 </tr>
               ) : (
@@ -249,7 +249,9 @@ export default function RegisteredDriversPage() {
                         <div className="text-slate-500 font-mono">{d.phoneNumber}</div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="text-slate-800">{d.vehicleModel || '—'}</div>
+                        <div className="text-slate-800">
+                          {(d.vehicleModel || '').replace(/^Taxi\s+/i, '') || 'General Shop'}
+                        </div>
                         <div className="text-slate-400 font-mono">{d.plateNumber || ''}</div>
                       </td>
                       <td className="py-3.5 px-4">
@@ -275,9 +277,9 @@ export default function RegisteredDriversPage() {
                         )}
                       </td>
                       <td className="py-3.5 px-4 text-slate-600">
-                        <div>{d.usage.tripsCount} trips · {d.usage.routesCount} routes</div>
+                        <div>{d.usage.telebirrSmsCount} transactions synced</div>
                         <div className="text-[11px] text-slate-400">
-                          {d.usage.telebirrSmsCount} Telebirr SMS synced
+                          Status: {d.accountStatus || 'ACTIVE'}
                         </div>
                       </td>
                       <td className="py-3.5 px-4 text-slate-500">

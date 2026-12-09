@@ -265,33 +265,24 @@ export default function PlatformOverviewPage() {
           <Activity className="w-5 h-5 text-teal-600" />
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
             <div className="text-xs text-slate-500 flex items-center space-x-1.5">
               <Smartphone className="w-3.5 h-3.5 text-slate-400" />
-              <span>Synced Trips</span>
+              <span>Registered Merchants</span>
             </div>
             <div className="text-xl font-bold text-slate-900 mt-1">
-              {data ? data.appUsage.totalTrips : '—'}
-            </div>
-          </div>
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
-            <div className="text-xs text-slate-500 flex items-center space-x-1.5">
-              <MapPin className="w-3.5 h-3.5 text-slate-400" />
-              <span>Saved Routes</span>
-            </div>
-            <div className="text-xl font-bold text-slate-900 mt-1">
-              {data ? data.appUsage.totalRoutes : '—'}
+              {data ? data.drivers.total : '—'}
             </div>
           </div>
           <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-100">
-            <div className="text-xs text-emerald-700 font-medium">Telebirr SMS Parsed</div>
+            <div className="text-xs text-emerald-700 font-medium">Bank &amp; Wallet SMS Parsed</div>
             <div className="text-xl font-bold text-emerald-900 mt-1">
               {data ? data.appUsage.totalTransactions : '—'}
             </div>
           </div>
           <div className="p-4 rounded-xl bg-blue-50/60 border border-blue-100">
-            <div className="text-xs text-blue-700 font-medium">Physical Cash Logs</div>
+            <div className="text-xs text-blue-700 font-medium">Cash Sales &amp; Payout Logs</div>
             <div className="text-xl font-bold text-blue-900 mt-1">
               {data ? data.appUsage.totalCashCollections : '—'}
             </div>
