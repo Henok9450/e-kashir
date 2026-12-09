@@ -718,6 +718,11 @@ public class MerchantScreens {
     // =========================================================================
     // TAB 3: REPORTS (P&L + PER-PROVIDER SETTLEMENT + EXPORT)
     // =========================================================================
+    // =========================================================================
+    // TAB 3: REPORTS (DATE-FILTERED P&L, PROVIDER SETTLEMENT, FULL DETAILS)
+    // =========================================================================
+    private static final ActivityFilterState reportFilter = new ActivityFilterState();
+
     public static void renderReports(final Context ctx, LinearLayout container,
                                      final String userPhone, final String lang, final Callbacks cb) {
         container.removeAllViews();
@@ -725,66 +730,201 @@ public class MerchantScreens {
         SharedPreferences sp = ctx.getSharedPreferences("e-CashierPrefs", Context.MODE_PRIVATE);
         final String shopName = sp.getString("shopName", "e-Cashier Business");
 
-        final FinancialLedgerEngine.DateRange today = FinancialLedgerEngine.getDayRange(System.currentTimeMillis());
-        final FinancialLedgerEngine.DateRange week = FinancialLedgerEngine.getLastNDaysRange(System.currentTimeMillis(), 7);
-        final FinancialLedgerEngine.DateRange month = FinancialLedgerEngine.getMonthRange(System.currentTimeMillis());
+        container.addView(makeText(ctx, "PERIOD REPORTS & SETTLEMENT", 14, C_TEXT, true));
 
-        final FinancialLedgerEngine.MerchantSummary daySum = db.getMerchantSummary(userPhone, today.startMs, today.endMs);
-        final FinancialLedgerEngine.MerchantSummary weekSum = db.getMerchantSummary(userPhone, week.startMs, week.endMs);
-        final FinancialLedgerEngine.MerchantSummary monthSum = db.getMerchantSummary(userPhone, month.startMs, month.endMs);
+        // Date Filter Preset Chips
+        HorizontalScrollView dateScroll = new HorizontalScrollView(ctx);
+        dateScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout.LayoutParams dslp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        dslp.setMargins(0, dp(ctx, 8), 0, dp(ctx, 8));
+        dateScroll.setLayoutParams(dslp);
 
-        container.addView(makeText(ctx, "DAILY & PERIOD P&L REPORTS", 14, C_TEXT, true));
+        LinearLayout dateRow = new LinearLayout(ctx);
+        dateRow.setOrientation(LinearLayout.HORIZONTAL);
+        String[] dateKeys = {"TODAY", "YESTERDAY", "WEEK", "MONTH", "CUSTOM"};
+        String[] dateLabels = {"Today", "Yesterday", "7 Days", "This Month", "Custom Range"};
+        for (int i = 0; i < dateKeys.length; i++) {
+            final String dk = dateKeys[i];
+            Button chip = makeChip(ctx, dateLabels[i], dk.equals(reportFilter.datePreset));
+            chip.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    reportFilter.datePreset = dk;
+                    if ("CUSTOM".equals(dk) && reportFilter.customStartMs <= 0L) {
+                        FinancialLedgerEngine.DateRange todayDef = FinancialLedgerEngine.getDayRange(System.currentTimeMillis());
+                        reportFilter.customStartMs = todayDef.startMs;
+                        reportFilter.customEndMs = todayDef.endMs;
+                    }
+                    cb.onRefreshUi();
+                }
+            });
+            dateRow.addView(chip);
+        }
+        dateScroll.addView(dateRow);
+        container.addView(dateScroll);
 
-        addPeriodReportCard(ctx, container, "Today (" + today.label + ")", daySum);
-        addPeriodReportCard(ctx, container, "Last 7 Days (" + week.label + ")", weekSum);
-        addPeriodReportCard(ctx, container, "This Month (" + month.label + ")", monthSum);
+        // Custom From / To Date Picker Row
+        if ("CUSTOM".equals(reportFilter.datePreset)) {
+            final SimpleDateFormat df = new SimpleDateFormat("dd MMM yyyy", Locale.US);
+            LinearLayout customCard = new LinearLayout(ctx);
+            customCard.setOrientation(LinearLayout.HORIZONTAL);
+            customCard.setBackground(roundedBg(ctx, C_SURFACE, 12, C_BORDER, 1));
+            customCard.setPadding(dp(ctx, 10), dp(ctx, 10), dp(ctx, 10), dp(ctx, 10));
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            clp.setMargins(0, 0, 0, dp(ctx, 10));
+            customCard.setLayoutParams(clp);
 
-        // Per-Provider Settlement Card for Today
+            long sMs = reportFilter.customStartMs > 0 ? reportFilter.customStartMs : System.currentTimeMillis();
+            long eMs = reportFilter.customEndMs > 0 ? reportFilter.customEndMs : System.currentTimeMillis();
+
+            Button btnFrom = makeBtn(ctx, "From: " + df.format(new Date(sMs)), C_CARD, C_TEXT);
+            btnFrom.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            flp.setMargins(0, 0, dp(ctx, 6), 0);
+            btnFrom.setLayoutParams(flp);
+            btnFrom.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    showDatePicker(ctx, reportFilter.customStartMs, false, new DatePickedCallback() {
+                        @Override public void onPicked(long startOfDayMs) {
+                            reportFilter.customStartMs = startOfDayMs;
+                            if (reportFilter.customEndMs < startOfDayMs) {
+                                reportFilter.customEndMs = startOfDayMs + (24L * 60L * 60L * 1000L) - 1L;
+                            }
+                            cb.onRefreshUi();
+                        }
+                    });
+                }
+            });
+
+            Button btnTo = makeBtn(ctx, "To: " + df.format(new Date(eMs)), C_CARD, C_TEXT);
+            btnTo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            btnTo.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            btnTo.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    showDatePicker(ctx, reportFilter.customEndMs, true, new DatePickedCallback() {
+                        @Override public void onPicked(long endOfDayMs) {
+                            reportFilter.customEndMs = endOfDayMs;
+                            if (reportFilter.customStartMs <= 0 || reportFilter.customStartMs > endOfDayMs) {
+                                reportFilter.customStartMs = endOfDayMs - (24L * 60L * 60L * 1000L) + 1L;
+                            }
+                            cb.onRefreshUi();
+                        }
+                    });
+                }
+            });
+
+            customCard.addView(btnFrom);
+            customCard.addView(btnTo);
+            container.addView(customCard);
+        }
+
+        final FinancialLedgerEngine.DateRange range = resolveDateRange(reportFilter);
+        final FinancialLedgerEngine.MerchantSummary sum = db.getMerchantSummary(userPhone, range.startMs, range.endMs);
+
+        addPeriodReportCard(ctx, container, "Report Period: " + range.label, sum);
+
+        // Per-Provider Settlement Card for Selected Period
         LinearLayout settleCard = new LinearLayout(ctx);
         settleCard.setOrientation(LinearLayout.VERTICAL);
         settleCard.setBackground(roundedBg(ctx, C_CARD, 14, C_BORDER, 1));
         settleCard.setPadding(dp(ctx, 14), dp(ctx, 14), dp(ctx, 14), dp(ctx, 14));
         LinearLayout.LayoutParams scLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        scLp.setMargins(0, dp(ctx, 6), 0, dp(ctx, 14));
+        scLp.setMargins(0, dp(ctx, 6), 0, dp(ctx, 12));
         settleCard.setLayoutParams(scLp);
 
-        settleCard.addView(makeText(ctx, "CLOSING SETTLEMENT BY PROVIDER (TODAY)", 11, C_LIME, true));
-        addKeyValueRow(ctx, settleCard, "Cash in Drawer", FinancialLedgerEngine.formatEtb(daySum.cashInDrawerCents), C_TEXT);
-        for (Map.Entry<String, Long> entry : daySum.providerTotalsCents.entrySet()) {
-            String prov = entry.getKey();
-            long deb = daySum.providerDebitsCents.containsKey(prov) ? daySum.providerDebitsCents.get(prov) : 0L;
-            long netProv = entry.getValue() - deb;
-            addKeyValueRow(ctx, settleCard, prov + " (In - Out)", FinancialLedgerEngine.formatEtb(netProv), C_ACCENT);
+        settleCard.addView(makeText(ctx, "SETTLEMENT BY PROVIDER (" + range.label.toUpperCase(Locale.US) + ")", 11, C_LIME, true));
+        addKeyValueRow(ctx, settleCard, "Cash in Drawer", FinancialLedgerEngine.formatEtb(sum.cashInDrawerCents), C_TEXT);
+
+        java.util.LinkedHashSet<String> allProviders = new java.util.LinkedHashSet<>();
+        allProviders.addAll(sum.providerTotalsCents.keySet());
+        allProviders.addAll(sum.providerDebitsCents.keySet());
+        for (String prov : allProviders) {
+            long cred = sum.providerTotalsCents.containsKey(prov) ? sum.providerTotalsCents.get(prov) : 0L;
+            long deb = sum.providerDebitsCents.containsKey(prov) ? sum.providerDebitsCents.get(prov) : 0L;
+            long netProv = cred - deb;
+            String detailVal = "In " + FinancialLedgerEngine.formatEtb(cred)
+                    + (deb > 0 ? " · Out " + FinancialLedgerEngine.formatEtb(deb) : "")
+                    + " (Net " + FinancialLedgerEngine.formatEtb(netProv) + ")";
+            addKeyValueRow(ctx, settleCard, prov, detailVal, netProv >= 0 ? C_ACCENT : C_RED);
         }
-        if (daySum.totalFeesCents > 0 || daySum.totalVatCents > 0) {
-            addKeyValueRow(ctx, settleCard, "Total Fees & VAT", FinancialLedgerEngine.formatEtb(daySum.totalFeesCents + daySum.totalVatCents), C_AMBER);
+        if (sum.totalFeesCents > 0 || sum.totalVatCents > 0) {
+            addKeyValueRow(ctx, settleCard, "Total Fees & VAT", FinancialLedgerEngine.formatEtb(sum.totalFeesCents + sum.totalVatCents), C_AMBER);
         }
         container.addView(settleCard);
 
-        Button btnShare = makeBtn(ctx, "📤 Share Daily Closing Summary", C_ACCENT, C_PRIMARY);
+        final List<LocalDatabaseHelper.MerchantTransactionItem> periodItems = db.getMerchantTransactions(
+                userPhone, range.startMs, range.endMs, "ALL", "ALL", "", 500);
+
+        Button btnShare = makeBtn(ctx, "📤 Share Report (" + range.label + ")", C_ACCENT, C_PRIMARY);
+        LinearLayout.LayoutParams shLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        shLp.setMargins(0, 0, 0, dp(ctx, 16));
+        btnShare.setLayoutParams(shLp);
         btnShare.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 StringBuilder sb = new StringBuilder();
-                sb.append("e-ካሸር (e-Cashier) Daily Closing Summary\n");
+                sb.append("e-ካሸር (e-Cashier) Period Report\n");
                 sb.append("Business: ").append(shopName).append("\n");
-                sb.append("Date: ").append(today.label).append("\n");
+                sb.append("Period: ").append(range.label).append("\n");
                 sb.append("----------------------------------\n");
-                sb.append("Gross Sales: ").append(FinancialLedgerEngine.formatEtb(daySum.grossSalesCents)).append(" (").append(daySum.creditCount).append(")\n");
-                sb.append("Expenses Out: ").append(FinancialLedgerEngine.formatEtb(daySum.expensesOutCents)).append(" (").append(daySum.debitCount).append(")\n");
-                sb.append("Net Revenue: ").append(FinancialLedgerEngine.formatEtb(daySum.netRevenueCents)).append("\n");
-                sb.append("Cash in Drawer: ").append(FinancialLedgerEngine.formatEtb(daySum.cashInDrawerCents)).append("\n");
-                for (Map.Entry<String, Long> e : daySum.providerTotalsCents.entrySet()) {
-                    sb.append(e.getKey()).append(": ").append(FinancialLedgerEngine.formatEtb(e.getValue())).append("\n");
+                sb.append("Gross Sales: ").append(FinancialLedgerEngine.formatEtb(sum.grossSalesCents)).append(" (").append(sum.creditCount).append(")\n");
+                sb.append("Expenses Out: ").append(FinancialLedgerEngine.formatEtb(sum.expensesOutCents)).append(" (").append(sum.debitCount).append(")\n");
+                sb.append("Net Revenue: ").append(FinancialLedgerEngine.formatEtb(sum.netRevenueCents)).append("\n");
+                sb.append("Cash in Drawer: ").append(FinancialLedgerEngine.formatEtb(sum.cashInDrawerCents)).append("\n");
+                for (Map.Entry<String, Long> e : sum.providerTotalsCents.entrySet()) {
+                    long d = sum.providerDebitsCents.containsKey(e.getKey()) ? sum.providerDebitsCents.get(e.getKey()) : 0L;
+                    sb.append(e.getKey()).append(": In ").append(FinancialLedgerEngine.formatEtb(e.getValue()))
+                      .append(" / Out ").append(FinancialLedgerEngine.formatEtb(d)).append("\n");
                 }
+                sb.append("Transactions: ").append(periodItems.size()).append("\n");
                 Intent share = new Intent(Intent.ACTION_SEND);
                 share.setType("text/plain");
-                share.putExtra(Intent.EXTRA_SUBJECT, "e-Cashier Daily Closing - " + today.label);
+                share.putExtra(Intent.EXTRA_SUBJECT, "e-Cashier Report - " + range.label);
                 share.putExtra(Intent.EXTRA_TEXT, sb.toString());
-                ctx.startActivity(Intent.createChooser(share, "Share Daily Summary"));
+                ctx.startActivity(Intent.createChooser(share, "Share Period Report"));
             }
         });
         container.addView(btnShare);
+
+        // Full Transaction Details for Selected Period
+        container.addView(makeText(ctx, "TRANSACTIONS IN PERIOD (" + periodItems.size() + ")", 12, C_TEXT, true));
+        TextView tvHint = makeText(ctx, "Tap any transaction to view full reference, fee, balance & source SMS.", 11, C_MUTED, false);
+        tvHint.setPadding(0, dp(ctx, 2), 0, dp(ctx, 8));
+        container.addView(tvHint);
+
+        if (periodItems.isEmpty()) {
+            container.addView(makeText(ctx, "No transactions recorded in this period.", 12, C_MUTED, false));
+        } else {
+            for (LocalDatabaseHelper.MerchantTransactionItem item : periodItems) {
+                container.addView(buildTransactionCard(ctx, item));
+            }
+        }
+    }
+
+    private interface DatePickedCallback {
+        void onPicked(long millis);
+    }
+
+    private static void showDatePicker(Context ctx, long initialMs, final boolean endOfDay, final DatePickedCallback cb) {
+        final java.util.Calendar cal = java.util.Calendar.getInstance();
+        if (initialMs > 0) cal.setTimeInMillis(initialMs);
+        new android.app.DatePickerDialog(
+                ctx,
+                new android.app.DatePickerDialog.OnDateSetListener() {
+                    @Override
+                    public void onDateSet(android.widget.DatePicker view, int year, int month, int dayOfMonth) {
+                        java.util.Calendar picked = java.util.Calendar.getInstance();
+                        picked.set(year, month, dayOfMonth, endOfDay ? 23 : 0, endOfDay ? 59 : 0, endOfDay ? 59 : 0);
+                        picked.set(java.util.Calendar.MILLISECOND, endOfDay ? 999 : 0);
+                        cb.onPicked(picked.getTimeInMillis());
+                    }
+                },
+                cal.get(java.util.Calendar.YEAR),
+                cal.get(java.util.Calendar.MONTH),
+                cal.get(java.util.Calendar.DAY_OF_MONTH)
+        ).show();
     }
 
     // =========================================================================
