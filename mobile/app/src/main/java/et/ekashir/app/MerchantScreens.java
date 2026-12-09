@@ -743,10 +743,12 @@ public class MerchantScreens {
         LinearLayout dateRow = new LinearLayout(ctx);
         dateRow.setOrientation(LinearLayout.HORIZONTAL);
         String[] dateKeys = {"TODAY", "YESTERDAY", "WEEK", "MONTH", "CUSTOM"};
-        String[] dateLabels = {"Today", "Yesterday", "7 Days", "This Month", "Custom Range"};
+        String[] dateLabels = {"Today", "Yesterday", "7 Days", "Month", "Custom"};
         for (int i = 0; i < dateKeys.length; i++) {
             final String dk = dateKeys[i];
             Button chip = makeChip(ctx, dateLabels[i], dk.equals(reportFilter.datePreset));
+            chip.setPadding(dp(ctx, 11), dp(ctx, 6), dp(ctx, 11), dp(ctx, 6));
+            chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
             chip.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -844,12 +846,42 @@ public class MerchantScreens {
             long cred = sum.providerTotalsCents.containsKey(prov) ? sum.providerTotalsCents.get(prov) : 0L;
             long deb = sum.providerDebitsCents.containsKey(prov) ? sum.providerDebitsCents.get(prov) : 0L;
             long netProv = cred - deb;
-            String detailVal = "In " + FinancialLedgerEngine.formatEtb(cred)
-                    + (deb > 0 ? " · Out " + FinancialLedgerEngine.formatEtb(deb) : "")
-                    + " (Net " + FinancialLedgerEngine.formatEtb(netProv) + ")";
-            addKeyValueRow(ctx, settleCard, prov, detailVal, netProv >= 0 ? C_ACCENT : C_RED);
+
+            LinearLayout provBox = new LinearLayout(ctx);
+            provBox.setOrientation(LinearLayout.VERTICAL);
+            provBox.setBackground(roundedBg(ctx, C_SURFACE, 10, C_BORDER, 1));
+            provBox.setPadding(dp(ctx, 12), dp(ctx, 9), dp(ctx, 12), dp(ctx, 9));
+            LinearLayout.LayoutParams pblp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            pblp.setMargins(0, dp(ctx, 6), 0, 0);
+            provBox.setLayoutParams(pblp);
+
+            LinearLayout topRow = new LinearLayout(ctx);
+            topRow.setOrientation(LinearLayout.HORIZONTAL);
+            topRow.setGravity(Gravity.CENTER_VERTICAL);
+            TextView tvProv = makeText(ctx, prov, 13, C_TEXT, true);
+            tvProv.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView tvNet = makeText(ctx, "Net " + FinancialLedgerEngine.formatEtb(netProv), 13,
+                    netProv >= 0 ? C_ACCENT : C_RED, true);
+            topRow.addView(tvProv);
+            topRow.addView(tvNet);
+            provBox.addView(topRow);
+
+            String subLine = "In: " + FinancialLedgerEngine.formatEtb(cred)
+                    + "   •   Out: " + FinancialLedgerEngine.formatEtb(deb);
+            TextView tvSub = makeText(ctx, subLine, 11, C_MUTED, false);
+            tvSub.setPadding(0, dp(ctx, 3), 0, 0);
+            provBox.addView(tvSub);
+
+            settleCard.addView(provBox);
         }
         if (sum.totalFeesCents > 0 || sum.totalVatCents > 0) {
+            View div = new View(ctx);
+            div.setBackgroundColor(Color.parseColor(C_BORDER));
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 1));
+            dlp.setMargins(0, dp(ctx, 10), 0, dp(ctx, 6));
+            div.setLayoutParams(dlp);
+            settleCard.addView(div);
             addKeyValueRow(ctx, settleCard, "Total Fees & VAT", FinancialLedgerEngine.formatEtb(sum.totalFeesCents + sum.totalVatCents), C_AMBER);
         }
         container.addView(settleCard);
@@ -2011,7 +2043,11 @@ public class MerchantScreens {
         if ("WEEK".equals(f.datePreset)) return FinancialLedgerEngine.getLastNDaysRange(now, 7);
         if ("MONTH".equals(f.datePreset)) return FinancialLedgerEngine.getMonthRange(now);
         if ("CUSTOM".equals(f.datePreset) && f.customStartMs > 0 && f.customEndMs >= f.customStartMs) {
-            return new FinancialLedgerEngine.DateRange(f.customStartMs, f.customEndMs, "Custom Range");
+            SimpleDateFormat df = new SimpleDateFormat("dd MMM yyyy", Locale.US);
+            String s = df.format(new Date(f.customStartMs));
+            String e = df.format(new Date(f.customEndMs));
+            String label = s.equals(e) ? s : (s + " – " + e);
+            return new FinancialLedgerEngine.DateRange(f.customStartMs, f.customEndMs, label);
         }
         return FinancialLedgerEngine.getDayRange(now);
     }
