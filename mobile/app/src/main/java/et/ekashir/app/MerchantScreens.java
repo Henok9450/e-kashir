@@ -1231,7 +1231,58 @@ public class MerchantScreens {
     }
 
     private static Spinner makeDarkSpinner(final Context ctx, final String[] items) {
-        Spinner sp = new Spinner(ctx);
+        final Spinner sp = new Spinner(ctx, Spinner.MODE_DIALOG) {
+            @Override
+            public boolean performClick() {
+                try {
+                    if (ctx instanceof android.app.Activity) {
+                        View focused = ((android.app.Activity) ctx).getCurrentFocus();
+                        if (focused != null) {
+                            focused.clearFocus();
+                            android.view.inputmethod.InputMethodManager imm =
+                                (android.view.inputmethod.InputMethodManager) ctx.getSystemService(Context.INPUT_METHOD_SERVICE);
+                            if (imm != null) imm.hideSoftInputFromWindow(focused.getWindowToken(), 0);
+                        }
+                    }
+                } catch (Exception ignored) {}
+
+                final BrandedModal m = createBrandedModal(ctx, "SELECT", C_ACCENT, "Choose an Option", "Tap an item below");
+                final int currentIdx = getSelectedItemPosition();
+                for (int i = 0; i < items.length; i++) {
+                    final int idx = i;
+                    boolean selected = (i == currentIdx);
+                    Button optBtn = makeBtn(
+                        ctx,
+                        (selected ? "✓  " : "") + items[i],
+                        selected ? "#0E3A2F" : C_SURFACE,
+                        selected ? C_ACCENT : C_TEXT
+                    );
+                    LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    blp.setMargins(0, 0, 0, dp(ctx, 8));
+                    optBtn.setLayoutParams(blp);
+                    optBtn.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                    optBtn.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12));
+                    optBtn.setOnClickListener(new View.OnClickListener() {
+                        @Override public void onClick(View v) {
+                            setSelection(idx);
+                            m.dialog.dismiss();
+                        }
+                    });
+                    m.body.addView(optBtn);
+                }
+
+                Button btnCancel = makeBtn(ctx, "Cancel", C_CARD, C_MUTED);
+                btnCancel.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                btnCancel.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) { m.dialog.dismiss(); }
+                });
+                m.actions.addView(btnCancel);
+                m.dialog.show();
+                return true;
+            }
+        };
         sp.setBackground(roundedBg(ctx, C_SURFACE, 10, C_BORDER, 1));
         sp.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
